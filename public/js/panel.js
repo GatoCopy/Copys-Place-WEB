@@ -1,7 +1,7 @@
 /* ==========================================================
    Copy's Place — Panel lateral (botón de las tres líneas)
-   Tres pestañas: Más (juego, app, ajustes y redes) · Explorar (buscador + lo último) · Tú (caricias y logros)
-   (juego, instalar la app, compartir, RSS y redes). También los atajos de teclado.
+   Tres pestañas: Ajustes (accesos rápidos y grupos plegables) · Explorar (buscador + lo último) · Tú (caricias y logros).
+   Los grupos se despliegan al tocarlos: nada aparece hasta que lo pides. También los atajos de teclado.
    Todo sale de data/content.js.
    ========================================================== */
 (function () {
@@ -66,7 +66,7 @@
       var on = got.indexOf(a.id) >= 0;
       return '<li class="' + (on ? "got" : "") + '"><span class="ic">' + icon(on ? a.ic : "star") + "</span><span><b>" + esc(a.t) + "</b><small>" + esc(a.d) + "</small></span></li>";
     }).join("");
-    var n = $("#pn-ach-n"); if (n) n.textContent = got.length + " / " + ACH.length;
+    var n = $("#pn-ach-n"); if (n) n.textContent = got.length + " de " + ACH.length + " desbloqueados";
   }
   CP.ach = {
     unlock: function (id) {
@@ -74,7 +74,7 @@
       var a = ACH.filter(function (x) { return x.id === id; })[0];
       if (!a) return;
       got.push(id); set("cp-ach", JSON.stringify(got));
-      CP.toast("🏆 Logro desbloqueado: " + a.t, 3800);
+      CP.toast("Logro desbloqueado: " + a.t, 3800);
       renderAch();
     },
     check: function () {
@@ -145,20 +145,65 @@
   /* ==========================================================
      Ajustes
      ========================================================== */
+  var FS_NAME = { "0": "normal", "1": "grande", "2": "enorme" };
+  function summary() {
+    var a = $("#pn-apariencia-s"), r = $("#pn-rend-s");
+    if (a) a.textContent = (root.dataset.theme === "dark" ? "Oscuro" : "Claro") + " · texto " + (FS_NAME[root.dataset.fs || "0"] || "normal");
+    if (r) r.textContent = root.classList.contains("lite") ? "Modo ligero" : root.classList.contains("calm") ? "Animaciones reducidas" : "Efectos completos";
+  }
+
   var calmTog = $("#calm-toggle");
   function setCalm(on) {
     root.classList.toggle("calm", on);
     CP.reduceMotion = on || CP.reduceMotion;
     calmTog.setAttribute("aria-checked", String(on));
     set("cp-calm", on ? "1" : "0");
+    summary();
   }
   calmTog.setAttribute("aria-checked", String(root.classList.contains("calm")));
   calmTog.addEventListener("click", function () { setCalm(!root.classList.contains("calm")); });
+
+  /* Modo ligero: menos efectos y menos datos (se activa solo en móviles y conexiones lentas) */
+  var liteTog = $("#lite-toggle");
+  function setLite(on) {
+    root.classList.toggle("lite", on);
+    CP.lite = on;
+    liteTog.setAttribute("aria-checked", String(on));
+    set("cp-lite", on ? "1" : "0");
+    if (CP.rebuildSeason) CP.rebuildSeason();
+    summary();
+  }
+  liteTog.setAttribute("aria-checked", String(root.classList.contains("lite")));
+  liteTog.addEventListener("click", function () { setLite(!root.classList.contains("lite")); });
+
+  /* Modo oscuro: el mismo cambio que el botón de arriba, como interruptor */
+  var themeTog = $("#theme-toggle"), themeBtn = $("#theme-btn");
+  function reflectTheme() { themeTog.setAttribute("aria-checked", String(root.dataset.theme === "dark")); summary(); }
+  themeTog.addEventListener("click", function () { themeBtn.click(); });
+  new MutationObserver(reflectTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  reflectTheme();
+
+  /* Grupos plegables: solo uno abierto por pestaña, y lo cerrado queda fuera del foco */
+  function setAcc(acc, open) {
+    acc.classList.toggle("open", open);
+    $(".pn-acc-h", acc).setAttribute("aria-expanded", String(open));
+    var b = $(".pn-acc-b", acc);
+    if (open) b.removeAttribute("inert"); else b.setAttribute("inert", "");
+  }
+  $$(".pn-acc").forEach(function (a) { setAcc(a, a.classList.contains("open")); });
+  $(".pn-body").addEventListener("click", function (e) {
+    var h = e.target.closest(".pn-acc-h"); if (!h) return;
+    var acc = h.parentNode, open = !acc.classList.contains("open");
+    if (open) $$(".pn-acc.open", acc.parentNode).forEach(function (o) { if (o !== acc) setAcc(o, false); });
+    setAcc(acc, open);
+    if (open) setTimeout(function () { acc.scrollIntoView({ block: "nearest", behavior: CP.reduceMotion ? "auto" : "smooth" }); }, 380);
+  });
 
   function setFs(v) {
     if (v === "0") root.removeAttribute("data-fs"); else root.dataset.fs = v;
     set("cp-fs", v);
     $$("#pn-fs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fs === v)); });
+    summary();
     if (CP.movePill) setTimeout(CP.movePill, 80);
   }
   $("#pn-fs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setFs(b.dataset.fs); });
@@ -227,7 +272,7 @@
         return '<li role="presentation"><button class="pn-res" type="button" role="option" id="pn-r' + i + '" data-i="' + i + '" aria-selected="' + (i === sel) + '"><span class="ic">' + icon(it.ic || "pets") +
           '</span><span class="tx"><b>' + esc(it.t) + "</b><small>" + esc(it.tag) + "</small></span></button></li>";
       }).join("")
-      : (q.value.trim() ? '<li class="pn-empty">Nada por aquí… ¿probamos con otra palabra? 🐾</li>' : "");
+      : (q.value.trim() ? '<li class="pn-empty">Nada por aquí… ¿probamos con otra palabra?</li>' : "");
     box.hidden = pbody.hidden = !!q.value.trim();
     q.setAttribute("aria-activedescendant", sel >= 0 ? "pn-r" + sel : "");
   }
@@ -324,15 +369,15 @@
   /* ==========================================================
      Más: juego, app, compartir, redes
      ========================================================== */
-  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Tu récord: " + h + " puntos" : "Salta, agáchate y no te caigas"; }
+  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Récord: " + h : "Cat Runner"; }
   hi();
   $("#pn-game").addEventListener("click", function () { closePanel(); setTimeout(function () { if (CP.game) CP.game.open(); }, 380); });
   CP.refreshHi = hi;
 
   function doShare() {
-    var data = { title: S.name || "Copy's Place", text: "Mira Copy's Place, el rincón de " + (S.alias || "CopyCat") + " 🐾", url: location.origin + location.pathname };
+    var data = { title: S.name || "Copy's Place", text: "Mira Copy's Place, el rincón de " + (S.alias || "CopyCat"), url: location.origin + location.pathname };
     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado 🐾"); }, function () { CP.toast(data.url); });
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado"); }, function () { CP.toast(data.url); });
     else CP.toast(data.url);
   }
   $("#pn-share").addEventListener("click", doShare);
@@ -341,13 +386,11 @@
   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
   function instState() {
-    if (standalone) { instS.textContent = "Ya la tienes instalada ✓"; inst.disabled = true; CP.ach.unlock("app"); }
-    else if (deferred) instS.textContent = "Ábrela como una app, también sin conexión";
-    else if (ios) instS.textContent = "En Safari: Compartir → «Añadir a pantalla de inicio»";
-    else instS.textContent = "Desde el menú de tu navegador: «Instalar app»";
+    if (standalone) { instS.textContent = "Ya instalada"; inst.disabled = true; CP.ach.unlock("app"); }
+    else instS.textContent = "Como app";
   }
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; instState(); });
-  window.addEventListener("appinstalled", function () { standalone = true; deferred = null; instState(); CP.toast("¡App instalada! 🐾"); });
+  window.addEventListener("appinstalled", function () { standalone = true; deferred = null; instState(); CP.toast("¡App instalada!"); });
   inst.addEventListener("click", function () {
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; instState(); }); }
     else CP.toast(ios ? "En Safari: Compartir → Añadir a pantalla de inicio" : "Busca «Instalar app» en el menú de tu navegador", 4200);

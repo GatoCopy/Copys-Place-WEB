@@ -68,7 +68,8 @@
     <ul id="links"></ul>
     <a class="back" href="/"><svg aria-hidden="true"><use href="#i-arrow_back"/></svg>Volver al sitio</a>
   </main>
-  <script src="/data/content.js"></script>
+  <script src="/api/contenido"></script>
+  <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
   <script>
     (function () {
       var S = window.SITE || {}, ul = document.getElementById("links");

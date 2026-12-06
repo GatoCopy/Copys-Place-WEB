@@ -1,4 +1,4 @@
-# 🐱 Copy's Place
+# Copy's Place
 
 Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
 Tiene dos versiones del mismo sitio: **moderna** (Material Design) y **clásica** (pixel art naranja/violeta de 2025, cuando la página nació en Neocities), ambas con modo claro y oscuro.
@@ -48,14 +48,14 @@ Si prefieres que el switch se vea siempre, pon `classic: { secret: false }` en `
 
 | Temporada | Cuándo |
 |---|---|
-| 🎂 Cumpleaños | 29 de octubre (tiene prioridad) |
-| 🎃 Halloween | todo octubre |
-| 🕯 Recuerdo | 30 de agosto (día tranquilo: paleta apagada, luciérnagas, sin confeti; la mascota duerme) |
-| 🎄 Navidad | noviembre y diciembre |
-| 💘 San Valentín | todo febrero |
-| 🏳️‍🌈 Orgullo | todo junio |
-| ✨ Año Nuevo | del 1 al 7 de enero |
-| 👑 Día del Gato | 8 de agosto |
+| Cumpleaños | 29 de octubre (tiene prioridad) |
+| Halloween | todo octubre |
+| Recuerdo | 30 de agosto (día tranquilo: paleta apagada, luciérnagas, sin confeti; la mascota duerme) |
+| Navidad | noviembre y diciembre |
+| San Valentín | todo febrero |
+| Orgullo | todo junio |
+| Año Nuevo | del 1 al 7 de enero |
+| Día del Gato | 8 de agosto |
 
 - Se decide por la **fecha local del visitante**, antes de pintar la página (`public/data/calendar.js`).
 - Cada una cambia la paleta, pone un gorrito al gato y añade efectos (murciélagos, nieve y lucecitas, globos y confeti) y un aviso.
@@ -77,6 +77,38 @@ Un gatito pasea por el borde inferior: se sienta, camina, mira al cursor y se du
 4. Dominio propio (opcional): **Custom domains** dentro del proyecto. Con dominio propio conviene añadir `og:url`/`canonical` en `index.html` y un `sitemap.xml`.
 
 Para probarlo en local sin las funciones: `cd public && python3 -m http.server` y abre `http://localhost:8000` (el buzón funciona en modo local). Con las funciones y la base de datos: `npx wrangler pages dev public`.
+
+## Contenido vivo desde Cloudflare (novedades, avances, ruta)
+
+`/api/contenido` sirve `public/data/content.js` y le añade lo que haya en D1, así las novedades se editan sin subir nada al repositorio.
+
+Una sola vez (crea las tablas y carga los datos actuales):
+
+```
+npx wrangler d1 execute copys-place-web --remote --file=schema.sql
+npx wrangler d1 execute copys-place-web --remote --file=seed-contenido.sql
+```
+
+Después, en el panel de Cloudflare: **Storage & Databases → D1 → copys-place-web → Console**:
+
+```sql
+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono)
+VALUES ('2026-12-10', 'Título', 'Descripción corta', 'Sitio', 'sparkles');
+UPDATE novedades SET titulo = 'Nuevo título' WHERE id = 3;
+UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
+```
+
+- Los cambios se ven en menos de 60 s; con **Ctrl+Shift+R** al instante.
+- `ruta.tipo` es `ahora`, `siguiente` o `hecho`; `ajustes` guarda pares clave/valor (por ejemplo el estado actual).
+- Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
+- `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
+
+## Menú, modo ligero y móvil
+
+- El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
+- **Modo ligero:** automático en pantallas estrechas, con ahorro de datos o poco hardware; se cambia en *Animaciones y rendimiento*. Reduce partículas y efectos.
+- **Reducir animaciones:** se activa solo si el sistema lo pide.
+- La versión clásica, las temporadas y el juego se cargan solo al usarse.
 
 ## Buzón real y caricias globales (funciones + D1)
 

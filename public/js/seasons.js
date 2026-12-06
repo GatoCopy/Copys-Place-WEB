@@ -70,7 +70,7 @@
   CP.firework = function (x, y) {
     if (CP.reduceMotion || isClassic()) return;
     ensureCanvas();
-    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = 46, i;
+    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 24 : 46, i;
     for (i = 0; i < n; i++) {
       var a = (i / n) * 6.283 + rnd(-0.08, 0.08), sp = rnd(2.2, 6.2);
       parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: rnd(2.5, 4), h: 3, rot: 0, vr: 0,
@@ -82,6 +82,7 @@
     if (CP.reduceMotion || isClassic()) return;
     ensureCanvas();
     var cols = palette();
+    if (CP.lite) n = Math.ceil(n / 2);
     for (var i = 0; i < n; i++) {
       var a = -Math.PI / 2 + (Math.random() - 0.5) * (spread || 1.3) * Math.PI;
       var sp = rnd(7, 15);
@@ -145,11 +146,11 @@
     var top = el("div"); top.id = "season-top"; top.setAttribute("aria-hidden", "true");
     document.body.append(fx, top);
     built.push(fx, top);
-    var motion = !CP.reduceMotion, i;
+    var motion = !CP.reduceMotion, lite = !!CP.lite, i;   // en modo ligero hay menos piezas animadas
 
     if (season === "halloween") {
       if (motion) {
-        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].forEach(function (b) {
+        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 3).forEach(function (b) {
           var d = el("div", "bat", sym("s-bat", ""));
           d.style.cssText = "--y:" + b[0] + "%;--s:" + b[1] + "px;--t:" + b[2] + "s;--d:" + b[3] + "s";
           fx.appendChild(d);
@@ -164,7 +165,7 @@
 
     if (season === "xmas") {
       if (motion) {
-        var n = innerWidth < 600 ? 26 : 46;
+        var n = lite ? 10 : innerWidth < 600 ? 26 : 46;
         for (i = 0; i < n; i++) {
           var f = el("i", "flake"), t = rnd(9, 18), s = rnd(3, 7);
           f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.4, 0.9).toFixed(2) +
@@ -174,7 +175,7 @@
       }
       var lights = el("div", "lights");
       var cols = ["#ff4d4d", "#ffd24a", "#4fe08a", "#4da6ff"];
-      var count = Math.ceil(innerWidth / 42);
+      var count = Math.ceil(innerWidth / (lite ? 64 : 42));
       for (i = 0; i < count; i++) {
         var b = el("i");
         b.style.cssText = "--c:" + cols[i % cols.length] + ";--d:" + ((i % 5) * 0.45).toFixed(2) + "s";
@@ -186,7 +187,7 @@
 
     if ((season === "birthday" || season === "anniversary") && motion) {
       var cv = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      [6, 22, 40, 58, 76, 90].forEach(function (x, k) {
+      [6, 22, 40, 58, 76, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
         var bl = el("div", "balloon", sym("s-balloon", ""));
         var t = rnd(16, 26);
         bl.style.cssText = "--x:" + x + "%;--s:" + rnd(54, 74).toFixed(0) + "px;--c:" + cv[k % 3] + ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s";
@@ -196,7 +197,7 @@
 
     if (season === "valentine" || season === "pride") {
       var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      if (motion) for (i = 0; i < 18; i++) {
+      if (motion) for (i = 0; i < (lite ? 6 : 18); i++) {
         var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(11, 22);
         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
           ";--t:" + ht.toFixed(1) + "s;--d:-" + (Math.random() * ht).toFixed(1) + "s";
@@ -206,7 +207,7 @@
 
     if (season === "newyear" || season === "launch") {
       var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
-      for (i = 0; i < 16; i++) {
+      for (i = 0; i < (lite ? 6 : 16); i++) {
         var sp = el("i", "spark");
         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
         fx.appendChild(sp);
@@ -267,8 +268,10 @@
 
   /* ---------- Aviso de temporada ---------- */
   function showBanner() {
+    /* El aviso sale una sola vez al día por temporada (y no si el panel está abierto) */
+    var now = new Date(), day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
     var key = "cp-banner-" + season;
-    try { if (sessionStorage.getItem(key) === "1" && !C.preview) return; } catch (e) {}
+    if (CP.store.get(key) === day && !C.preview) return;
     var info = copy.banner(C.now, C.daysTo);
     var b = el("div", "season-banner");
     b.setAttribute("role", "status");
@@ -284,7 +287,7 @@
       cb.addEventListener("click", function () {
         CP.confetti(innerWidth * 0.2, innerHeight, 90, 1.1);
         CP.confetti(innerWidth * 0.8, innerHeight, 90, 1.1);
-        if (CP.reduceMotion) CP.toast("¡Gracias por pasar! 🎂");
+        if (CP.reduceMotion) CP.toast("¡Gracias por pasar!");
       });
       acts.appendChild(cb);
     }
@@ -301,7 +304,7 @@
     function close() {
       clearTimeout(timer);
       b.classList.remove("show");
-      try { sessionStorage.setItem(key, "1"); } catch (e) {}
+      CP.store.set(key, day);
       setTimeout(function () { b.remove(); }, 700);
     }
     b.querySelector(".icon-btn").addEventListener("click", close);
@@ -309,7 +312,10 @@
     b.addEventListener("pointerenter", function () { clearTimeout(timer); });
     b.addEventListener("pointerleave", arm);
     b.addEventListener("focusin", function () { clearTimeout(timer); });
-    setTimeout(function () { b.classList.add("show"); arm(); }, 1400);
+    setTimeout(function () {
+      if (document.body.classList.contains("drawer-open")) { b.remove(); return; }
+      b.classList.add("show"); arm();
+    }, 1400);
 
     if (info.confetti) {
       setTimeout(function () {
@@ -351,6 +357,8 @@
   }
 
   if (showing()) build();
+  /* Al cambiar el modo ligero se reconstruye la decoración con más o menos piezas */
+  CP.rebuildSeason = function () { if (!showing() || !built) return; teardown(); build(); };
 
   /* Las lucecitas se recalculan al cambiar el ancho de la ventana */
   var rt;

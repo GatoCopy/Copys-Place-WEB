@@ -3,13 +3,15 @@
    - Archivos propios (HTML, CSS, JS, datos): primero la red (así siempre ves lo último) y,
      si no hay conexión, la copia guardada.
    - Fuentes e imágenes: primero la copia guardada.
-   - Nunca toca /api/, PDFs ni peticiones que no sean GET. */
-const VERSION = "cp-v7";
+   - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
+const VERSION = "cp-v8";
+/* Solo lo imprescindible. La versión clásica, las temporadas, el juego y el perro se guardan
+   la primera vez que se usan (así instalar la app en el móvil descarga menos). */
 const SHELL = [
-  "/", "/css/theme.css", "/css/style.css", "/css/classic.css", "/css/seasons.css", "/css/pet.css", "/css/palettes.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/game.css", "/css/ruta.css",
-  "/data/calendar.js", "/data/content.js",
-  "/js/core.js", "/js/cat.js", "/js/carousel.js", "/js/sections.js", "/js/library.js", "/js/boot.js", "/js/hero.js", "/js/dock.js", "/js/dog.js", "/js/panel.js", "/js/game.js", "/js/ruta.js", "/js/nav.js",
-  "/js/guestbook.js", "/js/skin.js", "/js/seasons.js", "/js/pet.js", "/js/extras.js",
+  "/", "/css/theme.css", "/css/style.css", "/css/pet.css", "/css/palettes.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/ruta.css",
+  "/data/calendar.js", "/data/content.js", "/api/contenido",
+  "/js/core.js", "/js/cat.js", "/js/carousel.js", "/js/sections.js", "/js/library.js", "/js/ruta.js", "/js/boot.js", "/js/hero.js", "/js/dock.js", "/js/panel.js",
+  "/js/guestbook.js", "/js/skin.js", "/js/seasons.js", "/js/pet.js", "/js/extras.js", "/js/nav.js",
   "/assets/favicon.svg", "/404.html", "/novedades.html"
 ];
 
@@ -27,7 +29,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== location.origin) return;
-  if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".pdf") || req.headers.has("range")) return;
+  /* /api/contenido es el contenido del sitio (novedades desde Cloudflare): red primero y copia si no hay conexión */
+  if ((url.pathname.startsWith("/api/") && url.pathname !== "/api/contenido") || url.pathname.endsWith(".pdf") || req.headers.has("range")) return;
 
   const staticAsset = /\.(woff2?|png|jpe?g|webp|avif|gif|svg|ico)$/i.test(url.pathname);
   if (staticAsset) {                                    // copia guardada primero

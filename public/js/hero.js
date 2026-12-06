@@ -16,7 +16,10 @@
   function classic() { return root.getAttribute("data-skin") === "classic"; }
   var heroVisible = true;
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }).observe(hero);
+    new IntersectionObserver(function (en) {
+      heroVisible = en[0].isIntersecting;
+      hero.classList.toggle("off", !heroVisible);   // fuera de la vista se pausan sus animaciones (ver style.css)
+    }).observe(hero);
   }
   function active(forClassic) { return heroVisible && !document.hidden && classic() === forClassic; }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -78,6 +81,21 @@
   var stt = $("#px-stats");
   if (stt) stt.innerHTML = '<div class="px-head">Stats</div><div class="px-body">' + statsHtml + "</div>";
 
+  /* Las cifras suben hasta su valor al aparecer (sin animación en modo ligero o con menos movimiento) */
+  function countUp(el, to, fmt) {
+    fmt = fmt || function (n) { return String(n); };
+    if (CP.reduceMotion || CP.lite || classic() || to < 2) { el.textContent = fmt(to); return; }
+    var t0 = performance.now(), dur = 900;
+    (function step(t) {
+      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(to * e));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  CP.$$(".st-list b").forEach(function (b) {
+    if (/^\d+$/.test(b.textContent)) countUp(b, parseInt(b.textContent, 10));
+  });
+
   var tH = CP.$$(".t-h"), tM = CP.$$(".t-m"), tD = CP.$$(".t-d"), last = "";
   function tick() {
     var d = new Date(), h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
@@ -93,7 +111,7 @@
   function ownCount() { CP.$$(".t-pets").forEach(function (el) { if (el.textContent === "…") el.textContent = mine; }); }
   fetch("/api/pet").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (d && d.ok && typeof d.total === "number") {
-      CP.$$(".t-pets").forEach(function (el) { el.textContent = d.total.toLocaleString("es"); el.parentNode.title = "Caricias de todos los visitantes"; });
+      CP.$$(".t-pets").forEach(function (el) { countUp(el, d.total, function (n) { return n.toLocaleString("es"); }); el.parentNode.title = "Caricias de todos los visitantes"; });
     } else ownCount();
   }).catch(ownCount);
 

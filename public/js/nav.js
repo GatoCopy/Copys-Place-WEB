@@ -29,7 +29,7 @@
     ids.forEach(function (i) { var el = document.getElementById(i); if (el) io.observe(el); });
   }
   document.addEventListener("visibilitychange", function () {
-    document.title = document.hidden ? "¡Vuelve pronto! 🐾 · " + base : CP.pageTitle;
+    document.title = document.hidden ? "¡Vuelve pronto! · " + base : CP.pageTitle;
   });
 
   /* ---------- Panel: el botón «atrás» lo cierra ---------- */

@@ -19,17 +19,17 @@
 
   var C = (window.CALENDAR = {
     seasons: [
-      { id: "launch",    from: "10-16", to: "10-18", year: 2026 },   // 🚀 lanzamiento público de la V3 (solo este año)
-      { id: "anniversary", from: "06-23", to: "06-23" },   // 🎈 aniversario de la página (23 de junio de 2025)
-      { id: "dogday",    from: "08-26", to: "08-26" },   // 🐕 Día Internacional del Perro
-      { id: "memorial",  from: "08-30", to: "08-30" },   // 🕯 un día tranquilo para recordar
-      { id: "birthday",  from: "10-29", to: "10-29" },   // 🎂 cumpleaños de CopyCat
-      { id: "catday",    from: "08-08", to: "08-08" },   // 👑 Día Internacional del Gato
-      { id: "newyear",   from: "01-01", to: "01-07" },   // ✨ Año Nuevo (primera semana)
-      { id: "valentine", from: "02-01", to: "02-29" },   // 💘 todo febrero
-      { id: "pride",     from: "06-01", to: "06-30" },   // 🏳️‍🌈 todo junio
-      { id: "halloween", from: "10-01", to: "10-31" },   // 🎃 todo octubre
-      { id: "xmas",      from: "11-01", to: "12-31" }    // 🎄 noviembre y diciembre
+      { id: "launch",    from: "10-16", to: "10-18", year: 2026 },   // lanzamiento público de la V3 (solo este año)
+      { id: "anniversary", from: "06-23", to: "06-23" },   // aniversario de la página (23 de junio de 2025)
+      { id: "dogday",    from: "08-26", to: "08-26" },   // Día Internacional del Perro
+      { id: "memorial",  from: "08-30", to: "08-30" },   // un día tranquilo para recordar
+      { id: "birthday",  from: "10-29", to: "10-29" },   // cumpleaños de CopyCat
+      { id: "catday",    from: "08-08", to: "08-08" },   // Día Internacional del Gato
+      { id: "newyear",   from: "01-01", to: "01-07" },   // Año Nuevo (primera semana)
+      { id: "valentine", from: "02-01", to: "02-29" },   // todo febrero
+      { id: "pride",     from: "06-01", to: "06-30" },   // todo junio
+      { id: "halloween", from: "10-01", to: "10-31" },   // todo octubre
+      { id: "xmas",      from: "11-01", to: "12-31" }    // noviembre y diciembre
     ],
 
     /* Textos. "banner" es una función para poder calcular cuentas regresivas.

@@ -98,6 +98,12 @@ html[data-theme="dark"] .tone-1 { --sc-bg: var(--surface-container-highest); --s
 .sc-go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--sc-fg) 14%, transparent); transition: transform 0.35s var(--ease-spring); }
 .sc-go .icon { width: 18px; height: 18px; }
 .strip-card:hover .sc-go { transform: translateX(3px) rotate(-45deg); }
+/* Móvil: «Explora» es una fila que se desliza (el dock y el menú ya llevan a cada sección) */
+@media (max-width: 759px) {
+  .strip-row { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 12px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .strip-row::-webkit-scrollbar { display: none; }
+  .strip-card { flex: 0 0 min(62vw, 236px); scroll-snap-align: start; }
+}
 @media (max-width: 559px) {
   .strip-row { gap: 10px; }
   .strip-card { min-height: 92px; padding: 12px; gap: 8px; border-radius: 20px; }
@@ -408,3 +414,13 @@ html[data-skin="classic"] .hero-side .px-panel:last-child { flex: 1; }
   html[data-skin="classic"] .hero-strip { width: calc(100% - 24px); border-width: 3px; padding-inline: 12px; }
   html[data-skin="classic"] .hero-strip::before { margin-inline: -12px; padding: 11px 12px; font-size: 0.55rem; background-position: right 12px center, right 30px center, right 48px center; background-size: 10px 10px; }
 }
+
+/* ---------- Tarjeta «Hoy»: las cifras entran una a una ---------- */
+.hero-card .st-list li { animation: tile-in 0.6s var(--ease-spring) both; animation-delay: calc(0.35s + var(--i, 0) * 80ms); }
+.hero-card .st-list li:nth-child(2) { --i: 1; }
+.hero-card .st-list li:nth-child(3) { --i: 2; }
+.hero-card .st-list li:nth-child(4) { --i: 3; }
+@keyframes tile-in { from { opacity: 0; transform: translateY(14px) scale(0.9); } }
+.hero-card .st-list a:active { transform: scale(0.96); }
+.hero-card .st-list b { transition: transform 0.3s var(--ease-spring); }
+@media (hover: hover) { .hero-card .st-list a:hover b { transform: scale(1.12); } }

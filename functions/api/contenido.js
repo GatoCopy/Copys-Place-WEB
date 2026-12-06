@@ -1,0 +1,123 @@
+// /api/contenido — el archivo de contenido del sitio (data/content.js) con lo vivo de D1 mezclado.
+//
+// Sirve el data/content.js estático tal cual y le añade al final lo que haya en las
+// tablas novedades, avances, ruta y ajustes de la base de datos D1 (ver schema.sql).
+// Así las novedades se editan desde el dashboard de Cloudflare sin volver a publicar el proyecto.
+//
+//  - Si una tabla está vacía (o no existe todavía), se queda lo escrito en data/content.js.
+//  - Si D1 falla, el sitio sigue funcionando con el contenido del archivo.
+//  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta esa caché.
+
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const TTL = 60;
+
+function text(v) { return v == null ? "" : String(v); }
+function opt(o, k, v) { if (v != null && String(v).trim() !== "") o[k] = String(v); }
+
+function monthKey(fecha) {
+  const m = /^(\d{4})-(\d{2})/.exec(text(fecha));
+  if (!m) return "sin-fecha";
+  return (MESES[+m[2] - 1] || "mes") + "-" + m[1];
+}
+
+async function readLive(env) {
+  const [nov, ava, rut, aj] = await env.DB.batch([
+    env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
+    env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
+    env.DB.prepare("SELECT tipo, texto, progreso FROM ruta WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
+    env.DB.prepare("SELECT clave, valor FROM ajustes")
+  ]);
+  const live = {};
+
+  if (nov.results.length) {
+    const updates = {};
+    for (const r of nov.results) {
+      (updates[monthKey(r.fecha)] = updates[monthKey(r.fecha)] || []).push({
+        title: text(r.titulo), description: text(r.descripcion), category: text(r.categoria) || "Sitio", icon: text(r.icono) || "campaign"
+      });
+    }
+    live.updates = updates;
+  }
+
+  if (ava.results.length) {
+    live.feed = ava.results.map((r) => {
+      const o = { date: text(r.fecha), text: text(r.texto) };
+      opt(o, "title", r.titulo); opt(o, "tag", r.etiqueta); opt(o, "project", r.proyecto);
+      opt(o, "image", r.imagen); opt(o, "imageAlt", r.imagen_alt);
+      if (r.enlace_url) o.link = { label: text(r.enlace_texto) || "Leer más", url: text(r.enlace_url) };
+      return o;
+    });
+  }
+
+  if (rut.results.length) {
+    const ruta = { now: [], next: [], done: [] };
+    for (const r of rut.results) {
+      const p = Math.max(0, Math.min(100, Math.round(Number(r.progreso) || 0)));
+      if (r.tipo === "ahora") ruta.now.push({ t: text(r.texto), p });
+      else if (r.tipo === "siguiente") ruta.next.push({ t: text(r.texto), p });
+      else if (r.tipo === "hecho") ruta.done.push(text(r.texto));
+    }
+    live.ruta = ruta;
+  }
+
+  const set = {};
+  for (const r of aj.results) set[r.clave] = r.valor;
+  if (set.estado_texto) live.status = { text: text(set.estado_texto), icon: text(set.estado_icono) || "code" };
+
+  return live;
+}
+
+function mergeScript(live) {
+  const json = JSON.stringify(live).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  return "\n;(function(){var L=" + json + ",S=window.SITE;if(!S)return;" +
+    "if(L.updates)S.updates=L.updates;" +
+    "if(L.feed)S.feed=L.feed;" +
+    "if(L.status)S.status=L.status;" +
+    "if(L.ruta){S.ruta=S.ruta||{};['now','next','done'].forEach(function(k){if(L.ruta[k]&&L.ruta[k].length)S.ruta[k]=L.ruta[k];});}" +
+    "})();\n";
+}
+
+async function etagOf(body) {
+  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(body));
+  return '"' + [...new Uint8Array(buf)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("") + '"';
+}
+
+function reply(request, body, etag) {
+  const headers = {
+    "Content-Type": "text/javascript; charset=utf-8",
+    "Cache-Control": "public, max-age=0, must-revalidate",
+    ETag: etag
+  };
+  if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
+  return new Response(body, { headers });
+}
+
+export async function onRequestGet({ request, env, waitUntil }) {
+  const asset = await env.ASSETS.fetch(new URL("/data/content.js", request.url));
+  if (!asset.ok || !env.DB) return asset;
+
+  const bypass = (request.headers.get("Cache-Control") || "").includes("no-cache");   // Ctrl+Shift+R
+  const cache = typeof caches !== "undefined" ? caches.default : null;
+  const key = new Request(new URL(request.url).origin + "/__vivo/content.js");
+
+  if (cache && !bypass) {
+    const hit = await cache.match(key);
+    if (hit) return reply(request, await hit.text(), hit.headers.get("ETag"));
+  }
+
+  const base = await asset.text();
+  let body = base;
+  try {
+    const live = await readLive(env);
+    if (Object.keys(live).length) body = base + mergeScript(live);
+  } catch (e) {
+    body = base;                       // sin tablas todavía o D1 caído: contenido del archivo
+  }
+  const etag = await etagOf(body);
+
+  if (cache) {
+    const put = cache.put(key, new Response(body, { headers: { "Cache-Control": "public, max-age=" + TTL, ETag: etag } }));
+    if (waitUntil) waitUntil(put); else await put;
+  }
+  return reply(request, body, etag);
+}

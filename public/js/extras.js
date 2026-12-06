@@ -27,7 +27,7 @@
   }
 
   /* ---------- Título de la pestaña ---------- */
-  var original = document.title, away = "¡Vuelve pronto! 🐾 · Copy's Place";
+  var original = document.title, away = "¡Vuelve pronto! · Copy's Place";
   document.addEventListener("visibilitychange", function () {
     document.title = document.hidden ? away : (CP && CP.pageTitle) || original;
   });

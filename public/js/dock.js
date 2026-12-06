@@ -6,6 +6,8 @@
      puesto— el nombre de la sección en la que estás.
    - La sección actual se resalta sola; tocar un icono salta a ella.
    - La mascota pequeña camina POR ENCIMA del dock (variable --pet-lift).
+   - Solo en móvil y tablet (menos de 1040 px): en escritorio la guía de arriba ya
+     muestra la sección actual, así que el dock sobraría.
    Todo sale de data/content.js (las mismas secciones que el menú).
    ========================================================== */
 (function () {
@@ -35,6 +37,7 @@
   root.classList.add("has-dock");
 
   var track = $("#dock-track"), links = CP.$$(".dock-item", dock), on = false, cur = "";
+  var desktop = window.matchMedia("(min-width: 1040px)");
   var secEl = $("#brand-sec");
   function label(txt) {
     if (!secEl || secEl.textContent === txt) return;
@@ -44,7 +47,7 @@
 
   /* aparece cuando el inicio ya casi quedó atrás */
   function check() {
-    var show = window.scrollY > hero.offsetHeight * 0.55;
+    var show = !desktop.matches && window.scrollY > hero.offsetHeight * 0.55;
     if (show === on) return;
     on = show;
     root.classList.toggle("dock-on", on);

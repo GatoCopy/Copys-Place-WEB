@@ -1,5 +1,15 @@
 # Historial de cambios — Copy's Place
 
+## v3.5.0 — Menú ordenado, contenido en Cloudflare y modo ligero
+- **Menú lateral rediseñado:** accesos rápidos (Jugar, Instalar, Compartir) y secciones plegables con animación (Apariencia, Animaciones y rendimiento, Encuéntrame). Nada queda apilado: cada grupo se abre al tocarlo.
+- **Interruptores animados** (pista con relleno, pulgar con resorte y marca de confirmación). Los widgets y opciones extra aparecen solo al tocar, deslizar o pasar el cursor.
+- **Modo ligero** (automático en pantallas estrechas, con ahorro de datos o poco hardware; se puede cambiar a mano): menos partículas y efectos. «Reducir animaciones» se activa solo si el sistema lo pide (`prefers-reduced-motion`).
+- **Carga diferida:** la versión clásica, las temporadas, el juego y la mascota alterna se descargan solo cuando se usan. Las animaciones del inicio se pausan fuera de pantalla.
+- **Dock solo en móvil:** en escritorio se quita porque la barra superior ya hace de guía.
+- **Novedades y datos vivos desde Cloudflare:** la función `/api/contenido` mezcla `content.js` con las tablas D1 `novedades`, `avances`, `ruta` y `ajustes`. Se editan desde el panel de Cloudflare (D1 → Console) sin tocar el repositorio ni volver a publicar. Caché de 60 s; Ctrl+Shift+R la salta. Si D1 falla, se sirve `content.js` tal cual.
+- **Proyecto:** `package.json` con scripts (`dev`, `db:local`, `db:remote`, `check`), `scripts/check.mjs`, CI en Node 24, `.gitignore`, sin `package-lock.json`. Se quitaron los emojis del código y la documentación.
+- Caché de la PWA `cp-v8`.
+
 ## v3.4.1 — 24 de octubre de 2026 · Caricias bien contadas
 - El contador global de caricias ya no pierde las caricias rápidas: se juntan y se mandan en lote (máximo 25 por envío) y la tarjeta «Hoy» se actualiza al instante. Antes solo contaba una cada 4 segundos.
 - La tarjeta «Hoy» ya no parpadea entre tu cifra y la del mundo (muestra «…» hasta tener el total).
@@ -65,10 +75,10 @@
 
 ## v2.3 — 8 de octubre de 2026 · Más temporadas y mascota
 - Temporadas nuevas (solo versión moderna, con paleta clara/oscura, accesorio para el gato, efectos y aviso propios):
-  - 💘 San Valentín: todo febrero (corazones que suben, diadema de corazones).
-  - 🏳️‍🌈 Orgullo: todo junio (franja de arcoíris, título arcoíris, confeti de colores; el 28 de junio, aviso especial).
-  - ✨ Año Nuevo: del 1 al 7 de enero (fuegos artificiales, destellos, sombrero de copa).
-  - 👑 Día del Gato: 8 de agosto (peces, huellitas, corona).
+  - San Valentín: todo febrero (corazones que suben, diadema de corazones).
+  - Orgullo: todo junio (franja de arcoíris, título arcoíris, confeti de colores; el 28 de junio, aviso especial).
+  - Año Nuevo: del 1 al 7 de enero (fuegos artificiales, destellos, sombrero de copa).
+  - Día del Gato: 8 de agosto (peces, huellitas, corona).
 - Orden de prioridad: cumpleaños, Día del Gato, Año Nuevo, San Valentín, Orgullo, Halloween, Navidad.
 - Mascota interactiva (`js/pet.js`, `css/pet.css`): un gatito que pasea por el borde inferior, mira al cursor, se duerme si estás quieto, se deja acariciar (corazones, maullidos y contador de caricias), se puede coger y soltar (cae y rebota) y lleva el accesorio de la temporada. Se dibuja en vector en la versión moderna y en pixel art en la clásica. Interruptor "Mascota" en el pie de página.
 - Extras: cuenta regresiva al cumpleaños en el pie de página (`js/extras.js`) y un título de pestaña que te llama cuando te vas.
@@ -76,9 +86,9 @@
 
 ## v2.2 — 7 de octubre de 2026 · Temporadas
 - Nuevo: temporadas solo en la versión moderna, automáticas según la fecha del visitante.
-  - 🎃 Halloween: todo octubre (murciélagos, arañas, telarañas, niebla, gorro de bruja).
-  - 🎂 Cumpleaños: 29 de octubre (globos, confeti, gorrito de fiesta, aviso con enlace al buzón).
-  - 🎄 Navidad: noviembre y diciembre (nieve, lucecitas, gorro de Santa).
+  - Halloween: todo octubre (murciélagos, arañas, telarañas, niebla, gorro de bruja).
+  - Cumpleaños: 29 de octubre (globos, confeti, gorrito de fiesta, aviso con enlace al buzón).
+  - Navidad: noviembre y diciembre (nieve, lucecitas, gorro de Santa).
 - Cada temporada tiene paleta propia en modo claro y oscuro.
 - Interruptor en el pie de página para apagar la decoración; `?season=` para probarlas.
 - Nuevos archivos: `data/calendar.js`, `css/seasons.css`, `js/seasons.js`.

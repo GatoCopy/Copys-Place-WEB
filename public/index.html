@@ -23,14 +23,11 @@
   <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/classic.css">
-  <link rel="stylesheet" href="css/seasons.css">
   <link rel="stylesheet" href="css/pet.css">
   <link rel="stylesheet" href="css/palettes.css">
   <link rel="stylesheet" href="css/hero.css">
   <link rel="stylesheet" href="css/dock.css">
   <link rel="stylesheet" href="css/panel.css">
-  <link rel="stylesheet" href="css/game.css">
   <link rel="stylesheet" href="css/ruta.css">
   <script>
     /* Aplica el tema antes de pintar para evitar parpadeos */
@@ -55,11 +52,30 @@
       try {
         var fs = localStorage.getItem('cp-fs');
         if (fs === '1' || fs === '2') document.documentElement.dataset.fs = fs;
-        if (localStorage.getItem('cp-calm') === '1') document.documentElement.classList.add('calm');
+        var calm = localStorage.getItem('cp-calm');
+        /* Si el sistema pide menos movimiento, se aplica solo (a menos que la persona lo haya decidido en Ajustes) */
+        if (calm === '1' || (calm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('calm');
+      } catch (e) {}
+      /* Modo ligero: solo en móviles, ahorro de datos o equipos modestos, salvo que se elija otra cosa en Ajustes */
+      try {
+        var lite = localStorage.getItem('cp-lite');
+        if (lite === null) {
+          var cn = navigator.connection || {};
+          lite = (window.matchMedia && matchMedia('(max-width: 760px)').matches) || cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) ? '1' : '0';
+        }
+        if (lite === '1') document.documentElement.classList.add('lite');
       } catch (e) {}
     })();
   </script>
   <script src="data/calendar.js"></script>
+  <script>
+    /* Hojas de estilo que solo hacen falta a veces: la clásica y las de temporada */
+    (function () {
+      var r = document.documentElement;
+      if (r.dataset.skin === 'classic') document.write('<link rel="stylesheet" href="css/classic.css" data-css="classic">');
+      if (r.getAttribute('data-season-auto')) document.write('<link rel="stylesheet" href="css/seasons.css" data-css="seasons">');
+    })();
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -196,70 +212,126 @@
     </label>
     <ul class="pn-results" id="pn-results" role="listbox" aria-label="Resultados"></ul>
     <div class="pn-tabs" role="tablist" aria-label="Secciones del panel" id="pn-tabs">
-      <button class="pn-tab" role="tab" type="button" data-tab="ajustes" id="tab-ajustes" aria-controls="pn-ajustes"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span>Más</span></button>
-      <button class="pn-tab" role="tab" type="button" data-tab="explorar" id="tab-explorar" aria-controls="pn-explorar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>Para ti</span></button>
+      <button class="pn-tab" role="tab" type="button" data-tab="ajustes" id="tab-ajustes" aria-controls="pn-ajustes"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span>Ajustes</span></button>
+      <button class="pn-tab" role="tab" type="button" data-tab="explorar" id="tab-explorar" aria-controls="pn-explorar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>Explorar</span></button>
       <button class="pn-tab" role="tab" type="button" data-tab="tu" id="tab-tu" aria-controls="pn-tu"><svg class="icon" aria-hidden="true"><use href="#i-emoji_events"/></svg><span>Tú</span></button>
     </div>
     <div class="pn-body">
-      <!-- Ajustes: los interruptores que antes estaban en el pie de página -->
+      <!-- Ajustes: accesos rápidos y grupos que se despliegan al tocarlos -->
       <section class="pn-pane" role="tabpanel" id="pn-ajustes" aria-labelledby="tab-ajustes">
-        <button class="pn-game rip" id="pn-game" type="button">
-          <span class="pn-game-ico"><svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg></span>
-          <span class="pn-game-t"><b>Cat Runner</b><small id="pn-game-hi">Salta, agáchate y no te caigas</small></span>
-          <svg class="icon" aria-hidden="true"><use href="#i-play_arrow"/></svg>
-        </button>
-        <div class="pn-actions">
-          <button class="pn-act rip" id="pn-install" type="button"><svg class="icon" aria-hidden="true"><use href="#i-install_mobile"/></svg><span><b>Instalar la app</b><small id="pn-install-s">Ábrela como una app, también sin conexión</small></span></button>
-          <button class="pn-act rip" id="pn-share" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span><b>Compartir</b><small>Envía el enlace de la página</small></span></button>
+        <div class="pn-quick" role="group" aria-label="Accesos rápidos">
+          <button class="pn-q rip" id="pn-game" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg><b>Jugar</b><small id="pn-game-hi">Cat Runner</small></button>
+          <button class="pn-q rip" id="pn-install" type="button"><svg class="icon" aria-hidden="true"><use href="#i-install_mobile"/></svg><b>Instalar</b><small id="pn-install-s">Como app</small></button>
+          <button class="pn-q rip" id="pn-share" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><b>Compartir</b><small>Enviar enlace</small></button>
         </div>
-        <h3 class="pn-h">Ajustes</h3>
-        <div class="pn-switches">
-          <div class="skin-switch season-switch" id="season-switch" hidden>
-            <span class="label" id="season-label">Decoración de temporada</span>
-            <button class="switch" id="season-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="season-label"><span class="thumb"></span></button>
-          </div>
-          <div class="skin-switch pet-switch" id="pet-switch" hidden>
-            <span class="label" id="pet-label">Mascota</span>
-            <button class="switch" id="pet-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="pet-label"><span class="thumb"></span></button>
-          </div>
-          <div class="skin-switch" id="calm-switch">
-            <span class="label" id="calm-label">Reducir animaciones</span>
-            <button class="switch" id="calm-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="calm-label"><span class="thumb"></span></button>
-          </div>
-          <div class="skin-switch" id="skin-switch" hidden>
-            <span class="label" id="skin-l-modern">Moderna</span>
-            <button class="switch" id="skin-toggle" type="button" role="switch" aria-checked="false" aria-label="Versión clásica (pixel art, 2025)">
-              <span class="thumb"></span>
-            </button>
-            <span class="label" id="skin-l-classic">Clásica</span>
-          </div>
+
+        <div class="pn-acc" data-acc="apariencia">
+          <button class="pn-acc-h" type="button" id="acch-apariencia" aria-expanded="false" aria-controls="acc-apariencia">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></span>
+            <span class="tx"><b>Apariencia</b><small id="pn-apariencia-s">Tema, color y texto</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-apariencia" role="region" aria-labelledby="acch-apariencia"><div class="pn-acc-in">
+            <div class="skin-switch pn-row" id="theme-switch">
+              <span class="label" id="theme-label">Modo oscuro</span>
+              <button class="switch" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="theme-label"><span class="thumb"></span></button>
+            </div>
+            <h3 class="pn-h">Paleta de colores</h3>
+            <div class="pn-pal" id="pn-pal"></div>
+            <h3 class="pn-h">Tamaño del texto</h3>
+            <div class="pn-seg" role="group" aria-label="Tamaño del texto" id="pn-fs">
+              <button type="button" data-fs="0" aria-pressed="true">Normal</button>
+              <button type="button" data-fs="1" aria-pressed="false">Grande</button>
+              <button type="button" data-fs="2" aria-pressed="false">Enorme</button>
+            </div>
+            <div class="skin-switch pn-row pn-skin" id="skin-switch" hidden>
+              <span class="label" id="skin-l-modern">Moderna</span>
+              <button class="switch" id="skin-toggle" type="button" role="switch" aria-checked="false" aria-label="Versión clásica (pixel art, 2025)"><span class="thumb"></span></button>
+              <span class="label" id="skin-l-classic">Clásica</span>
+            </div>
+          </div></div>
         </div>
-        <h3 class="pn-h">Tamaño del texto</h3>
-        <div class="pn-seg" role="group" aria-label="Tamaño del texto" id="pn-fs">
-          <button type="button" data-fs="0" aria-pressed="true">Normal</button>
-          <button type="button" data-fs="1" aria-pressed="false">Grande</button>
-          <button type="button" data-fs="2" aria-pressed="false">Enorme</button>
+
+        <div class="pn-acc" data-acc="rendimiento">
+          <button class="pn-acc-h" type="button" id="acch-rendimiento" aria-expanded="false" aria-controls="acc-rendimiento">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+            <span class="tx"><b>Animaciones y rendimiento</b><small id="pn-rend-s">Decoración, mascota y efectos</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-rendimiento" role="region" aria-labelledby="acch-rendimiento"><div class="pn-acc-in">
+            <div class="skin-switch pn-row season-switch" id="season-switch" hidden>
+              <span class="label" id="season-label">Decoración de temporada</span>
+              <button class="switch" id="season-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="season-label"><span class="thumb"></span></button>
+            </div>
+            <div class="skin-switch pn-row pet-switch" id="pet-switch" hidden>
+              <span class="label" id="pet-label">Mascota</span>
+              <button class="switch" id="pet-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="pet-label"><span class="thumb"></span></button>
+            </div>
+            <div class="skin-switch pn-row" id="calm-switch">
+              <span class="label" id="calm-label">Reducir animaciones</span>
+              <button class="switch" id="calm-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="calm-label"><span class="thumb"></span></button>
+            </div>
+            <div class="skin-switch pn-row" id="lite-switch">
+              <span class="label" id="lite-label">Modo ligero<small>Menos efectos y menos datos</small></span>
+              <button class="switch" id="lite-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="lite-label"><span class="thumb"></span></button>
+            </div>
+          </div></div>
         </div>
-        <h3 class="pn-h">Paleta de colores</h3>
-        <div class="pn-pal" id="pn-pal"></div>
-        <h3 class="pn-h">Encuéntrame</h3>
-        <div class="pn-social" id="pn-social"></div>
+
+        <div class="pn-acc" data-acc="redes">
+          <button class="pn-acc-h" type="button" id="acch-redes" aria-expanded="false" aria-controls="acc-redes">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-public"/></svg></span>
+            <span class="tx"><b>Encuéntrame</b><small>Mis redes</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-redes" role="region" aria-labelledby="acch-redes"><div class="pn-acc-in">
+            <div class="pn-social" id="pn-social"></div>
+          </div></div>
+        </div>
       </section>
-      <!-- Para ti: historial, lo último, recién actualizado y atajos -->
+
+      <!-- Explorar: lo que sigue, lo último y lo recién actualizado -->
       <section class="pn-pane" role="tabpanel" id="pn-explorar" aria-labelledby="tab-explorar" hidden>
         <div id="pn-hist-box"><h3 class="pn-h">Sigue donde lo dejaste</h3><ul class="pn-list" id="pn-hist"></ul></div>
-        <h3 class="pn-h">Últimas novedades</h3>
-        <ul class="pn-list" id="pn-latest"></ul>
-        <h3 class="pn-h">Recién actualizado</h3>
-        <ul class="pn-list" id="pn-fresh"></ul>
-        <h3 class="pn-h">Atajos de teclado</h3>
-        <ul class="pn-keys"><li><kbd>/</kbd> Buscar</li><li><kbd>M</kbd> Abrir este panel</li><li><kbd>Esc</kbd> Cerrar</li><li><kbd>G</kbd> Jugar</li></ul>
+        <div class="pn-acc open" data-acc="novedades">
+          <button class="pn-acc-h" type="button" id="acch-novedades" aria-expanded="true" aria-controls="acc-novedades">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-campaign"/></svg></span>
+            <span class="tx"><b>Últimas novedades</b><small>Lo más reciente del sitio</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-novedades" role="region" aria-labelledby="acch-novedades"><div class="pn-acc-in"><ul class="pn-list" id="pn-latest"></ul></div></div>
+        </div>
+        <div class="pn-acc" data-acc="fresco">
+          <button class="pn-acc-h" type="button" id="acch-fresco" aria-expanded="false" aria-controls="acc-fresco">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-update"/></svg></span>
+            <span class="tx"><b>Recién actualizado</b><small>Proyectos con cambios</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-fresco" role="region" aria-labelledby="acch-fresco"><div class="pn-acc-in"><ul class="pn-list" id="pn-fresh"></ul></div></div>
+        </div>
+        <div class="pn-acc pn-keys-acc" data-acc="atajos">
+          <button class="pn-acc-h" type="button" id="acch-atajos" aria-expanded="false" aria-controls="acc-atajos">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg></span>
+            <span class="tx"><b>Atajos de teclado</b><small>Para moverte más rápido</small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-atajos" role="region" aria-labelledby="acch-atajos"><div class="pn-acc-in">
+            <ul class="pn-keys"><li><kbd>/</kbd> Buscar</li><li><kbd>M</kbd> Abrir este panel</li><li><kbd>T</kbd> Cambiar tema</li><li><kbd>G</kbd> Jugar</li><li><kbd>J</kbd> <kbd>K</kbd> Sección siguiente o anterior</li><li><kbd>Esc</kbd> Cerrar</li></ul>
+          </div></div>
+        </div>
       </section>
+
       <!-- Tú: caricias, estadísticas y logros -->
       <section class="pn-pane" role="tabpanel" id="pn-tu" aria-labelledby="tab-tu" hidden>
         <ul class="pn-stats" id="pn-stats"></ul>
-        <h3 class="pn-h">Logros <small id="pn-ach-n"></small></h3>
-        <ul class="pn-ach" id="pn-ach"></ul>
+        <div class="pn-acc" data-acc="logros">
+          <button class="pn-acc-h" type="button" id="acch-logros" aria-expanded="false" aria-controls="acc-logros">
+            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-emoji_events"/></svg></span>
+            <span class="tx"><b>Logros</b><small id="pn-ach-n"></small></span>
+            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
+          </button>
+          <div class="pn-acc-b" id="acc-logros" role="region" aria-labelledby="acch-logros"><div class="pn-acc-in"><ul class="pn-ach" id="pn-ach"></ul></div></div>
+        </div>
       </section>
     </div>
   </aside>
@@ -506,11 +578,12 @@
   <button class="fab rip" id="fab" type="button" aria-label="Volver arriba"><svg class="icon" aria-hidden="true"><use href="#i-keyboard_arrow_up"/></svg></button>
   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
-  <noscript><p style="padding:24px;text-align:center">Copy's Place necesita JavaScript para mostrar su contenido. 🐱</p></noscript>
+  <noscript><p style="padding:24px;text-align:center">Copy's Place necesita JavaScript para mostrar su contenido.</p></noscript>
 
-  <script src="data/content.js"></script>
+  <script src="/api/contenido"></script>
+  <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
   <script src="js/core.js"></script>
-  <script src="js/dog.js"></script>
+  <script>(function () { var s = document.documentElement.getAttribute('data-season'); if (s === 'dogday' || s === 'valentine') document.write('<script src="js/dog.js"><\/script>'); })();</script>
   <script src="js/cat.js"></script>
   <script src="js/carousel.js"></script>
   <script src="js/sections.js"></script>
@@ -519,7 +592,6 @@
   <script src="js/boot.js"></script>
   <script src="js/hero.js"></script>
   <script src="js/dock.js"></script>
-  <script src="js/game.js"></script>
   <script src="js/panel.js"></script>
   <script src="js/guestbook.js"></script>
   <script src="js/skin.js"></script>

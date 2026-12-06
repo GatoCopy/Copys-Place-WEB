@@ -300,6 +300,7 @@ html[data-skin="classic"] .footer .icon-btn.tonal { background: var(--surface); 
 html[data-skin="classic"] .skin-switch .label { color: var(--on-primary); font-weight: 700; }
 html[data-skin="classic"] .skin-switch .label.on { color: var(--on-primary); text-decoration: underline; text-underline-offset: 4px; }
 html[data-skin="classic"] .switch { border-radius: 0; border: 3px solid var(--px-ink); background: var(--surface-container-highest); width: 60px; height: 32px; }
+html[data-skin="classic"] .switch .thumb::after { display: none; }
 html[data-skin="classic"] .switch .thumb { border-radius: 0; background: var(--px-ink); transition-timing-function: steps(3, end); }
 html[data-skin="classic"] .switch[aria-checked="true"] { background: var(--tertiary); border-color: var(--px-ink); }
 html[data-skin="classic"] .switch[aria-checked="true"] .thumb { background: var(--px-ink); transform: translateX(20px); width: 24px; height: 24px; margin-top: -12px; }

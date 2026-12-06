@@ -12,7 +12,37 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   CP.$ = $;
   CP.$$ = $$;
-  CP.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var root0 = document.documentElement;
+  CP.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || root0.classList.contains("calm");
+  CP.lite = root0.classList.contains("lite");   // móviles y equipos modestos: menos efectos (se cambia en Ajustes)
+
+  /* Carga bajo demanda de hojas de estilo y scripts (el juego, la versión clásica) */
+  var loaded = {};
+  CP.css = function (name) {
+    if (loaded["css" + name]) return loaded["css" + name];
+    if (document.querySelector('link[data-css="' + name + '"]')) return (loaded["css" + name] = Promise.resolve());
+    return (loaded["css" + name] = new Promise(function (ok) {
+      var l = document.createElement("link");
+      l.rel = "stylesheet"; l.href = "css/" + name + ".css"; l.setAttribute("data-css", name);
+      l.onload = l.onerror = function () { ok(); };
+      document.head.appendChild(l);
+    }));
+  };
+  CP.js = function (src) {
+    if (loaded[src]) return loaded[src];
+    return (loaded[src] = new Promise(function (ok, no) {
+      var s = document.createElement("script");
+      s.src = src; s.onload = function () { ok(); }; s.onerror = function () { delete loaded[src]; no(); };
+      document.body.appendChild(s);
+    }));
+  };
+  /* El juego (Cat Runner) pesa unos 20 KB: se descarga la primera vez que se abre */
+  var gameStub = function () {
+    Promise.all([CP.css("game"), CP.js("js/game.js")]).then(function () {
+      if (CP.game && CP.game.open !== gameStub) CP.game.open();
+    }).catch(function () { if (CP.toast) CP.toast("No se pudo cargar el juego. Revisa tu conexión."); });
+  };
+  CP.game = { open: gameStub, close: function () {} };
 
   /* Almacenamiento seguro (puede fallar en modo privado) */
   CP.store = {

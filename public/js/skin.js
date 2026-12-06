@@ -35,13 +35,16 @@
     setTimeout(function () { if (CP.movePill) CP.movePill(); }, 150);
   }
   function apply(skin, origin) {
-    CP.transition(function () {
-      root.dataset.skin = skin;
-      CP.store.set(KEY, skin);
-      CP.paintMeta();
-      reflect();
-    }, origin);
-    refit();
+    var go = function () {
+      CP.transition(function () {
+        root.dataset.skin = skin;
+        CP.store.set(KEY, skin);
+        CP.paintMeta();
+        reflect();
+      }, origin);
+      refit();
+    };
+    if (skin === "classic") CP.css("classic").then(go); else go();   // la hoja clásica se descarga la primera vez
   }
   function unlock(origin) {
     var first = !unlocked;
@@ -49,8 +52,8 @@
     CP.store.set(UKEY, "1");
     apply(isClassic() ? "modern" : "classic", origin);
     CP.toast(isClassic()
-      ? "¡Versión clásica desbloqueada! 🐾 Puedes cambiar cuando quieras desde el pie de página."
-      : (first ? "¡Encontraste el secreto! 🐾" : "De vuelta a la versión moderna."), 4200);
+      ? "¡Versión clásica desbloqueada! Puedes cambiar cuando quieras desde el pie de página."
+      : (first ? "¡Encontraste el secreto!" : "De vuelta a la versión moderna."), 4200);
   }
 
   reflect();

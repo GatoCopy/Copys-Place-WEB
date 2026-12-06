@@ -1,0 +1,1953 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index c572b25..d6a7f35 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -13,10 +13,6 @@ jobs:
+       - uses: actions/checkout@v4
+       - uses: actions/setup-node@v4
+         with:
+-          node-version: 20
+-      - name: Sintaxis de los scripts del sitio
+-        run: |
+-          for f in public/js/*.js public/data/*.js public/sw.js; do node --check "$f"; done
+-      - name: Sintaxis de las funciones de Cloudflare
+-        run: |
+-          for f in $(find functions -name '*.js'); do node --check --input-type=module < "$f"; done
++          node-version: 24
++      - name: Sintaxis de los scripts del sitio y de las funciones
++        run: node scripts/check.mjs
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 51bea60..a5f58e8 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,15 @@
+ # Historial de cambios — Copy's Place
+ 
++## v3.5.0 — Menú ordenado, contenido en Cloudflare y modo ligero
++- **Menú lateral rediseñado:** accesos rápidos (Jugar, Instalar, Compartir) y secciones plegables con animación (Apariencia, Animaciones y rendimiento, Encuéntrame). Nada queda apilado: cada grupo se abre al tocarlo.
++- **Interruptores animados** (pista con relleno, pulgar con resorte y marca de confirmación). Los widgets y opciones extra aparecen solo al tocar, deslizar o pasar el cursor.
++- **Modo ligero** (automático en pantallas estrechas, con ahorro de datos o poco hardware; se puede cambiar a mano): menos partículas y efectos. «Reducir animaciones» se activa solo si el sistema lo pide (`prefers-reduced-motion`).
++- **Carga diferida:** la versión clásica, las temporadas, el juego y la mascota alterna se descargan solo cuando se usan. Las animaciones del inicio se pausan fuera de pantalla.
++- **Dock solo en móvil:** en escritorio se quita porque la barra superior ya hace de guía.
++- **Novedades y datos vivos desde Cloudflare:** la función `/api/contenido` mezcla `content.js` con las tablas D1 `novedades`, `avances`, `ruta` y `ajustes`. Se editan desde el panel de Cloudflare (D1 → Console) sin tocar el repositorio ni volver a publicar. Caché de 60 s; Ctrl+Shift+R la salta. Si D1 falla, se sirve `content.js` tal cual.
++- **Proyecto:** `package.json` con scripts (`dev`, `db:local`, `db:remote`, `check`), `scripts/check.mjs`, CI en Node 24, `.gitignore`, sin `package-lock.json`. Se quitaron los emojis del código y la documentación.
++- Caché de la PWA `cp-v8`.
++
+ ## v3.4.1 — 24 de octubre de 2026 · Caricias bien contadas
+ - El contador global de caricias ya no pierde las caricias rápidas: se juntan y se mandan en lote (máximo 25 por envío) y la tarjeta «Hoy» se actualiza al instante. Antes solo contaba una cada 4 segundos.
+ - La tarjeta «Hoy» ya no parpadea entre tu cifra y la del mundo (muestra «…» hasta tener el total).
+@@ -65,10 +75,10 @@
+ 
+ ## v2.3 — 8 de octubre de 2026 · Más temporadas y mascota
+ - Temporadas nuevas (solo versión moderna, con paleta clara/oscura, accesorio para el gato, efectos y aviso propios):
+-  - 💘 San Valentín: todo febrero (corazones que suben, diadema de corazones).
+-  - 🏳️‍🌈 Orgullo: todo junio (franja de arcoíris, título arcoíris, confeti de colores; el 28 de junio, aviso especial).
+-  - ✨ Año Nuevo: del 1 al 7 de enero (fuegos artificiales, destellos, sombrero de copa).
+-  - 👑 Día del Gato: 8 de agosto (peces, huellitas, corona).
++  - San Valentín: todo febrero (corazones que suben, diadema de corazones).
++  - Orgullo: todo junio (franja de arcoíris, título arcoíris, confeti de colores; el 28 de junio, aviso especial).
++  - Año Nuevo: del 1 al 7 de enero (fuegos artificiales, destellos, sombrero de copa).
++  - Día del Gato: 8 de agosto (peces, huellitas, corona).
+ - Orden de prioridad: cumpleaños, Día del Gato, Año Nuevo, San Valentín, Orgullo, Halloween, Navidad.
+ - Mascota interactiva (`js/pet.js`, `css/pet.css`): un gatito que pasea por el borde inferior, mira al cursor, se duerme si estás quieto, se deja acariciar (corazones, maullidos y contador de caricias), se puede coger y soltar (cae y rebota) y lleva el accesorio de la temporada. Se dibuja en vector en la versión moderna y en pixel art en la clásica. Interruptor "Mascota" en el pie de página.
+ - Extras: cuenta regresiva al cumpleaños en el pie de página (`js/extras.js`) y un título de pestaña que te llama cuando te vas.
+@@ -76,9 +86,9 @@
+ 
+ ## v2.2 — 7 de octubre de 2026 · Temporadas
+ - Nuevo: temporadas solo en la versión moderna, automáticas según la fecha del visitante.
+-  - 🎃 Halloween: todo octubre (murciélagos, arañas, telarañas, niebla, gorro de bruja).
+-  - 🎂 Cumpleaños: 29 de octubre (globos, confeti, gorrito de fiesta, aviso con enlace al buzón).
+-  - 🎄 Navidad: noviembre y diciembre (nieve, lucecitas, gorro de Santa).
++  - Halloween: todo octubre (murciélagos, arañas, telarañas, niebla, gorro de bruja).
++  - Cumpleaños: 29 de octubre (globos, confeti, gorrito de fiesta, aviso con enlace al buzón).
++  - Navidad: noviembre y diciembre (nieve, lucecitas, gorro de Santa).
+ - Cada temporada tiene paleta propia en modo claro y oscuro.
+ - Interruptor en el pie de página para apagar la decoración; `?season=` para probarlas.
+ - Nuevos archivos: `data/calendar.js`, `css/seasons.css`, `js/seasons.js`.
+diff --git a/README.md b/README.md
+index 1bfae4e..d43c0e3 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# 🐱 Copy's Place
++# Copy's Place
+ 
+ Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
+ Tiene dos versiones del mismo sitio: **moderna** (Material Design) y **clásica** (pixel art naranja/violeta de 2025, cuando la página nació en Neocities), ambas con modo claro y oscuro.
+@@ -48,14 +48,14 @@ Si prefieres que el switch se vea siempre, pon `classic: { secret: false }` en `
+ 
+ | Temporada | Cuándo |
+ |---|---|
+-| 🎂 Cumpleaños | 29 de octubre (tiene prioridad) |
+-| 🎃 Halloween | todo octubre |
+-| 🕯 Recuerdo | 30 de agosto (día tranquilo: paleta apagada, luciérnagas, sin confeti; la mascota duerme) |
+-| 🎄 Navidad | noviembre y diciembre |
+-| 💘 San Valentín | todo febrero |
+-| 🏳️‍🌈 Orgullo | todo junio |
+-| ✨ Año Nuevo | del 1 al 7 de enero |
+-| 👑 Día del Gato | 8 de agosto |
++| Cumpleaños | 29 de octubre (tiene prioridad) |
++| Halloween | todo octubre |
++| Recuerdo | 30 de agosto (día tranquilo: paleta apagada, luciérnagas, sin confeti; la mascota duerme) |
++| Navidad | noviembre y diciembre |
++| San Valentín | todo febrero |
++| Orgullo | todo junio |
++| Año Nuevo | del 1 al 7 de enero |
++| Día del Gato | 8 de agosto |
+ 
+ - Se decide por la **fecha local del visitante**, antes de pintar la página (`public/data/calendar.js`).
+ - Cada una cambia la paleta, pone un gorrito al gato y añade efectos (murciélagos, nieve y lucecitas, globos y confeti) y un aviso.
+@@ -78,6 +78,38 @@ Un gatito pasea por el borde inferior: se sienta, camina, mira al cursor y se du
+ 
+ Para probarlo en local sin las funciones: `cd public && python3 -m http.server` y abre `http://localhost:8000` (el buzón funciona en modo local). Con las funciones y la base de datos: `npx wrangler pages dev public`.
+ 
++## Contenido vivo desde Cloudflare (novedades, avances, ruta)
++
++`/api/contenido` sirve `public/data/content.js` y le añade lo que haya en D1, así las novedades se editan sin subir nada al repositorio.
++
++Una sola vez (crea las tablas y carga los datos actuales):
++
++```
++npx wrangler d1 execute copys-place-web --remote --file=schema.sql
++npx wrangler d1 execute copys-place-web --remote --file=seed-contenido.sql
++```
++
++Después, en el panel de Cloudflare: **Storage & Databases → D1 → copys-place-web → Console**:
++
++```sql
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono)
++VALUES ('2026-12-10', 'Título', 'Descripción corta', 'Sitio', 'sparkles');
++UPDATE novedades SET titulo = 'Nuevo título' WHERE id = 3;
++UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
++```
++
++- Los cambios se ven en menos de 60 s; con **Ctrl+Shift+R** al instante.
++- `ruta.tipo` es `ahora`, `siguiente` o `hecho`; `ajustes` guarda pares clave/valor (por ejemplo el estado actual).
++- Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
++- `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
++
++## Menú, modo ligero y móvil
++
++- El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
++- **Modo ligero:** automático en pantallas estrechas, con ahorro de datos o poco hardware; se cambia en *Animaciones y rendimiento*. Reduce partículas y efectos.
++- **Reducir animaciones:** se activa solo si el sistema lo pide.
++- La versión clásica, las temporadas y el juego se cargan solo al usarse.
++
+ ## Buzón real y caricias globales (funciones + D1)
+ 
+ Una sola vez:
+diff --git a/functions/api/contenido.js b/functions/api/contenido.js
+new file mode 100644
+index 0000000..6460efe
+--- /dev/null
++++ b/functions/api/contenido.js
+@@ -0,0 +1,123 @@
++// /api/contenido — el archivo de contenido del sitio (data/content.js) con lo vivo de D1 mezclado.
++//
++// Sirve el data/content.js estático tal cual y le añade al final lo que haya en las
++// tablas novedades, avances, ruta y ajustes de la base de datos D1 (ver schema.sql).
++// Así las novedades se editan desde el dashboard de Cloudflare sin volver a publicar el proyecto.
++//
++//  - Si una tabla está vacía (o no existe todavía), se queda lo escrito en data/content.js.
++//  - Si D1 falla, el sitio sigue funcionando con el contenido del archivo.
++//  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta esa caché.
++
++const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
++const TTL = 60;
++
++function text(v) { return v == null ? "" : String(v); }
++function opt(o, k, v) { if (v != null && String(v).trim() !== "") o[k] = String(v); }
++
++function monthKey(fecha) {
++  const m = /^(\d{4})-(\d{2})/.exec(text(fecha));
++  if (!m) return "sin-fecha";
++  return (MESES[+m[2] - 1] || "mes") + "-" + m[1];
++}
++
++async function readLive(env) {
++  const [nov, ava, rut, aj] = await env.DB.batch([
++    env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
++    env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
++    env.DB.prepare("SELECT tipo, texto, progreso FROM ruta WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
++    env.DB.prepare("SELECT clave, valor FROM ajustes")
++  ]);
++  const live = {};
++
++  if (nov.results.length) {
++    const updates = {};
++    for (const r of nov.results) {
++      (updates[monthKey(r.fecha)] = updates[monthKey(r.fecha)] || []).push({
++        title: text(r.titulo), description: text(r.descripcion), category: text(r.categoria) || "Sitio", icon: text(r.icono) || "campaign"
++      });
++    }
++    live.updates = updates;
++  }
++
++  if (ava.results.length) {
++    live.feed = ava.results.map((r) => {
++      const o = { date: text(r.fecha), text: text(r.texto) };
++      opt(o, "title", r.titulo); opt(o, "tag", r.etiqueta); opt(o, "project", r.proyecto);
++      opt(o, "image", r.imagen); opt(o, "imageAlt", r.imagen_alt);
++      if (r.enlace_url) o.link = { label: text(r.enlace_texto) || "Leer más", url: text(r.enlace_url) };
++      return o;
++    });
++  }
++
++  if (rut.results.length) {
++    const ruta = { now: [], next: [], done: [] };
++    for (const r of rut.results) {
++      const p = Math.max(0, Math.min(100, Math.round(Number(r.progreso) || 0)));
++      if (r.tipo === "ahora") ruta.now.push({ t: text(r.texto), p });
++      else if (r.tipo === "siguiente") ruta.next.push({ t: text(r.texto), p });
++      else if (r.tipo === "hecho") ruta.done.push(text(r.texto));
++    }
++    live.ruta = ruta;
++  }
++
++  const set = {};
++  for (const r of aj.results) set[r.clave] = r.valor;
++  if (set.estado_texto) live.status = { text: text(set.estado_texto), icon: text(set.estado_icono) || "code" };
++
++  return live;
++}
++
++function mergeScript(live) {
++  const json = JSON.stringify(live).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
++  return "\n;(function(){var L=" + json + ",S=window.SITE;if(!S)return;" +
++    "if(L.updates)S.updates=L.updates;" +
++    "if(L.feed)S.feed=L.feed;" +
++    "if(L.status)S.status=L.status;" +
++    "if(L.ruta){S.ruta=S.ruta||{};['now','next','done'].forEach(function(k){if(L.ruta[k]&&L.ruta[k].length)S.ruta[k]=L.ruta[k];});}" +
++    "})();\n";
++}
++
++async function etagOf(body) {
++  const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(body));
++  return '"' + [...new Uint8Array(buf)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("") + '"';
++}
++
++function reply(request, body, etag) {
++  const headers = {
++    "Content-Type": "text/javascript; charset=utf-8",
++    "Cache-Control": "public, max-age=0, must-revalidate",
++    ETag: etag
++  };
++  if (request.headers.get("If-None-Match") === etag) return new Response(null, { status: 304, headers });
++  return new Response(body, { headers });
++}
++
++export async function onRequestGet({ request, env, waitUntil }) {
++  const asset = await env.ASSETS.fetch(new URL("/data/content.js", request.url));
++  if (!asset.ok || !env.DB) return asset;
++
++  const bypass = (request.headers.get("Cache-Control") || "").includes("no-cache");   // Ctrl+Shift+R
++  const cache = typeof caches !== "undefined" ? caches.default : null;
++  const key = new Request(new URL(request.url).origin + "/__vivo/content.js");
++
++  if (cache && !bypass) {
++    const hit = await cache.match(key);
++    if (hit) return reply(request, await hit.text(), hit.headers.get("ETag"));
++  }
++
++  const base = await asset.text();
++  let body = base;
++  try {
++    const live = await readLive(env);
++    if (Object.keys(live).length) body = base + mergeScript(live);
++  } catch (e) {
++    body = base;                       // sin tablas todavía o D1 caído: contenido del archivo
++  }
++  const etag = await etagOf(body);
++
++  if (cache) {
++    const put = cache.put(key, new Response(body, { headers: { "Cache-Control": "public, max-age=" + TTL, ETag: etag } }));
++    if (waitUntil) waitUntil(put); else await put;
++  }
++  return reply(request, body, etag);
++}
+diff --git a/package-lock.json b/package-lock.json
+deleted file mode 100644
+index 481362a..0000000
+--- a/package-lock.json
++++ /dev/null
+@@ -1,6 +0,0 @@
+-{
+-  "name": "Copys-Place-WEB",
+-  "lockfileVersion": 3,
+-  "requires": true,
+-  "packages": {}
+-}
+diff --git a/package.json b/package.json
+new file mode 100644
+index 0000000..c4b230e
+--- /dev/null
++++ b/package.json
+@@ -0,0 +1,15 @@
++{
++  "name": "copys-place-web",
++  "version": "3.5.0",
++  "private": true,
++  "description": "Copy's Place: sitio personal estático con Cloudflare Pages Functions y D1",
++  "scripts": {
++    "dev": "npx wrangler pages dev public --ip 127.0.0.1 --port 8788",
++    "db:local": "npx wrangler d1 execute copys-place-web --local --file=schema.sql",
++    "db:remote": "npx wrangler d1 execute copys-place-web --remote --file=schema.sql",
++    "check": "node scripts/check.mjs"
++  },
++  "engines": {
++    "node": ">=20"
++  }
++}
+diff --git a/public/css/classic.css b/public/css/classic.css
+index ecd490c..b82f885 100644
+--- a/public/css/classic.css
++++ b/public/css/classic.css
+@@ -300,6 +300,7 @@ html[data-skin="classic"] .footer .icon-btn.tonal { background: var(--surface);
+ html[data-skin="classic"] .skin-switch .label { color: var(--on-primary); font-weight: 700; }
+ html[data-skin="classic"] .skin-switch .label.on { color: var(--on-primary); text-decoration: underline; text-underline-offset: 4px; }
+ html[data-skin="classic"] .switch { border-radius: 0; border: 3px solid var(--px-ink); background: var(--surface-container-highest); width: 60px; height: 32px; }
++html[data-skin="classic"] .switch .thumb::after { display: none; }
+ html[data-skin="classic"] .switch .thumb { border-radius: 0; background: var(--px-ink); transition-timing-function: steps(3, end); }
+ html[data-skin="classic"] .switch[aria-checked="true"] { background: var(--tertiary); border-color: var(--px-ink); }
+ html[data-skin="classic"] .switch[aria-checked="true"] .thumb { background: var(--px-ink); transform: translateX(20px); width: 24px; height: 24px; margin-top: -12px; }
+diff --git a/public/css/dock.css b/public/css/dock.css
+index 67dd0d5..65e1d60 100644
+--- a/public/css/dock.css
++++ b/public/css/dock.css
+@@ -39,6 +39,9 @@ html.dock-hide .dock { transform: translate(-50%, 160%); opacity: 0; pointer-eve
+ .dock-item:active { transform: scale(0.94); }
+ .dock-item[aria-current="true"] { background: var(--a); color: var(--on); }
+ 
++/* Escritorio: la guía de arriba ya indica dónde estás; el dock solo existe en móvil y tablet */
++@media (min-width: 1040px) { .dock { display: none !important; } }
++
+ /* Móvil: la misma píldora, solo iconos (el nombre de la sección está en el menú de arriba) */
+ @media (max-width: 1039px) {
+   .dock { padding: 5px; }
+diff --git a/public/css/hero.css b/public/css/hero.css
+index 6331cb0..5a3fec6 100644
+--- a/public/css/hero.css
++++ b/public/css/hero.css
+@@ -98,6 +98,12 @@ html[data-theme="dark"] .tone-1 { --sc-bg: var(--surface-container-highest); --s
+ .sc-go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--sc-fg) 14%, transparent); transition: transform 0.35s var(--ease-spring); }
+ .sc-go .icon { width: 18px; height: 18px; }
+ .strip-card:hover .sc-go { transform: translateX(3px) rotate(-45deg); }
++/* Móvil: «Explora» es una fila que se desliza (el dock y el menú ya llevan a cada sección) */
++@media (max-width: 759px) {
++  .strip-row { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 12px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
++  .strip-row::-webkit-scrollbar { display: none; }
++  .strip-card { flex: 0 0 min(62vw, 236px); scroll-snap-align: start; }
++}
+ @media (max-width: 559px) {
+   .strip-row { gap: 10px; }
+   .strip-card { min-height: 92px; padding: 12px; gap: 8px; border-radius: 20px; }
+@@ -408,3 +414,13 @@ html[data-skin="classic"] .hero-side .px-panel:last-child { flex: 1; }
+   html[data-skin="classic"] .hero-strip { width: calc(100% - 24px); border-width: 3px; padding-inline: 12px; }
+   html[data-skin="classic"] .hero-strip::before { margin-inline: -12px; padding: 11px 12px; font-size: 0.55rem; background-position: right 12px center, right 30px center, right 48px center; background-size: 10px 10px; }
+ }
++
++/* ---------- Tarjeta «Hoy»: las cifras entran una a una ---------- */
++.hero-card .st-list li { animation: tile-in 0.6s var(--ease-spring) both; animation-delay: calc(0.35s + var(--i, 0) * 80ms); }
++.hero-card .st-list li:nth-child(2) { --i: 1; }
++.hero-card .st-list li:nth-child(3) { --i: 2; }
++.hero-card .st-list li:nth-child(4) { --i: 3; }
++@keyframes tile-in { from { opacity: 0; transform: translateY(14px) scale(0.9); } }
++.hero-card .st-list a:active { transform: scale(0.96); }
++.hero-card .st-list b { transition: transform 0.3s var(--ease-spring); }
++@media (hover: hover) { .hero-card .st-list a:hover b { transform: scale(1.12); } }
+diff --git a/public/css/panel.css b/public/css/panel.css
+index f6e1ec9..39607a7 100644
+--- a/public/css/panel.css
++++ b/public/css/panel.css
+@@ -1,7 +1,8 @@
+ /* ==========================================================
+    Copy's Place — Panel lateral (botón de las tres líneas)
+-   Cuatro pestañas para no saturar: Ajustes · Explorar · Tú · Más.
+-   Los interruptores (temporada, mascota, animaciones, versión) viven aquí.
++   Tres pestañas: Ajustes · Explorar · Tú. Dentro de cada una, los grupos se despliegan
++   al tocarlos (acordeón), así que no hay opciones amontonadas ni apiladas.
++   Los interruptores (tema, temporada, mascota, animaciones, modo ligero, versión) viven aquí.
+    Mismo lenguaje visual en las dos versiones: Material (redondo y suave)
+    en la moderna, bloques de borde duro en la clásica.
+    ========================================================== */
+@@ -9,9 +10,9 @@
+ .drawer-head { padding: 2px 4px 10px 12px; }
+ 
+ /* Perfil */
+-.pn-profile { display: flex; align-items: center; gap: 14px; padding: 14px; margin-bottom: 10px; border-radius: var(--r-xl); background: var(--primary-container); color: var(--on-primary-container); }
+-.pn-av { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--surface); color: var(--cat-fur); }
+-.pn-av svg { width: 38px; height: 38px; }
++.pn-profile { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 8px; border-radius: var(--r-xl); background: var(--primary-container); color: var(--on-primary-container); }
++.pn-av { position: relative; flex: none; display: grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: var(--surface); color: var(--cat-fur); }
++.pn-av svg { width: 34px; height: 34px; }
+ .pn-av::after { content: ""; position: absolute; right: 1px; bottom: 1px; width: 13px; height: 13px; border-radius: 50%; background: var(--tertiary); border: 3px solid var(--primary-container); }
+ .pn-who { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+ .pn-who b { font: 600 1.05rem/1.2 var(--font-display); overflow-wrap: anywhere; }
+@@ -38,16 +39,6 @@
+ .pn-h small { color: var(--on-surface-variant); font-weight: 500; letter-spacing: 0.04em; margin-left: 6px; }
+ .pn-h:first-child { margin-top: 2px; }
+ 
+-/* Interruptores */
+-.pn-switches { display: flex; flex-direction: column; gap: 6px; }
+-.drawer .skin-switch { margin: 0; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--r-lg); background: var(--surface-container); animation: none; }
+-.drawer .skin-switch[hidden] { display: none; }
+-.drawer .skin-switch .label { opacity: 1; color: var(--on-surface); font-size: 0.92rem; }
+-.drawer .skin-switch#skin-switch { justify-content: center; }
+-.drawer .skin-switch#skin-switch .label { opacity: 0.6; }
+-.drawer .skin-switch#skin-switch .label.on { opacity: 1; color: var(--primary); }
+-.drawer .pet-switch .label { color: var(--on-surface); }
+-
+ /* Control segmentado (tamaño del texto) */
+ .pn-seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--outline); border-radius: var(--r-full); overflow: hidden; }
+ .pn-seg button { height: 42px; border: 0; background: transparent; color: var(--on-surface); font: 500 0.88rem/1 var(--font-body); cursor: pointer; transition: background-color 0.25s, color 0.25s; }
+@@ -99,27 +90,13 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px;
+ .pn-ach li:not(.got) { opacity: 0.55; }
+ .pn-ach li.got .ic { background: var(--primary); color: var(--on-primary); }
+ 
+-/* Más */
+-.pn-game { display: flex; align-items: center; gap: 14px; padding: 14px; border: 0; border-radius: var(--r-xl); background: var(--tertiary-container); color: var(--on-tertiary-container); text-align: left; cursor: pointer; transition: transform 0.4s var(--ease-spring); }
+-.pn-game:hover { transform: translateY(-3px); }
+-.pn-game-ico { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--tertiary); color: var(--on-tertiary); }
+-.pn-game-t { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+-.pn-game-t b { font: 600 1.05rem/1.2 var(--font-display); }
+-.pn-game-t small { font-size: 0.8rem; opacity: 0.85; }
+-.pn-actions { display: flex; flex-direction: column; gap: 6px; }
+-.pn-act { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 14px; border: 0; border-radius: var(--r-lg); background: var(--surface-container); color: var(--on-surface); text-align: left; text-decoration: none; cursor: pointer; transition: background-color 0.25s; }
+-.pn-act:hover { background: var(--surface-container-high); }
+-.pn-act .icon { width: 24px; height: 24px; flex: none; color: var(--primary); }
+-.pn-act span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+-.pn-act b { font: 500 0.92rem/1.25 var(--font-body); }
+-.pn-act small { font-size: 0.78rem; color: var(--on-surface-variant); line-height: 1.35; }
+-.pn-act[disabled] { opacity: 0.6; cursor: default; }
++/* Redes */
+ .pn-social { display: flex; flex-wrap: wrap; gap: 8px; }
+ 
+ /* Clásica: mismo orden, bloques de borde duro */
+ html[data-skin="classic"] .drawer { width: min(400px, 94vw); }
+-html[data-skin="classic"] :is(.pn-profile, .pn-tabs, .pn-seg, .pn-search, .drawer .skin-switch, .pn-stats li, .pn-ach li, .pn-game, .pn-act, .pn-res, .pn-item) { border-radius: 0; }
+-html[data-skin="classic"] :is(.pn-profile, .pn-search, .drawer .skin-switch, .pn-stats li, .pn-ach li, .pn-act, .pn-game) { border: 3px solid var(--px-line); box-shadow: 3px 3px 0 var(--px-shadow); }
++html[data-skin="classic"] :is(.pn-profile, .pn-tabs, .pn-seg, .pn-search, .drawer .skin-switch, .pn-stats li, .pn-ach li, .pn-q, .pn-acc, .pn-res, .pn-item) { border-radius: 0; }
++html[data-skin="classic"] :is(.pn-profile, .pn-search, .drawer .skin-switch, .pn-stats li, .pn-ach li, .pn-q, .pn-acc) { border: 3px solid var(--px-line); box-shadow: 3px 3px 0 var(--px-shadow); }
+ html[data-skin="classic"] .pn-profile { background: var(--primary); color: var(--on-primary); }
+ html[data-skin="classic"] .pn-profile .pn-av { border: 3px solid var(--px-ink); border-radius: 0; background: var(--surface); }
+ html[data-skin="classic"] .pn-av::after { border-radius: 0; border-color: var(--primary); }
+@@ -132,11 +109,14 @@ html[data-skin="classic"] .pn-seg { border: 3px solid var(--px-line); }
+ html[data-skin="classic"] .pn-seg button { font-family: var(--font-body); font-weight: 700; }
+ html[data-skin="classic"] .pn-seg button + button { border-left: 3px solid var(--px-line); }
+ html[data-skin="classic"] .pn-seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+-html[data-skin="classic"] .pn-res .ic, html[data-skin="classic"] .pn-item .ic, html[data-skin="classic"] .pn-ach .ic, html[data-skin="classic"] .pn-game-ico { border-radius: 0; border: 2px solid var(--px-ink); }
++html[data-skin="classic"] .pn-res .ic, html[data-skin="classic"] .pn-item .ic, html[data-skin="classic"] .pn-ach .ic, html[data-skin="classic"] .pn-acc-h .ic { border-radius: 0; border: 2px solid var(--px-ink); }
+ html[data-skin="classic"] .pn-stats b { font: 400 0.85rem/1.2 var(--font-display); }
+-html[data-skin="classic"] .pn-game { background: var(--tertiary-container); }
+-html[data-skin="classic"] .pn-game-t b { font: 400 0.7rem/1.5 var(--font-display); }
+-html[data-skin="classic"] .pn-act:hover, html[data-skin="classic"] .pn-game:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--px-shadow); }
++html[data-skin="classic"] .pn-q b { font: 400 0.6rem/1.4 var(--font-display); }
++html[data-skin="classic"] .pn-q:first-child { background: var(--tertiary-container); }
++html[data-skin="classic"] .pn-q:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--px-shadow); }
++html[data-skin="classic"] .pn-acc-h b { font: 400 0.62rem/1.5 var(--font-display); }
++html[data-skin="classic"] .pn-acc-b { transition-timing-function: steps(6, end); }
++html[data-skin="classic"] .pn-acc-h .chev { transition-timing-function: steps(3, end); }
+ html[data-skin="classic"] kbd { border-radius: 0; border-width: 2px; }
+ html[data-skin="classic"] .pn-pane { animation-timing-function: steps(5, end); }
+ html[data-skin="classic"] .pn-search:focus-within { box-shadow: none; outline: 4px solid var(--tertiary); }
+@@ -146,8 +126,69 @@ html[data-fs="1"] { font-size: 112.5%; }
+ html[data-fs="2"] { font-size: 125%; }
+ html.calm *, html.calm *::before, html.calm *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+ html.calm #season-fx, html.calm .confetti-canvas, html.calm .lights { display: none !important; }
+-@media (prefers-reduced-motion: reduce) { .pn-pane, .pn-game, .pn-tab { animation: none; transition: none; } }
++@media (prefers-reduced-motion: reduce) { .pn-pane, .pn-q, .pn-tab, .pn-acc-b, .pn-acc-h .chev { animation: none; transition: none; } }
+ html[data-skin="classic"] .drawer .skin-switch .label { color: var(--px-ink); }
+ html[data-skin="classic"] .drawer .skin-switch .label.on { color: var(--primary); }
+ .v-badge { font: 700 .65rem/1 var(--font-body); padding: 3px 6px; margin-left: 4px; border-radius: 99px; background: var(--primary); color: var(--on-primary); vertical-align: middle; }
+ html[data-skin="classic"] .v-badge { border-radius: 0; }
++
++/* ---------- Accesos rápidos ---------- */
++.pn-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
++.pn-q {
++  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 14px 6px 12px;
++  border: 0; border-radius: var(--r-xl); background: var(--surface-container); color: var(--on-surface); text-align: center; cursor: pointer;
++  -webkit-tap-highlight-color: transparent; transition: background-color 0.25s, transform 0.35s var(--ease-spring);
++}
++.pn-q:first-child { background: var(--tertiary-container); color: var(--on-tertiary-container); }
++.pn-q .icon { width: 26px; height: 26px; color: var(--primary); transition: transform 0.45s var(--ease-spring); }
++.pn-q:first-child .icon { color: var(--tertiary); }
++.pn-q b { font: 600 0.86rem/1.1 var(--font-body); }
++.pn-q small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.7rem; line-height: 1.2; color: var(--on-surface-variant); }
++.pn-q:first-child small { color: inherit; opacity: 0.8; }
++@media (hover: hover) {
++  .pn-q:hover { background: var(--surface-container-high); }
++  .pn-q:first-child:hover { background: var(--tertiary-container); filter: brightness(0.96); }
++  .pn-q:hover .icon { transform: translateY(-3px) scale(1.14) rotate(-6deg); }
++}
++.pn-q:active { transform: scale(0.94); }
++.pn-q[disabled] { opacity: 0.6; cursor: default; }
++
++/* ---------- Grupos plegables (acordeón) ---------- */
++.pn-acc { border-radius: var(--r-xl); background: var(--surface-container); overflow: hidden; transition: background-color 0.3s; }
++.pn-acc.open { background: var(--surface-container-high); }
++.pn-acc-h {
++  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 0; background: transparent;
++  color: var(--on-surface); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
++}
++.pn-acc-h .ic {
++  display: grid; place-items: center; flex: none; width: 38px; height: 38px; border-radius: 12px;
++  background: var(--secondary-container); color: var(--on-secondary-container);
++  transition: background-color 0.3s, color 0.3s, transform 0.45s var(--ease-spring);
++}
++.pn-acc-h .ic .icon { width: 20px; height: 20px; }
++.pn-acc.open .pn-acc-h .ic { background: var(--primary); color: var(--on-primary); transform: rotate(-8deg) scale(1.06); }
++.pn-acc-h .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
++.pn-acc-h b { font: 500 0.92rem/1.25 var(--font-body); }
++.pn-acc-h small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.76rem; color: var(--on-surface-variant); }
++.pn-acc-h .chev { width: 22px; height: 22px; flex: none; color: var(--on-surface-variant); transition: transform 0.45s var(--ease-spring); }
++.pn-acc.open .chev { transform: rotate(180deg); }
++.pn-acc-b { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.42s var(--ease), visibility 0s 0.42s; visibility: hidden; }
++.pn-acc.open .pn-acc-b { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.42s var(--ease), visibility 0s; }
++.pn-acc-in { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 10px; padding: 0 14px; }
++.pn-acc-in::after { content: ""; flex: none; height: 4px; }
++.pn-acc-in .pn-h { margin-top: 4px; }
++.pn-acc-in .pn-h:first-child { margin-top: 0; }
++
++/* Filas con interruptor dentro de un grupo */
++.pn-acc-in .skin-switch.pn-row { margin: 0; padding: 8px 0; border-radius: 0; background: transparent; justify-content: space-between; gap: 14px; }
++.pn-acc-in .skin-switch.pn-row[hidden] { display: none; }
++.pn-row .label { display: flex; flex-direction: column; gap: 2px; font-size: 0.92rem; transition: color 0.3s; }
++.pn-row .label small { font-size: 0.74rem; font-weight: 400; color: var(--on-surface-variant); }
++@supports selector(:has(*)) {
++  .pn-row:has(.switch[aria-checked="false"]) > .label { color: var(--on-surface-variant); }
++}
++.pn-acc-in .pn-skin { justify-content: center; border-top: 1px solid var(--outline-variant); border-radius: 0; margin-top: 2px; padding-top: 14px; }
++
++/* Lo que necesita teclado no se muestra en pantallas táctiles */
++@media (hover: none) and (pointer: coarse) { .pn-keys-acc, .pn-search kbd { display: none; } }
++@media (max-height: 700px) { .pn-who small { display: none; } .pn-quick .pn-q { padding-block: 10px; } }
+diff --git a/public/css/seasons.css b/public/css/seasons.css
+index c772d71..006f861 100644
+--- a/public/css/seasons.css
++++ b/public/css/seasons.css
+@@ -1,13 +1,13 @@
+ /* ==========================================================
+    Copy's Place — TEMPORADAS (solo versión moderna)
+-   🎃 halloween (octubre) · 🎂 birthday (29 oct) · 🎄 xmas (nov–dic)
++   halloween (octubre) · birthday (29 oct) · xmas (nov–dic)
+    Se activan con <html data-season="..."> (ver data/calendar.js).
+    La versión clásica (data-skin="classic") nunca las usa.
+    ========================================================== */
+ 
+ /* ---------- Paletas: sustituyen los colores de theme.css ---------- */
+ 
+-/* 🎃 Halloween — oscuro: noche morada, calabaza y verde viscoso */
++/* Halloween — oscuro: noche morada, calabaza y verde viscoso */
+ html[data-season="halloween"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #140c1c; --on-surface: #f3e6ff; --on-surface-variant: #cdb8e6;
+   --surface-container-lowest: #0e0815; --surface-container-low: #1b1126; --surface-container: #21152e;
+@@ -19,7 +19,7 @@ html[data-season="halloween"][data-theme="dark"]:not([data-skin="classic"]) {
+   --hat-a: #4a2480; --hat-b: #ff9f43; --hat-c: #ffd27a;
+   --bat: #b98cff; --web: #9a86b3;
+ }
+-/* 🎃 Halloween — claro: pergamino con tinta morada */
++/* Halloween — claro: pergamino con tinta morada */
+ html[data-season="halloween"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fff4e5; --on-surface: #2a1740; --on-surface-variant: #5b4571;
+   --surface-container-lowest: #ffffff; --surface-container-low: #fff0dc; --surface-container: #ffe6c9;
+@@ -32,7 +32,7 @@ html[data-season="halloween"][data-theme="light"]:not([data-skin="classic"]) {
+   --bat: #3a1d5c; --web: #8a7599;
+ }
+ 
+-/* 🎄 Navidad — oscuro: bosque nocturno, rojo y dorado */
++/* Navidad — oscuro: bosque nocturno, rojo y dorado */
+ html[data-season="xmas"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #0d1a14; --on-surface: #e8f4ec; --on-surface-variant: #b9d3c4;
+   --surface-container-lowest: #08120d; --surface-container-low: #12231b; --surface-container: #172b21;
+@@ -44,7 +44,7 @@ html[data-season="xmas"][data-theme="dark"]:not([data-skin="classic"]) {
+   --hat-a: #d62839; --hat-b: #ffffff; --hat-c: #ffffff;
+   --snow: #ffffff; --snow-cap: #eef6f2;
+ }
+-/* 🎄 Navidad — claro: nieve con rojo y verde */
++/* Navidad — claro: nieve con rojo y verde */
+ html[data-season="xmas"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #f7fbf8; --on-surface: #12261b; --on-surface-variant: #41584a;
+   --surface-container-lowest: #ffffff; --surface-container-low: #eef6f0; --surface-container: #e4f0e8;
+@@ -57,7 +57,7 @@ html[data-season="xmas"][data-theme="light"]:not([data-skin="classic"]) {
+   --snow: #a9cfe3; --snow-cap: #ffffff;
+ }
+ 
+-/* 🎂 Cumpleaños — oscuro: noche de fiesta, rosa, oro y turquesa */
++/* Cumpleaños — oscuro: noche de fiesta, rosa, oro y turquesa */
+ html[data-season="birthday"][data-theme="dark"]:not([data-skin="classic"]),
+ html[data-season="anniversary"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #171029; --on-surface: #f4eaff; --on-surface-variant: #cfc0e6;
+@@ -69,7 +69,7 @@ html[data-season="anniversary"][data-theme="dark"]:not([data-skin="classic"]) {
+   --outline: #9a89b8; --outline-variant: #483a63;
+   --hat-a: #ff5fa8; --hat-b: #ffd24a; --hat-c: #4fe0cf;
+ }
+-/* 🎂 Cumpleaños — claro: crema con rosa */
++/* Cumpleaños — claro: crema con rosa */
+ html[data-season="birthday"][data-theme="light"]:not([data-skin="classic"]),
+ html[data-season="anniversary"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fff7f2; --on-surface: #2a1230; --on-surface-variant: #5d4466;
+@@ -82,7 +82,7 @@ html[data-season="anniversary"][data-theme="light"]:not([data-skin="classic"]) {
+   --hat-a: #ff5fa8; --hat-b: #ffd24a; --hat-c: #4fe0cf;
+ }
+ 
+-/* 💘 San Valentín — oscuro: vino y rosa */
++/* San Valentín — oscuro: vino y rosa */
+ html[data-season="valentine"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #1c0e16; --on-surface: #ffe8f0; --on-surface-variant: #e3bccb;
+   --surface-container-lowest: #14080f; --surface-container-low: #25121d; --surface-container: #2d1724;
+@@ -93,7 +93,7 @@ html[data-season="valentine"][data-theme="dark"]:not([data-skin="classic"]) {
+   --outline: #b08e9d; --outline-variant: #55384a;
+   --hat-a: #ff4d79; --hat-b: #ffd1dc; --hat-c: #ffffff;
+ }
+-/* 💘 San Valentín — claro: algodón de azúcar */
++/* San Valentín — claro: algodón de azúcar */
+ html[data-season="valentine"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fff5f8; --on-surface: #2d111d; --on-surface-variant: #644452;
+   --surface-container-lowest: #ffffff; --surface-container-low: #ffeef3; --surface-container: #ffe3ec;
+@@ -105,7 +105,7 @@ html[data-season="valentine"][data-theme="light"]:not([data-skin="classic"]) {
+   --hat-a: #ff4d79; --hat-b: #ff9fb8; --hat-c: #ffffff;
+ }
+ 
+-/* 🏳️‍🌈 Orgullo — oscuro: noche con acentos de arcoíris */
++/* Orgullo — oscuro: noche con acentos de arcoíris */
+ html[data-season="pride"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #120f1c; --on-surface: #f2edff; --on-surface-variant: #c8bfe0;
+   --surface-container-lowest: #0c0914; --surface-container-low: #181426; --surface-container: #1f1a30;
+@@ -115,7 +115,7 @@ html[data-season="pride"][data-theme="dark"]:not([data-skin="classic"]) {
+   --tertiary: #ffd84d; --on-tertiary: #3a2f00; --tertiary-container: #574400; --on-tertiary-container: #ffeea0;
+   --outline: #968bb4; --outline-variant: #403756;
+ }
+-/* 🏳️‍🌈 Orgullo — claro */
++/* Orgullo — claro */
+ html[data-season="pride"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fbf8ff; --on-surface: #1e1530; --on-surface-variant: #554a6b;
+   --surface-container-lowest: #ffffff; --surface-container-low: #f5f0ff; --surface-container: #ede6fb;
+@@ -126,7 +126,7 @@ html[data-season="pride"][data-theme="light"]:not([data-skin="classic"]) {
+   --outline: #7f7494; --outline-variant: #d3c9e6;
+ }
+ 
+-/* ✨ Año Nuevo — oscuro: medianoche y oro */
++/* Año Nuevo — oscuro: medianoche y oro */
+ html[data-season="newyear"][data-theme="dark"]:not([data-skin="classic"]),
+ html[data-season="launch"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #0a0f1f; --on-surface: #eef2ff; --on-surface-variant: #b9c3e0;
+@@ -138,7 +138,7 @@ html[data-season="launch"][data-theme="dark"]:not([data-skin="classic"]) {
+   --outline: #8a97b8; --outline-variant: #303c5c;
+   --hat-a: #1b2340; --hat-b: #ffd24a; --hat-c: #ffffff;
+ }
+-/* ✨ Año Nuevo — claro: champán */
++/* Año Nuevo — claro: champán */
+ html[data-season="newyear"][data-theme="light"]:not([data-skin="classic"]),
+ html[data-season="launch"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fffaf0; --on-surface: #151b33; --on-surface-variant: #494f6b;
+@@ -151,7 +151,7 @@ html[data-season="launch"][data-theme="light"]:not([data-skin="classic"]) {
+   --hat-a: #1b2340; --hat-b: #e2a800; --hat-c: #ffffff;
+ }
+ 
+-/* 👑 Día del Gato — oscuro: anaranjado y menta */
++/* Día del Gato — oscuro: anaranjado y menta */
+ html[data-season="catday"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #17110c; --on-surface: #fff0e0; --on-surface-variant: #dcc4a9;
+   --surface-container-lowest: #100b07; --surface-container-low: #1f1710; --surface-container: #271d14;
+@@ -163,7 +163,7 @@ html[data-season="catday"][data-theme="dark"]:not([data-skin="classic"]) {
+   --hat-a: #e8503a; --hat-b: #ffc933; --hat-c: #4fd1c5;
+   --bat: #ffa24c;
+ }
+-/* 👑 Día del Gato — claro: crema */
++/* Día del Gato — claro: crema */
+ html[data-season="catday"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fff8ef; --on-surface: #2a1a0b; --on-surface-variant: #5d4733;
+   --surface-container-lowest: #ffffff; --surface-container-low: #fff1de; --surface-container: #ffe7c9;
+@@ -176,7 +176,7 @@ html[data-season="catday"][data-theme="light"]:not([data-skin="classic"]) {
+   --bat: #b45300;
+ }
+ 
+-/* 🕯 Recuerdo (30 de agosto) — oscuro: crepúsculo azul grisáceo, luz de vela */
++/* Recuerdo (30 de agosto) — oscuro: crepúsculo azul grisáceo, luz de vela */
+ html[data-season="memorial"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #0f1219; --on-surface: #e6e9f2; --on-surface-variant: #b3bacb;
+   --surface-container-lowest: #0a0d13; --surface-container-low: #151a24; --surface-container: #1a2030;
+@@ -186,7 +186,7 @@ html[data-season="memorial"][data-theme="dark"]:not([data-skin="classic"]) {
+   --tertiary: #e8d9a8; --on-tertiary: #352d0e; --tertiary-container: #4e4524; --on-tertiary-container: #f7ecc3;
+   --outline: #8790a6; --outline-variant: #3a4257;
+ }
+-/* 🕯 Recuerdo — claro: neblina gris azulada */
++/* Recuerdo — claro: neblina gris azulada */
+ html[data-season="memorial"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #f4f5f9; --on-surface: #1b2030; --on-surface-variant: #4c5470;
+   --surface-container-lowest: #ffffff; --surface-container-low: #eceef5; --surface-container: #e4e7f0;
+@@ -237,7 +237,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ #season-fx { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
+ #season-top { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 55; pointer-events: none; }
+ 
+-/* 🎃 murciélagos que cruzan la pantalla */
++/* murciélagos que cruzan la pantalla */
+ .bat {
+   position: absolute; top: var(--y); left: -80px; width: var(--s); height: var(--s);
+   color: var(--bat); opacity: 0.8;
+@@ -253,7 +253,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ }
+ @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
+ 
+-/* 🎃 arañitas colgando de la barra superior */
++/* arañitas colgando de la barra superior */
+ .spider {
+   position: absolute; top: 0; left: var(--x); width: 30px; height: var(--len);
+   transform-origin: top center; animation: dangle var(--t, 4.5s) ease-in-out infinite;
+@@ -268,7 +268,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+   50% { transform: translateY(10px) rotate(5deg); }
+ }
+ 
+-/* 🎃 telarañas y niebla en el inicio */
++/* telarañas y niebla en el inicio */
+ .season-hero { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+ .season-hero .web { position: absolute; top: 0; width: min(34vw, 300px); aspect-ratio: 1; color: var(--web); opacity: 0.6; }
+ .season-hero .web.l { left: 0; }
+@@ -283,7 +283,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ .season-hero .fog.b { background: radial-gradient(closest-side, var(--tertiary-container), transparent); opacity: 0.4; animation-duration: 24s; animation-direction: alternate-reverse; bottom: -20%; }
+ @keyframes fog { to { transform: translateX(10%) scale(1.1); } }
+ 
+-/* 🎄 nieve */
++/* nieve */
+ .flake {
+   position: absolute; top: -24px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+   background: var(--snow, #fff); opacity: var(--o); box-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
+@@ -291,7 +291,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ }
+ @keyframes snow { to { transform: translate3d(var(--dx), 112vh, 0); } }
+ 
+-/* 🎄 lucecitas colgando bajo la barra superior */
++/* lucecitas colgando bajo la barra superior */
+ .lights {
+   position: absolute; left: 0; right: 0; top: 100%; height: 34px; display: flex; justify-content: space-between;
+   padding: 0 10px; pointer-events: none; overflow: hidden;
+@@ -304,14 +304,14 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ .lights i::before { content: ""; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px; border-radius: 1px; background: var(--outline); }
+ @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+ 
+-/* 🎄 nieve acumulada sobre el pie de página */
++/* nieve acumulada sobre el pie de página */
+ html[data-season="xmas"]:not([data-skin="classic"]) .footer { position: relative; }
+ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
+   content: ""; position: absolute; left: 0; right: 0; top: -13px; height: 28px; pointer-events: none;
+   background: radial-gradient(circle at 14px 14px, var(--snow-cap) 13px, transparent 14px) 0 0 / 28px 28px repeat-x;
+ }
+ 
+-/* 🎂 globos que suben */
++/* globos que suben */
+ .balloon {
+   position: absolute; bottom: -90px; left: var(--x); width: var(--s); color: var(--c);
+   animation: balloon-up var(--t) ease-in var(--d) infinite;
+@@ -320,20 +320,20 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
+ @keyframes balloon-up { 0% { transform: translateY(0); } 100% { transform: translateY(-125vh); } }
+ @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+ 
+-/* 💘 / 🏳️‍🌈 corazones que suben */
++/* / corazones que suben */
+ .heartfly {
+   position: absolute; bottom: -50px; left: var(--x); width: var(--s); height: var(--s); color: var(--c); opacity: 0.75;
+   animation: balloon-up var(--t) ease-in var(--d) infinite;
+ }
+ .heartfly svg { width: 100%; height: 100%; animation: sway 3s ease-in-out infinite alternate; transform-origin: bottom center; }
+ 
+-/* 🏳️‍🌈 franja de arcoíris en el borde superior */
++/* franja de arcoíris en el borde superior */
+ html[data-season="pride"] #season-top::before {
+   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
+   background: linear-gradient(90deg, #e40303 0 16.66%, #ff8c00 0 33.33%, #ffed00 0 50%, #008026 0 66.66%, #24a0ff 0 83.33%, #a742c9 0);
+ }
+ 
+-/* ✨ destellos de Año Nuevo */
++/* destellos de Año Nuevo */
+ .spark {
+   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: var(--c);
+   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+@@ -341,7 +341,7 @@ html[data-season="pride"] #season-top::before {
+ }
+ @keyframes spark { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
+ 
+-/* 🕯 luciérnagas: luces pequeñas que suben despacio */
++/* luciérnagas: luces pequeñas que suben despacio */
+ .firefly {
+   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
+   background: var(--tertiary); box-shadow: 0 0 10px 3px var(--tertiary); opacity: 0;
+@@ -354,14 +354,14 @@ html[data-season="pride"] #season-top::before {
+   100% { opacity: 0; transform: translate(calc(var(--dx) * 1.4), -100px); }
+ }
+ 
+-/* 👑 peces que cruzan la pantalla */
++/* peces que cruzan la pantalla */
+ .fish {
+   position: absolute; top: var(--y); left: -80px; width: var(--s); height: var(--s); color: var(--bat); opacity: 0.8;
+   animation: bat-fly var(--t) linear var(--d) infinite;
+ }
+ .fish svg { width: 100%; height: 100%; }
+ 
+-/* 🎂 confeti (canvas) y título que brilla */
++/* confeti (canvas) y título que brilla */
+ .confetti-canvas { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+ html[data-season="pride"]:not([data-skin="classic"]) .hero-copy h1 em {
+   background: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #24a0ff, #a742c9, #e40303);
+@@ -398,13 +398,26 @@ html[data-season="catday"]:not([data-skin="classic"]) .hero-copy h1 em {
+ .sb-body p { margin-top: 2px; font-size: 0.875rem; color: var(--on-surface-variant); }
+ .sb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+ .sb-actions .btn { min-height: 34px; padding: 0 16px; }
+-@media (max-width: 520px) { .season-banner { top: 70px; align-items: flex-start; } }
++/* Si se abre el panel, el aviso se aparta: nunca queda encima del menú */
++body.drawer-open .season-banner { opacity: 0; pointer-events: none; transition-duration: 0.15s; }
++/* Móvil: sale desde abajo, por encima del dock, y es más compacto */
++@media (max-width: 700px) {
++  .season-banner {
++    top: auto; bottom: calc(82px + env(safe-area-inset-bottom)); align-items: flex-start; padding: 12px 8px 12px 14px; gap: 12px;
++    transform: translate(-50%, 160%);
++  }
++  .season-banner.show { transform: translate(-50%, 0); }
++  .sb-ico { width: 40px; height: 40px; }
++  .sb-ico svg { width: 24px; height: 24px; }
++  .sb-body strong { font-size: 0.95rem; }
++  .sb-body p { font-size: 0.82rem; }
++}
+ 
+ /* ---------- Switch de decoración ---------- */
+ .season-switch { margin-top: 18px; }
+ .season-switch .label { opacity: 0.85; color: var(--on-surface-variant); }
+ 
+-/* 🐕 Día del Perro — oscuro: miel y cielo */
++/* Día del Perro — oscuro: miel y cielo */
+ html[data-season="dogday"][data-theme="dark"]:not([data-skin="classic"]) {
+   --surface: #17130c; --on-surface: #fdf0d8; --on-surface-variant: #dccaa6;
+   --surface-container-lowest: #100d07; --surface-container-low: #1f190f; --surface-container: #272014;
+@@ -414,7 +427,7 @@ html[data-season="dogday"][data-theme="dark"]:not([data-skin="classic"]) {
+   --tertiary: #b4d98a; --on-tertiary: #1c3200; --tertiary-container: #36511a; --on-tertiary-container: #d0f5a8;
+   --outline: #a89570; --outline-variant: #4d3f26;
+ }
+-/* 🐕 Día del Perro — claro: crema, miel y cielo */
++/* Día del Perro — claro: crema, miel y cielo */
+ html[data-season="dogday"][data-theme="light"]:not([data-skin="classic"]) {
+   --surface: #fff9ec; --on-surface: #2a1f0a; --on-surface-variant: #5d4c2e;
+   --surface-container-lowest: #ffffff; --surface-container-low: #fff2d6; --surface-container: #fbe9c2;
+diff --git a/public/css/style.css b/public/css/style.css
+index 4d83144..979cabb 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -624,19 +624,30 @@ dialog.open::backdrop { opacity: 1; }
+ .skin-switch .label { opacity: 0.6; transition: opacity 0.3s, color 0.3s; }
+ .skin-switch .label.on { opacity: 1; color: var(--primary); }
+ .switch {
+-  position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--outline);
+-  background: var(--surface-container-highest); transition: background-color 0.3s, border-color 0.3s;
++  position: relative; flex: none; width: 52px; height: 32px; border-radius: 16px; border: 2px solid var(--outline); overflow: hidden;
++  background: linear-gradient(var(--primary), var(--primary)) no-repeat left center / 0% 100%, var(--surface-container-highest);
++  transition: background-size 0.45s var(--ease), border-color 0.3s;
++  -webkit-tap-highlight-color: transparent;
+ }
++.switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+ .switch .thumb {
+   position: absolute; top: 50%; left: 6px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+   background: var(--outline);
+-  transition: transform 0.45s var(--ease-spring), width 0.25s, height 0.25s, margin 0.25s, background-color 0.3s;
++  transition: transform 0.5s var(--ease-spring), width 0.25s var(--ease-spring), height 0.25s var(--ease-spring), margin 0.25s var(--ease-spring), background-color 0.3s;
+ }
+-.switch:hover .thumb { width: 18px; height: 18px; margin-top: -9px; }
+-.switch:active .thumb { width: 26px; height: 26px; margin-top: -13px; }
+-.switch[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
++/* marca de verificación que aparece dentro de la perilla al encender */
++.switch .thumb::after {
++  content: ""; position: absolute; left: 50%; top: 46%; width: 6px; height: 11px;
++  border: solid var(--primary); border-width: 0 2.5px 2.5px 0;
++  transform: translate(-50%, -50%) rotate(45deg) scale(0); transition: transform 0.4s var(--ease-spring) 0.05s;
++}
++@media (hover: hover) { .switch:hover .thumb { width: 18px; height: 18px; margin-top: -9px; } }
++.switch:active .thumb { width: 28px; height: 22px; margin-top: -11px; border-radius: 12px; }
++.switch[aria-checked="true"] { border-color: var(--primary); background-size: 100% 100%; }
+ .switch[aria-checked="true"] .thumb { transform: translateX(16px); width: 24px; height: 24px; margin-top: -12px; background: var(--on-primary); }
+-.switch[aria-checked="true"]:hover .thumb { transform: translateX(15px); }
++.switch[aria-checked="true"] .thumb::after { transform: translate(-50%, -50%) rotate(45deg) scale(1); }
++.switch[aria-checked="true"]:active .thumb { width: 30px; height: 24px; transform: translateX(10px); border-radius: 12px; }
++@media (hover: hover) { .switch[aria-checked="true"]:hover .thumb { transform: translateX(15px); } }
+ 
+ /* ---------- Gato pixel art (solo se ve en la versión clásica) ---------- */
+ .hero-art .px-cat { display: none; }
+@@ -673,3 +684,18 @@ html[data-skin="classic"] .classic-only { display: block; }
+ /* ---------- Rendimiento: nada se anima si no se ve ---------- */
+ .is-off, .is-off *, .is-off::before, .is-off::after, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
+ .px-cat, .pet svg { contain: layout paint style; }
++
++/* ---------- Rendimiento ----------
++   - Fuera de la vista, las animaciones del inicio se pausan.
++   - Modo ligero (automático en móviles y ahorro de datos; se cambia en Ajustes):
++     sin desenfoques, sin fondos que se mueven y con menos piezas animadas. */
++.hero.off, .hero.off *, .hero.off::before, .hero.off::after, .hero.off *::before, .hero.off *::after { animation-play-state: paused !important; }
++
++html.lite .hero::before, html.lite .hero::after { filter: none; animation: none; }
++html.lite .hero-art::before, html.lite .avatar, html.lite .paws .icon { animation: none; }
++html.lite .appbar.scrolled { background: var(--surface-container); backdrop-filter: none; -webkit-backdrop-filter: none; }
++html.lite .dock { background: var(--surface-container-high); backdrop-filter: none; -webkit-backdrop-filter: none; }
++html.lite .fog, html.lite .web { display: none; }
++html.lite .bat svg, html.lite .balloon svg, html.lite .heartfly svg { animation: none; }
++html.lite .lights i { animation: none; box-shadow: 0 0 6px 1px var(--c); }
++html.lite .spark { animation-duration: 4s; }
+diff --git a/public/data/calendar.js b/public/data/calendar.js
+index b8e85b6..d307641 100644
+--- a/public/data/calendar.js
++++ b/public/data/calendar.js
+@@ -19,17 +19,17 @@
+ 
+   var C = (window.CALENDAR = {
+     seasons: [
+-      { id: "launch",    from: "10-16", to: "10-18", year: 2026 },   // 🚀 lanzamiento público de la V3 (solo este año)
+-      { id: "anniversary", from: "06-23", to: "06-23" },   // 🎈 aniversario de la página (23 de junio de 2025)
+-      { id: "dogday",    from: "08-26", to: "08-26" },   // 🐕 Día Internacional del Perro
+-      { id: "memorial",  from: "08-30", to: "08-30" },   // 🕯 un día tranquilo para recordar
+-      { id: "birthday",  from: "10-29", to: "10-29" },   // 🎂 cumpleaños de CopyCat
+-      { id: "catday",    from: "08-08", to: "08-08" },   // 👑 Día Internacional del Gato
+-      { id: "newyear",   from: "01-01", to: "01-07" },   // ✨ Año Nuevo (primera semana)
+-      { id: "valentine", from: "02-01", to: "02-29" },   // 💘 todo febrero
+-      { id: "pride",     from: "06-01", to: "06-30" },   // 🏳️‍🌈 todo junio
+-      { id: "halloween", from: "10-01", to: "10-31" },   // 🎃 todo octubre
+-      { id: "xmas",      from: "11-01", to: "12-31" }    // 🎄 noviembre y diciembre
++      { id: "launch",    from: "10-16", to: "10-18", year: 2026 },   // lanzamiento público de la V3 (solo este año)
++      { id: "anniversary", from: "06-23", to: "06-23" },   // aniversario de la página (23 de junio de 2025)
++      { id: "dogday",    from: "08-26", to: "08-26" },   // Día Internacional del Perro
++      { id: "memorial",  from: "08-30", to: "08-30" },   // un día tranquilo para recordar
++      { id: "birthday",  from: "10-29", to: "10-29" },   // cumpleaños de CopyCat
++      { id: "catday",    from: "08-08", to: "08-08" },   // Día Internacional del Gato
++      { id: "newyear",   from: "01-01", to: "01-07" },   // Año Nuevo (primera semana)
++      { id: "valentine", from: "02-01", to: "02-29" },   // todo febrero
++      { id: "pride",     from: "06-01", to: "06-30" },   // todo junio
++      { id: "halloween", from: "10-01", to: "10-31" },   // todo octubre
++      { id: "xmas",      from: "11-01", to: "12-31" }    // noviembre y diciembre
+     ],
+ 
+     /* Textos. "banner" es una función para poder calcular cuentas regresivas.
+diff --git a/public/index.html b/public/index.html
+index 11fbe5f..45e05b5 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -23,14 +23,11 @@
+   <link rel="preload" href="assets/fonts/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+   <link rel="stylesheet" href="css/theme.css">
+   <link rel="stylesheet" href="css/style.css">
+-  <link rel="stylesheet" href="css/classic.css">
+-  <link rel="stylesheet" href="css/seasons.css">
+   <link rel="stylesheet" href="css/pet.css">
+   <link rel="stylesheet" href="css/palettes.css">
+   <link rel="stylesheet" href="css/hero.css">
+   <link rel="stylesheet" href="css/dock.css">
+   <link rel="stylesheet" href="css/panel.css">
+-  <link rel="stylesheet" href="css/game.css">
+   <link rel="stylesheet" href="css/ruta.css">
+   <script>
+     /* Aplica el tema antes de pintar para evitar parpadeos */
+@@ -55,11 +52,30 @@
+       try {
+         var fs = localStorage.getItem('cp-fs');
+         if (fs === '1' || fs === '2') document.documentElement.dataset.fs = fs;
+-        if (localStorage.getItem('cp-calm') === '1') document.documentElement.classList.add('calm');
++        var calm = localStorage.getItem('cp-calm');
++        /* Si el sistema pide menos movimiento, se aplica solo (a menos que la persona lo haya decidido en Ajustes) */
++        if (calm === '1' || (calm === null && window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) document.documentElement.classList.add('calm');
++      } catch (e) {}
++      /* Modo ligero: solo en móviles, ahorro de datos o equipos modestos, salvo que se elija otra cosa en Ajustes */
++      try {
++        var lite = localStorage.getItem('cp-lite');
++        if (lite === null) {
++          var cn = navigator.connection || {};
++          lite = (window.matchMedia && matchMedia('(max-width: 760px)').matches) || cn.saveData || /(^|-)2g$/.test(cn.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) ? '1' : '0';
++        }
++        if (lite === '1') document.documentElement.classList.add('lite');
+       } catch (e) {}
+     })();
+   </script>
+   <script src="data/calendar.js"></script>
++  <script>
++    /* Hojas de estilo que solo hacen falta a veces: la clásica y las de temporada */
++    (function () {
++      var r = document.documentElement;
++      if (r.dataset.skin === 'classic') document.write('<link rel="stylesheet" href="css/classic.css" data-css="classic">');
++      if (r.getAttribute('data-season-auto')) document.write('<link rel="stylesheet" href="css/seasons.css" data-css="seasons">');
++    })();
++  </script>
+ </head>
+ <body>
+   <a class="skip" href="#main">Saltar al contenido</a>
+@@ -196,70 +212,126 @@
+     </label>
+     <ul class="pn-results" id="pn-results" role="listbox" aria-label="Resultados"></ul>
+     <div class="pn-tabs" role="tablist" aria-label="Secciones del panel" id="pn-tabs">
+-      <button class="pn-tab" role="tab" type="button" data-tab="ajustes" id="tab-ajustes" aria-controls="pn-ajustes"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span>Más</span></button>
+-      <button class="pn-tab" role="tab" type="button" data-tab="explorar" id="tab-explorar" aria-controls="pn-explorar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>Para ti</span></button>
++      <button class="pn-tab" role="tab" type="button" data-tab="ajustes" id="tab-ajustes" aria-controls="pn-ajustes"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg><span>Ajustes</span></button>
++      <button class="pn-tab" role="tab" type="button" data-tab="explorar" id="tab-explorar" aria-controls="pn-explorar"><svg class="icon" aria-hidden="true"><use href="#i-star"/></svg><span>Explorar</span></button>
+       <button class="pn-tab" role="tab" type="button" data-tab="tu" id="tab-tu" aria-controls="pn-tu"><svg class="icon" aria-hidden="true"><use href="#i-emoji_events"/></svg><span>Tú</span></button>
+     </div>
+     <div class="pn-body">
+-      <!-- Ajustes: los interruptores que antes estaban en el pie de página -->
++      <!-- Ajustes: accesos rápidos y grupos que se despliegan al tocarlos -->
+       <section class="pn-pane" role="tabpanel" id="pn-ajustes" aria-labelledby="tab-ajustes">
+-        <button class="pn-game rip" id="pn-game" type="button">
+-          <span class="pn-game-ico"><svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg></span>
+-          <span class="pn-game-t"><b>Cat Runner</b><small id="pn-game-hi">Salta, agáchate y no te caigas</small></span>
+-          <svg class="icon" aria-hidden="true"><use href="#i-play_arrow"/></svg>
+-        </button>
+-        <div class="pn-actions">
+-          <button class="pn-act rip" id="pn-install" type="button"><svg class="icon" aria-hidden="true"><use href="#i-install_mobile"/></svg><span><b>Instalar la app</b><small id="pn-install-s">Ábrela como una app, también sin conexión</small></span></button>
+-          <button class="pn-act rip" id="pn-share" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span><b>Compartir</b><small>Envía el enlace de la página</small></span></button>
++        <div class="pn-quick" role="group" aria-label="Accesos rápidos">
++          <button class="pn-q rip" id="pn-game" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg><b>Jugar</b><small id="pn-game-hi">Cat Runner</small></button>
++          <button class="pn-q rip" id="pn-install" type="button"><svg class="icon" aria-hidden="true"><use href="#i-install_mobile"/></svg><b>Instalar</b><small id="pn-install-s">Como app</small></button>
++          <button class="pn-q rip" id="pn-share" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><b>Compartir</b><small>Enviar enlace</small></button>
+         </div>
+-        <h3 class="pn-h">Ajustes</h3>
+-        <div class="pn-switches">
+-          <div class="skin-switch season-switch" id="season-switch" hidden>
+-            <span class="label" id="season-label">Decoración de temporada</span>
+-            <button class="switch" id="season-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="season-label"><span class="thumb"></span></button>
+-          </div>
+-          <div class="skin-switch pet-switch" id="pet-switch" hidden>
+-            <span class="label" id="pet-label">Mascota</span>
+-            <button class="switch" id="pet-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="pet-label"><span class="thumb"></span></button>
+-          </div>
+-          <div class="skin-switch" id="calm-switch">
+-            <span class="label" id="calm-label">Reducir animaciones</span>
+-            <button class="switch" id="calm-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="calm-label"><span class="thumb"></span></button>
+-          </div>
+-          <div class="skin-switch" id="skin-switch" hidden>
+-            <span class="label" id="skin-l-modern">Moderna</span>
+-            <button class="switch" id="skin-toggle" type="button" role="switch" aria-checked="false" aria-label="Versión clásica (pixel art, 2025)">
+-              <span class="thumb"></span>
+-            </button>
+-            <span class="label" id="skin-l-classic">Clásica</span>
+-          </div>
++
++        <div class="pn-acc" data-acc="apariencia">
++          <button class="pn-acc-h" type="button" id="acch-apariencia" aria-expanded="false" aria-controls="acc-apariencia">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-palette"/></svg></span>
++            <span class="tx"><b>Apariencia</b><small id="pn-apariencia-s">Tema, color y texto</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-apariencia" role="region" aria-labelledby="acch-apariencia"><div class="pn-acc-in">
++            <div class="skin-switch pn-row" id="theme-switch">
++              <span class="label" id="theme-label">Modo oscuro</span>
++              <button class="switch" id="theme-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="theme-label"><span class="thumb"></span></button>
++            </div>
++            <h3 class="pn-h">Paleta de colores</h3>
++            <div class="pn-pal" id="pn-pal"></div>
++            <h3 class="pn-h">Tamaño del texto</h3>
++            <div class="pn-seg" role="group" aria-label="Tamaño del texto" id="pn-fs">
++              <button type="button" data-fs="0" aria-pressed="true">Normal</button>
++              <button type="button" data-fs="1" aria-pressed="false">Grande</button>
++              <button type="button" data-fs="2" aria-pressed="false">Enorme</button>
++            </div>
++            <div class="skin-switch pn-row pn-skin" id="skin-switch" hidden>
++              <span class="label" id="skin-l-modern">Moderna</span>
++              <button class="switch" id="skin-toggle" type="button" role="switch" aria-checked="false" aria-label="Versión clásica (pixel art, 2025)"><span class="thumb"></span></button>
++              <span class="label" id="skin-l-classic">Clásica</span>
++            </div>
++          </div></div>
+         </div>
+-        <h3 class="pn-h">Tamaño del texto</h3>
+-        <div class="pn-seg" role="group" aria-label="Tamaño del texto" id="pn-fs">
+-          <button type="button" data-fs="0" aria-pressed="true">Normal</button>
+-          <button type="button" data-fs="1" aria-pressed="false">Grande</button>
+-          <button type="button" data-fs="2" aria-pressed="false">Enorme</button>
++
++        <div class="pn-acc" data-acc="rendimiento">
++          <button class="pn-acc-h" type="button" id="acch-rendimiento" aria-expanded="false" aria-controls="acc-rendimiento">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg></span>
++            <span class="tx"><b>Animaciones y rendimiento</b><small id="pn-rend-s">Decoración, mascota y efectos</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-rendimiento" role="region" aria-labelledby="acch-rendimiento"><div class="pn-acc-in">
++            <div class="skin-switch pn-row season-switch" id="season-switch" hidden>
++              <span class="label" id="season-label">Decoración de temporada</span>
++              <button class="switch" id="season-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="season-label"><span class="thumb"></span></button>
++            </div>
++            <div class="skin-switch pn-row pet-switch" id="pet-switch" hidden>
++              <span class="label" id="pet-label">Mascota</span>
++              <button class="switch" id="pet-toggle" type="button" role="switch" aria-checked="true" aria-labelledby="pet-label"><span class="thumb"></span></button>
++            </div>
++            <div class="skin-switch pn-row" id="calm-switch">
++              <span class="label" id="calm-label">Reducir animaciones</span>
++              <button class="switch" id="calm-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="calm-label"><span class="thumb"></span></button>
++            </div>
++            <div class="skin-switch pn-row" id="lite-switch">
++              <span class="label" id="lite-label">Modo ligero<small>Menos efectos y menos datos</small></span>
++              <button class="switch" id="lite-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="lite-label"><span class="thumb"></span></button>
++            </div>
++          </div></div>
++        </div>
++
++        <div class="pn-acc" data-acc="redes">
++          <button class="pn-acc-h" type="button" id="acch-redes" aria-expanded="false" aria-controls="acc-redes">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-public"/></svg></span>
++            <span class="tx"><b>Encuéntrame</b><small>Mis redes</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-redes" role="region" aria-labelledby="acch-redes"><div class="pn-acc-in">
++            <div class="pn-social" id="pn-social"></div>
++          </div></div>
+         </div>
+-        <h3 class="pn-h">Paleta de colores</h3>
+-        <div class="pn-pal" id="pn-pal"></div>
+-        <h3 class="pn-h">Encuéntrame</h3>
+-        <div class="pn-social" id="pn-social"></div>
+       </section>
+-      <!-- Para ti: historial, lo último, recién actualizado y atajos -->
++
++      <!-- Explorar: lo que sigue, lo último y lo recién actualizado -->
+       <section class="pn-pane" role="tabpanel" id="pn-explorar" aria-labelledby="tab-explorar" hidden>
+         <div id="pn-hist-box"><h3 class="pn-h">Sigue donde lo dejaste</h3><ul class="pn-list" id="pn-hist"></ul></div>
+-        <h3 class="pn-h">Últimas novedades</h3>
+-        <ul class="pn-list" id="pn-latest"></ul>
+-        <h3 class="pn-h">Recién actualizado</h3>
+-        <ul class="pn-list" id="pn-fresh"></ul>
+-        <h3 class="pn-h">Atajos de teclado</h3>
+-        <ul class="pn-keys"><li><kbd>/</kbd> Buscar</li><li><kbd>M</kbd> Abrir este panel</li><li><kbd>Esc</kbd> Cerrar</li><li><kbd>G</kbd> Jugar</li></ul>
++        <div class="pn-acc open" data-acc="novedades">
++          <button class="pn-acc-h" type="button" id="acch-novedades" aria-expanded="true" aria-controls="acc-novedades">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-campaign"/></svg></span>
++            <span class="tx"><b>Últimas novedades</b><small>Lo más reciente del sitio</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-novedades" role="region" aria-labelledby="acch-novedades"><div class="pn-acc-in"><ul class="pn-list" id="pn-latest"></ul></div></div>
++        </div>
++        <div class="pn-acc" data-acc="fresco">
++          <button class="pn-acc-h" type="button" id="acch-fresco" aria-expanded="false" aria-controls="acc-fresco">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-update"/></svg></span>
++            <span class="tx"><b>Recién actualizado</b><small>Proyectos con cambios</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-fresco" role="region" aria-labelledby="acch-fresco"><div class="pn-acc-in"><ul class="pn-list" id="pn-fresh"></ul></div></div>
++        </div>
++        <div class="pn-acc pn-keys-acc" data-acc="atajos">
++          <button class="pn-acc-h" type="button" id="acch-atajos" aria-expanded="false" aria-controls="acc-atajos">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg></span>
++            <span class="tx"><b>Atajos de teclado</b><small>Para moverte más rápido</small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-atajos" role="region" aria-labelledby="acch-atajos"><div class="pn-acc-in">
++            <ul class="pn-keys"><li><kbd>/</kbd> Buscar</li><li><kbd>M</kbd> Abrir este panel</li><li><kbd>T</kbd> Cambiar tema</li><li><kbd>G</kbd> Jugar</li><li><kbd>J</kbd> <kbd>K</kbd> Sección siguiente o anterior</li><li><kbd>Esc</kbd> Cerrar</li></ul>
++          </div></div>
++        </div>
+       </section>
++
+       <!-- Tú: caricias, estadísticas y logros -->
+       <section class="pn-pane" role="tabpanel" id="pn-tu" aria-labelledby="tab-tu" hidden>
+         <ul class="pn-stats" id="pn-stats"></ul>
+-        <h3 class="pn-h">Logros <small id="pn-ach-n"></small></h3>
+-        <ul class="pn-ach" id="pn-ach"></ul>
++        <div class="pn-acc" data-acc="logros">
++          <button class="pn-acc-h" type="button" id="acch-logros" aria-expanded="false" aria-controls="acc-logros">
++            <span class="ic"><svg class="icon" aria-hidden="true"><use href="#i-emoji_events"/></svg></span>
++            <span class="tx"><b>Logros</b><small id="pn-ach-n"></small></span>
++            <svg class="icon chev" aria-hidden="true"><use href="#i-keyboard_arrow_down"/></svg>
++          </button>
++          <div class="pn-acc-b" id="acc-logros" role="region" aria-labelledby="acch-logros"><div class="pn-acc-in"><ul class="pn-ach" id="pn-ach"></ul></div></div>
++        </div>
+       </section>
+     </div>
+   </aside>
+@@ -506,11 +578,12 @@
+   <button class="fab rip" id="fab" type="button" aria-label="Volver arriba"><svg class="icon" aria-hidden="true"><use href="#i-keyboard_arrow_up"/></svg></button>
+   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
+ 
+-  <noscript><p style="padding:24px;text-align:center">Copy's Place necesita JavaScript para mostrar su contenido. 🐱</p></noscript>
++  <noscript><p style="padding:24px;text-align:center">Copy's Place necesita JavaScript para mostrar su contenido.</p></noscript>
+ 
+-  <script src="data/content.js"></script>
++  <script src="/api/contenido"></script>
++  <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
+   <script src="js/core.js"></script>
+-  <script src="js/dog.js"></script>
++  <script>(function () { var s = document.documentElement.getAttribute('data-season'); if (s === 'dogday' || s === 'valentine') document.write('<script src="js/dog.js"><\/script>'); })();</script>
+   <script src="js/cat.js"></script>
+   <script src="js/carousel.js"></script>
+   <script src="js/sections.js"></script>
+@@ -519,7 +592,6 @@
+   <script src="js/boot.js"></script>
+   <script src="js/hero.js"></script>
+   <script src="js/dock.js"></script>
+-  <script src="js/game.js"></script>
+   <script src="js/panel.js"></script>
+   <script src="js/guestbook.js"></script>
+   <script src="js/skin.js"></script>
+diff --git a/public/js/cat.js b/public/js/cat.js
+index 75d1cf0..227ff12 100644
+--- a/public/js/cat.js
++++ b/public/js/cat.js
+@@ -361,8 +361,8 @@
+ 
+   /* ---------- Clic, toque y mantener pulsado ---------- */
+   var DOG = art.dataset.species === "dog";
+-  var HELLO = DOG ? ["¡Guau! 🐾", "¡Guau, guau!", "¡Hola, humano! 🐶", "Jeje, ¡otra vez!", "¿Jugamos?", "¡Buen día! 💛", "¡Eso, ahí!"] : ["¡Miau! 🐾", "¡Prrr…! 💛", "¡Miiiau!", "Mrrp?", "¡Hola, humano! 🐱", "Más, por favor.", "¿Violín o chelo? Mrrp.", "Prrrrr…", "¡Eso, ahí!"];
+-  var SOFT = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo.", "Prrr… 💛"];
++  var HELLO = DOG ? ["¡Guau!", "¡Guau, guau!", "¡Hola, humano!", "Jeje, ¡otra vez!", "¿Jugamos?", "¡Buen día!", "¡Eso, ahí!"] : ["¡Miau!", "¡Prrr…!", "¡Miiiau!", "Mrrp?", "¡Hola, humano!", "Más, por favor.", "¿Violín o chelo? Mrrp.", "Prrrrr…", "¡Eso, ahí!"];
++  var SOFT = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo.", "Prrr…"];
+   var n = 0, hopT, held = false, holdT = 0, heartT = 0;
+ 
+   function endHold() {
+diff --git a/public/js/core.js b/public/js/core.js
+index 4dc7eae..40bc82f 100644
+--- a/public/js/core.js
++++ b/public/js/core.js
+@@ -12,7 +12,37 @@
+   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+   CP.$ = $;
+   CP.$$ = $$;
+-  CP.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
++  var root0 = document.documentElement;
++  CP.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || root0.classList.contains("calm");
++  CP.lite = root0.classList.contains("lite");   // móviles y equipos modestos: menos efectos (se cambia en Ajustes)
++
++  /* Carga bajo demanda de hojas de estilo y scripts (el juego, la versión clásica) */
++  var loaded = {};
++  CP.css = function (name) {
++    if (loaded["css" + name]) return loaded["css" + name];
++    if (document.querySelector('link[data-css="' + name + '"]')) return (loaded["css" + name] = Promise.resolve());
++    return (loaded["css" + name] = new Promise(function (ok) {
++      var l = document.createElement("link");
++      l.rel = "stylesheet"; l.href = "css/" + name + ".css"; l.setAttribute("data-css", name);
++      l.onload = l.onerror = function () { ok(); };
++      document.head.appendChild(l);
++    }));
++  };
++  CP.js = function (src) {
++    if (loaded[src]) return loaded[src];
++    return (loaded[src] = new Promise(function (ok, no) {
++      var s = document.createElement("script");
++      s.src = src; s.onload = function () { ok(); }; s.onerror = function () { delete loaded[src]; no(); };
++      document.body.appendChild(s);
++    }));
++  };
++  /* El juego (Cat Runner) pesa unos 20 KB: se descarga la primera vez que se abre */
++  var gameStub = function () {
++    Promise.all([CP.css("game"), CP.js("js/game.js")]).then(function () {
++      if (CP.game && CP.game.open !== gameStub) CP.game.open();
++    }).catch(function () { if (CP.toast) CP.toast("No se pudo cargar el juego. Revisa tu conexión."); });
++  };
++  CP.game = { open: gameStub, close: function () {} };
+ 
+   /* Almacenamiento seguro (puede fallar en modo privado) */
+   CP.store = {
+diff --git a/public/js/dock.js b/public/js/dock.js
+index 006646b..766440a 100644
+--- a/public/js/dock.js
++++ b/public/js/dock.js
+@@ -6,6 +6,8 @@
+      puesto— el nombre de la sección en la que estás.
+    - La sección actual se resalta sola; tocar un icono salta a ella.
+    - La mascota pequeña camina POR ENCIMA del dock (variable --pet-lift).
++   - Solo en móvil y tablet (menos de 1040 px): en escritorio la guía de arriba ya
++     muestra la sección actual, así que el dock sobraría.
+    Todo sale de data/content.js (las mismas secciones que el menú).
+    ========================================================== */
+ (function () {
+@@ -35,6 +37,7 @@
+   root.classList.add("has-dock");
+ 
+   var track = $("#dock-track"), links = CP.$$(".dock-item", dock), on = false, cur = "";
++  var desktop = window.matchMedia("(min-width: 1040px)");
+   var secEl = $("#brand-sec");
+   function label(txt) {
+     if (!secEl || secEl.textContent === txt) return;
+@@ -44,7 +47,7 @@
+ 
+   /* aparece cuando el inicio ya casi quedó atrás */
+   function check() {
+-    var show = window.scrollY > hero.offsetHeight * 0.55;
++    var show = !desktop.matches && window.scrollY > hero.offsetHeight * 0.55;
+     if (show === on) return;
+     on = show;
+     root.classList.toggle("dock-on", on);
+diff --git a/public/js/extras.js b/public/js/extras.js
+index 6e777f3..e5eecda 100644
+--- a/public/js/extras.js
++++ b/public/js/extras.js
+@@ -27,7 +27,7 @@
+   }
+ 
+   /* ---------- Título de la pestaña ---------- */
+-  var original = document.title, away = "¡Vuelve pronto! 🐾 · Copy's Place";
++  var original = document.title, away = "¡Vuelve pronto! · Copy's Place";
+   document.addEventListener("visibilitychange", function () {
+     document.title = document.hidden ? away : (CP && CP.pageTitle) || original;
+   });
+diff --git a/public/js/guestbook.js b/public/js/guestbook.js
+index 07e206e..64431f6 100644
+--- a/public/js/guestbook.js
++++ b/public/js/guestbook.js
+@@ -148,14 +148,14 @@
+       send.disabled = false;
+       label.textContent = oldLabel;
+       sp.replaceWith(Object.assign(document.createElement("span"), { innerHTML: CP.icon("send") }).firstChild);
+-      if (ok2 === 429) { CP.toast("Espera un momentito antes de enviar otro mensaje 🐾"); return; }
++      if (ok2 === 429) { CP.toast("Espera un momentito antes de enviar otro mensaje"); return; }
+       if (!ok2) { CP.toast("No se pudo enviar. Inténtalo de nuevo en un momento."); return; }
+       if (serverMode) {
+         form.reset();
+         count.textContent = "0/" + MAX;
+         token = "";
+         if (tsId !== null && window.turnstile) window.turnstile.reset(tsId);
+-        CP.toast("¡Mensaje enviado! Lo leeré pronto y aparecerá aquí 🐾", 4200);
++        CP.toast("¡Mensaje enviado! Lo leeré pronto y aparecerá aquí", 4200);
+         return;
+       }
+ 
+@@ -167,11 +167,11 @@
+       list.insertAdjacentHTML("afterbegin", itemHTML(arr[arr.length - 1]));
+       form.reset();
+       count.textContent = "0/" + MAX;
+-      CP.toast(endpoint ? "¡Mensaje enviado! Gracias 🐾" : "¡Guardado en este navegador! 🐾");
++      CP.toast(endpoint ? "¡Mensaje enviado! Gracias" : "¡Guardado en este navegador!");
+     };
+ 
+     if (serverMode) {
+-      if (cfg.turnstileSiteKey && !token) { done(false); CP.toast("Confirma primero que no eres un robot 🤖"); return; }
++      if (cfg.turnstileSiteKey && !token) { done(false); CP.toast("Confirma primero que no eres un robot"); return; }
+       fetch(api, {
+         method: "POST",
+         headers: { "Content-Type": "application/json", Accept: "application/json" },
+diff --git a/public/js/hero.js b/public/js/hero.js
+index dcbd26a..01db806 100644
+--- a/public/js/hero.js
++++ b/public/js/hero.js
+@@ -16,7 +16,10 @@
+   function classic() { return root.getAttribute("data-skin") === "classic"; }
+   var heroVisible = true;
+   if ("IntersectionObserver" in window) {
+-    new IntersectionObserver(function (en) { heroVisible = en[0].isIntersecting; }).observe(hero);
++    new IntersectionObserver(function (en) {
++      heroVisible = en[0].isIntersecting;
++      hero.classList.toggle("off", !heroVisible);   // fuera de la vista se pausan sus animaciones (ver style.css)
++    }).observe(hero);
+   }
+   function active(forClassic) { return heroVisible && !document.hidden && classic() === forClassic; }
+   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+@@ -78,6 +81,21 @@
+   var stt = $("#px-stats");
+   if (stt) stt.innerHTML = '<div class="px-head">Stats</div><div class="px-body">' + statsHtml + "</div>";
+ 
++  /* Las cifras suben hasta su valor al aparecer (sin animación en modo ligero o con menos movimiento) */
++  function countUp(el, to, fmt) {
++    fmt = fmt || function (n) { return String(n); };
++    if (CP.reduceMotion || CP.lite || classic() || to < 2) { el.textContent = fmt(to); return; }
++    var t0 = performance.now(), dur = 900;
++    (function step(t) {
++      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
++      el.textContent = fmt(Math.round(to * e));
++      if (p < 1) requestAnimationFrame(step);
++    })(t0);
++  }
++  CP.$$(".st-list b").forEach(function (b) {
++    if (/^\d+$/.test(b.textContent)) countUp(b, parseInt(b.textContent, 10));
++  });
++
+   var tH = CP.$$(".t-h"), tM = CP.$$(".t-m"), tD = CP.$$(".t-d"), last = "";
+   function tick() {
+     var d = new Date(), h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
+@@ -93,7 +111,7 @@
+   function ownCount() { CP.$$(".t-pets").forEach(function (el) { if (el.textContent === "…") el.textContent = mine; }); }
+   fetch("/api/pet").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+     if (d && d.ok && typeof d.total === "number") {
+-      CP.$$(".t-pets").forEach(function (el) { el.textContent = d.total.toLocaleString("es"); el.parentNode.title = "Caricias de todos los visitantes"; });
++      CP.$$(".t-pets").forEach(function (el) { countUp(el, d.total, function (n) { return n.toLocaleString("es"); }); el.parentNode.title = "Caricias de todos los visitantes"; });
+     } else ownCount();
+   }).catch(ownCount);
+ 
+diff --git a/public/js/nav.js b/public/js/nav.js
+index 75f2ab2..55ea0d2 100644
+--- a/public/js/nav.js
++++ b/public/js/nav.js
+@@ -29,7 +29,7 @@
+     ids.forEach(function (i) { var el = document.getElementById(i); if (el) io.observe(el); });
+   }
+   document.addEventListener("visibilitychange", function () {
+-    document.title = document.hidden ? "¡Vuelve pronto! 🐾 · " + base : CP.pageTitle;
++    document.title = document.hidden ? "¡Vuelve pronto! · " + base : CP.pageTitle;
+   });
+ 
+   /* ---------- Panel: el botón «atrás» lo cierra ---------- */
+diff --git a/public/js/panel.js b/public/js/panel.js
+index 3ecf6e0..9fa621c 100644
+--- a/public/js/panel.js
++++ b/public/js/panel.js
+@@ -1,7 +1,7 @@
+ /* ==========================================================
+    Copy's Place — Panel lateral (botón de las tres líneas)
+-   Tres pestañas: Más (juego, app, ajustes y redes) · Explorar (buscador + lo último) · Tú (caricias y logros)
+-   (juego, instalar la app, compartir, RSS y redes). También los atajos de teclado.
++   Tres pestañas: Ajustes (accesos rápidos y grupos plegables) · Explorar (buscador + lo último) · Tú (caricias y logros).
++   Los grupos se despliegan al tocarlos: nada aparece hasta que lo pides. También los atajos de teclado.
+    Todo sale de data/content.js.
+    ========================================================== */
+ (function () {
+@@ -66,7 +66,7 @@
+       var on = got.indexOf(a.id) >= 0;
+       return '<li class="' + (on ? "got" : "") + '"><span class="ic">' + icon(on ? a.ic : "star") + "</span><span><b>" + esc(a.t) + "</b><small>" + esc(a.d) + "</small></span></li>";
+     }).join("");
+-    var n = $("#pn-ach-n"); if (n) n.textContent = got.length + " / " + ACH.length;
++    var n = $("#pn-ach-n"); if (n) n.textContent = got.length + " de " + ACH.length + " desbloqueados";
+   }
+   CP.ach = {
+     unlock: function (id) {
+@@ -74,7 +74,7 @@
+       var a = ACH.filter(function (x) { return x.id === id; })[0];
+       if (!a) return;
+       got.push(id); set("cp-ach", JSON.stringify(got));
+-      CP.toast("🏆 Logro desbloqueado: " + a.t, 3800);
++      CP.toast("Logro desbloqueado: " + a.t, 3800);
+       renderAch();
+     },
+     check: function () {
+@@ -145,20 +145,65 @@
+   /* ==========================================================
+      Ajustes
+      ========================================================== */
++  var FS_NAME = { "0": "normal", "1": "grande", "2": "enorme" };
++  function summary() {
++    var a = $("#pn-apariencia-s"), r = $("#pn-rend-s");
++    if (a) a.textContent = (root.dataset.theme === "dark" ? "Oscuro" : "Claro") + " · texto " + (FS_NAME[root.dataset.fs || "0"] || "normal");
++    if (r) r.textContent = root.classList.contains("lite") ? "Modo ligero" : root.classList.contains("calm") ? "Animaciones reducidas" : "Efectos completos";
++  }
++
+   var calmTog = $("#calm-toggle");
+   function setCalm(on) {
+     root.classList.toggle("calm", on);
+     CP.reduceMotion = on || CP.reduceMotion;
+     calmTog.setAttribute("aria-checked", String(on));
+     set("cp-calm", on ? "1" : "0");
++    summary();
+   }
+   calmTog.setAttribute("aria-checked", String(root.classList.contains("calm")));
+   calmTog.addEventListener("click", function () { setCalm(!root.classList.contains("calm")); });
+ 
++  /* Modo ligero: menos efectos y menos datos (se activa solo en móviles y conexiones lentas) */
++  var liteTog = $("#lite-toggle");
++  function setLite(on) {
++    root.classList.toggle("lite", on);
++    CP.lite = on;
++    liteTog.setAttribute("aria-checked", String(on));
++    set("cp-lite", on ? "1" : "0");
++    if (CP.rebuildSeason) CP.rebuildSeason();
++    summary();
++  }
++  liteTog.setAttribute("aria-checked", String(root.classList.contains("lite")));
++  liteTog.addEventListener("click", function () { setLite(!root.classList.contains("lite")); });
++
++  /* Modo oscuro: el mismo cambio que el botón de arriba, como interruptor */
++  var themeTog = $("#theme-toggle"), themeBtn = $("#theme-btn");
++  function reflectTheme() { themeTog.setAttribute("aria-checked", String(root.dataset.theme === "dark")); summary(); }
++  themeTog.addEventListener("click", function () { themeBtn.click(); });
++  new MutationObserver(reflectTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
++  reflectTheme();
++
++  /* Grupos plegables: solo uno abierto por pestaña, y lo cerrado queda fuera del foco */
++  function setAcc(acc, open) {
++    acc.classList.toggle("open", open);
++    $(".pn-acc-h", acc).setAttribute("aria-expanded", String(open));
++    var b = $(".pn-acc-b", acc);
++    if (open) b.removeAttribute("inert"); else b.setAttribute("inert", "");
++  }
++  $$(".pn-acc").forEach(function (a) { setAcc(a, a.classList.contains("open")); });
++  $(".pn-body").addEventListener("click", function (e) {
++    var h = e.target.closest(".pn-acc-h"); if (!h) return;
++    var acc = h.parentNode, open = !acc.classList.contains("open");
++    if (open) $$(".pn-acc.open", acc.parentNode).forEach(function (o) { if (o !== acc) setAcc(o, false); });
++    setAcc(acc, open);
++    if (open) setTimeout(function () { acc.scrollIntoView({ block: "nearest", behavior: CP.reduceMotion ? "auto" : "smooth" }); }, 380);
++  });
++
+   function setFs(v) {
+     if (v === "0") root.removeAttribute("data-fs"); else root.dataset.fs = v;
+     set("cp-fs", v);
+     $$("#pn-fs button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fs === v)); });
++    summary();
+     if (CP.movePill) setTimeout(CP.movePill, 80);
+   }
+   $("#pn-fs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setFs(b.dataset.fs); });
+@@ -227,7 +272,7 @@
+         return '<li role="presentation"><button class="pn-res" type="button" role="option" id="pn-r' + i + '" data-i="' + i + '" aria-selected="' + (i === sel) + '"><span class="ic">' + icon(it.ic || "pets") +
+           '</span><span class="tx"><b>' + esc(it.t) + "</b><small>" + esc(it.tag) + "</small></span></button></li>";
+       }).join("")
+-      : (q.value.trim() ? '<li class="pn-empty">Nada por aquí… ¿probamos con otra palabra? 🐾</li>' : "");
++      : (q.value.trim() ? '<li class="pn-empty">Nada por aquí… ¿probamos con otra palabra?</li>' : "");
+     box.hidden = pbody.hidden = !!q.value.trim();
+     q.setAttribute("aria-activedescendant", sel >= 0 ? "pn-r" + sel : "");
+   }
+@@ -324,15 +369,15 @@
+   /* ==========================================================
+      Más: juego, app, compartir, redes
+      ========================================================== */
+-  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Tu récord: " + h + " puntos" : "Salta, agáchate y no te caigas"; }
++  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Récord: " + h : "Cat Runner"; }
+   hi();
+   $("#pn-game").addEventListener("click", function () { closePanel(); setTimeout(function () { if (CP.game) CP.game.open(); }, 380); });
+   CP.refreshHi = hi;
+ 
+   function doShare() {
+-    var data = { title: S.name || "Copy's Place", text: "Mira Copy's Place, el rincón de " + (S.alias || "CopyCat") + " 🐾", url: location.origin + location.pathname };
++    var data = { title: S.name || "Copy's Place", text: "Mira Copy's Place, el rincón de " + (S.alias || "CopyCat"), url: location.origin + location.pathname };
+     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado 🐾"); }, function () { CP.toast(data.url); });
++    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado"); }, function () { CP.toast(data.url); });
+     else CP.toast(data.url);
+   }
+   $("#pn-share").addEventListener("click", doShare);
+@@ -341,13 +386,11 @@
+   var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+   var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+   function instState() {
+-    if (standalone) { instS.textContent = "Ya la tienes instalada ✓"; inst.disabled = true; CP.ach.unlock("app"); }
+-    else if (deferred) instS.textContent = "Ábrela como una app, también sin conexión";
+-    else if (ios) instS.textContent = "En Safari: Compartir → «Añadir a pantalla de inicio»";
+-    else instS.textContent = "Desde el menú de tu navegador: «Instalar app»";
++    if (standalone) { instS.textContent = "Ya instalada"; inst.disabled = true; CP.ach.unlock("app"); }
++    else instS.textContent = "Como app";
+   }
+   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; instState(); });
+-  window.addEventListener("appinstalled", function () { standalone = true; deferred = null; instState(); CP.toast("¡App instalada! 🐾"); });
++  window.addEventListener("appinstalled", function () { standalone = true; deferred = null; instState(); CP.toast("¡App instalada!"); });
+   inst.addEventListener("click", function () {
+     if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; instState(); }); }
+     else CP.toast(ios ? "En Safari: Compartir → Añadir a pantalla de inicio" : "Busca «Instalar app» en el menú de tu navegador", 4200);
+diff --git a/public/js/pet.js b/public/js/pet.js
+index 0b47a75..3152d3b 100644
+--- a/public/js/pet.js
++++ b/public/js/pet.js
+@@ -330,10 +330,10 @@
+   }
+   window.addEventListener("pagehide", function () { flush(true); });
+   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(true); });
+-  var QUIET = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo, aquí estoy.", "Prrr… 💛"];
++  var QUIET = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo, aquí estoy.", "Prrr…"];
+   function quiet() { return root.getAttribute("data-season") === "memorial"; }   // 30 de agosto: día tranquilo
+   var DOGM = POSES === POSES_DOG;
+-  var PURRS = DOGM ? ["¡Guau!", "¡Jeje!", "¿Jugamos?", "¡Buen chico!", "Más, por favor.", "¡Hola, humano!", "¡Qué día tan bueno!"] : ["¿Violín o chelo? Mrrp.", "♪ Mrr-mrr-mrrr ♪", "¡Prrr…! 💛", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
++  var PURRS = DOGM ? ["¡Guau!", "¡Jeje!", "¿Jugamos?", "¡Buen chico!", "Más, por favor.", "¡Hola, humano!", "¡Qué día tan bueno!"] : ["¿Violín o chelo? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
+   function petIt() {
+     lastTouch = performance.now();
+     count++;
+@@ -343,8 +343,8 @@
+     var msg;
+     if (quiet()) { setState("sit"); msg = QUIET[Math.floor(Math.random() * QUIET.length)]; }
+     else if (state === "sleep") { setState("sit"); msg = "¡Mrrp! Estaba soñando…"; }
+-    else if (count === 1) msg = "¡Primera caricia! 🐾";
+-    else if (count % 10 === 0 && globalTotal != null) msg = "Entre todos llevamos " + globalTotal.toLocaleString("es") + " caricias 🐾";
++    else if (count === 1) msg = "¡Primera caricia!";
++    else if (count % 10 === 0 && globalTotal != null) msg = "Entre todos llevamos " + globalTotal.toLocaleString("es") + " caricias";
+     else if (count % 25 === 0) msg = "¡" + count + " caricias! Eres mi favorito.";
+     else msg = PURRS[Math.floor(Math.random() * PURRS.length)];
+     say(msg);
+diff --git a/public/js/seasons.js b/public/js/seasons.js
+index 6891d37..d4a62c3 100644
+--- a/public/js/seasons.js
++++ b/public/js/seasons.js
+@@ -70,7 +70,7 @@
+   CP.firework = function (x, y) {
+     if (CP.reduceMotion || isClassic()) return;
+     ensureCanvas();
+-    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = 46, i;
++    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 24 : 46, i;
+     for (i = 0; i < n; i++) {
+       var a = (i / n) * 6.283 + rnd(-0.08, 0.08), sp = rnd(2.2, 6.2);
+       parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: rnd(2.5, 4), h: 3, rot: 0, vr: 0,
+@@ -82,6 +82,7 @@
+     if (CP.reduceMotion || isClassic()) return;
+     ensureCanvas();
+     var cols = palette();
++    if (CP.lite) n = Math.ceil(n / 2);
+     for (var i = 0; i < n; i++) {
+       var a = -Math.PI / 2 + (Math.random() - 0.5) * (spread || 1.3) * Math.PI;
+       var sp = rnd(7, 15);
+@@ -145,11 +146,11 @@
+     var top = el("div"); top.id = "season-top"; top.setAttribute("aria-hidden", "true");
+     document.body.append(fx, top);
+     built.push(fx, top);
+-    var motion = !CP.reduceMotion, i;
++    var motion = !CP.reduceMotion, lite = !!CP.lite, i;   // en modo ligero hay menos piezas animadas
+ 
+     if (season === "halloween") {
+       if (motion) {
+-        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].forEach(function (b) {
++        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 3).forEach(function (b) {
+           var d = el("div", "bat", sym("s-bat", ""));
+           d.style.cssText = "--y:" + b[0] + "%;--s:" + b[1] + "px;--t:" + b[2] + "s;--d:" + b[3] + "s";
+           fx.appendChild(d);
+@@ -164,7 +165,7 @@
+ 
+     if (season === "xmas") {
+       if (motion) {
+-        var n = innerWidth < 600 ? 26 : 46;
++        var n = lite ? 10 : innerWidth < 600 ? 26 : 46;
+         for (i = 0; i < n; i++) {
+           var f = el("i", "flake"), t = rnd(9, 18), s = rnd(3, 7);
+           f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.4, 0.9).toFixed(2) +
+@@ -174,7 +175,7 @@
+       }
+       var lights = el("div", "lights");
+       var cols = ["#ff4d4d", "#ffd24a", "#4fe08a", "#4da6ff"];
+-      var count = Math.ceil(innerWidth / 42);
++      var count = Math.ceil(innerWidth / (lite ? 64 : 42));
+       for (i = 0; i < count; i++) {
+         var b = el("i");
+         b.style.cssText = "--c:" + cols[i % cols.length] + ";--d:" + ((i % 5) * 0.45).toFixed(2) + "s";
+@@ -186,7 +187,7 @@
+ 
+     if ((season === "birthday" || season === "anniversary") && motion) {
+       var cv = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+-      [6, 22, 40, 58, 76, 90].forEach(function (x, k) {
++      [6, 22, 40, 58, 76, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
+         var bl = el("div", "balloon", sym("s-balloon", ""));
+         var t = rnd(16, 26);
+         bl.style.cssText = "--x:" + x + "%;--s:" + rnd(54, 74).toFixed(0) + "px;--c:" + cv[k % 3] + ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s";
+@@ -196,7 +197,7 @@
+ 
+     if (season === "valentine" || season === "pride") {
+       var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+-      if (motion) for (i = 0; i < 18; i++) {
++      if (motion) for (i = 0; i < (lite ? 6 : 18); i++) {
+         var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(11, 22);
+         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
+           ";--t:" + ht.toFixed(1) + "s;--d:-" + (Math.random() * ht).toFixed(1) + "s";
+@@ -206,7 +207,7 @@
+ 
+     if (season === "newyear" || season === "launch") {
+       var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
+-      for (i = 0; i < 16; i++) {
++      for (i = 0; i < (lite ? 6 : 16); i++) {
+         var sp = el("i", "spark");
+         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
+         fx.appendChild(sp);
+@@ -267,8 +268,10 @@
+ 
+   /* ---------- Aviso de temporada ---------- */
+   function showBanner() {
++    /* El aviso sale una sola vez al día por temporada (y no si el panel está abierto) */
++    var now = new Date(), day = now.getFullYear() + "-" + (now.getMonth() + 1) + "-" + now.getDate();
+     var key = "cp-banner-" + season;
+-    try { if (sessionStorage.getItem(key) === "1" && !C.preview) return; } catch (e) {}
++    if (CP.store.get(key) === day && !C.preview) return;
+     var info = copy.banner(C.now, C.daysTo);
+     var b = el("div", "season-banner");
+     b.setAttribute("role", "status");
+@@ -284,7 +287,7 @@
+       cb.addEventListener("click", function () {
+         CP.confetti(innerWidth * 0.2, innerHeight, 90, 1.1);
+         CP.confetti(innerWidth * 0.8, innerHeight, 90, 1.1);
+-        if (CP.reduceMotion) CP.toast("¡Gracias por pasar! 🎂");
++        if (CP.reduceMotion) CP.toast("¡Gracias por pasar!");
+       });
+       acts.appendChild(cb);
+     }
+@@ -301,7 +304,7 @@
+     function close() {
+       clearTimeout(timer);
+       b.classList.remove("show");
+-      try { sessionStorage.setItem(key, "1"); } catch (e) {}
++      CP.store.set(key, day);
+       setTimeout(function () { b.remove(); }, 700);
+     }
+     b.querySelector(".icon-btn").addEventListener("click", close);
+@@ -309,7 +312,10 @@
+     b.addEventListener("pointerenter", function () { clearTimeout(timer); });
+     b.addEventListener("pointerleave", arm);
+     b.addEventListener("focusin", function () { clearTimeout(timer); });
+-    setTimeout(function () { b.classList.add("show"); arm(); }, 1400);
++    setTimeout(function () {
++      if (document.body.classList.contains("drawer-open")) { b.remove(); return; }
++      b.classList.add("show"); arm();
++    }, 1400);
+ 
+     if (info.confetti) {
+       setTimeout(function () {
+@@ -351,6 +357,8 @@
+   }
+ 
+   if (showing()) build();
++  /* Al cambiar el modo ligero se reconstruye la decoración con más o menos piezas */
++  CP.rebuildSeason = function () { if (!showing() || !built) return; teardown(); build(); };
+ 
+   /* Las lucecitas se recalculan al cambiar el ancho de la ventana */
+   var rt;
+diff --git a/public/js/skin.js b/public/js/skin.js
+index 9eedba2..bb07388 100644
+--- a/public/js/skin.js
++++ b/public/js/skin.js
+@@ -35,13 +35,16 @@
+     setTimeout(function () { if (CP.movePill) CP.movePill(); }, 150);
+   }
+   function apply(skin, origin) {
+-    CP.transition(function () {
+-      root.dataset.skin = skin;
+-      CP.store.set(KEY, skin);
+-      CP.paintMeta();
+-      reflect();
+-    }, origin);
+-    refit();
++    var go = function () {
++      CP.transition(function () {
++        root.dataset.skin = skin;
++        CP.store.set(KEY, skin);
++        CP.paintMeta();
++        reflect();
++      }, origin);
++      refit();
++    };
++    if (skin === "classic") CP.css("classic").then(go); else go();   // la hoja clásica se descarga la primera vez
+   }
+   function unlock(origin) {
+     var first = !unlocked;
+@@ -49,8 +52,8 @@
+     CP.store.set(UKEY, "1");
+     apply(isClassic() ? "modern" : "classic", origin);
+     CP.toast(isClassic()
+-      ? "¡Versión clásica desbloqueada! 🐾 Puedes cambiar cuando quieras desde el pie de página."
+-      : (first ? "¡Encontraste el secreto! 🐾" : "De vuelta a la versión moderna."), 4200);
++      ? "¡Versión clásica desbloqueada! Puedes cambiar cuando quieras desde el pie de página."
++      : (first ? "¡Encontraste el secreto!" : "De vuelta a la versión moderna."), 4200);
+   }
+ 
+   reflect();
+diff --git a/public/links.html b/public/links.html
+index 94dca76..f7e322b 100644
+--- a/public/links.html
++++ b/public/links.html
+@@ -68,7 +68,8 @@
+     <ul id="links"></ul>
+     <a class="back" href="/"><svg aria-hidden="true"><use href="#i-arrow_back"/></svg>Volver al sitio</a>
+   </main>
+-  <script src="/data/content.js"></script>
++  <script src="/api/contenido"></script>
++  <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
+   <script>
+     (function () {
+       var S = window.SITE || {}, ul = document.getElementById("links");
+diff --git a/public/novedades.html b/public/novedades.html
+index d698e34..9b8489c 100644
+--- a/public/novedades.html
++++ b/public/novedades.html
+@@ -43,7 +43,8 @@
+     <div id="list"></div>
+     <p class="none" id="none" hidden>No encontré nada con eso.</p>
+   </div>
+-  <script src="/data/content.js"></script>
++  <script src="/api/contenido"></script>
++  <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
+   <script>
+     (function () {
+       var S = window.SITE || {}, ud = S.updates || {}, list = document.getElementById("list"), all = [];
+diff --git a/public/sw.js b/public/sw.js
+index 94293eb..cbb173b 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -3,13 +3,15 @@
+    - Archivos propios (HTML, CSS, JS, datos): primero la red (así siempre ves lo último) y,
+      si no hay conexión, la copia guardada.
+    - Fuentes e imágenes: primero la copia guardada.
+-   - Nunca toca /api/, PDFs ni peticiones que no sean GET. */
+-const VERSION = "cp-v7";
++   - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
++const VERSION = "cp-v8";
++/* Solo lo imprescindible. La versión clásica, las temporadas, el juego y el perro se guardan
++   la primera vez que se usan (así instalar la app en el móvil descarga menos). */
+ const SHELL = [
+-  "/", "/css/theme.css", "/css/style.css", "/css/classic.css", "/css/seasons.css", "/css/pet.css", "/css/palettes.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/game.css", "/css/ruta.css",
+-  "/data/calendar.js", "/data/content.js",
+-  "/js/core.js", "/js/cat.js", "/js/carousel.js", "/js/sections.js", "/js/library.js", "/js/boot.js", "/js/hero.js", "/js/dock.js", "/js/dog.js", "/js/panel.js", "/js/game.js", "/js/ruta.js", "/js/nav.js",
+-  "/js/guestbook.js", "/js/skin.js", "/js/seasons.js", "/js/pet.js", "/js/extras.js",
++  "/", "/css/theme.css", "/css/style.css", "/css/pet.css", "/css/palettes.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/ruta.css",
++  "/data/calendar.js", "/data/content.js", "/api/contenido",
++  "/js/core.js", "/js/cat.js", "/js/carousel.js", "/js/sections.js", "/js/library.js", "/js/ruta.js", "/js/boot.js", "/js/hero.js", "/js/dock.js", "/js/panel.js",
++  "/js/guestbook.js", "/js/skin.js", "/js/seasons.js", "/js/pet.js", "/js/extras.js", "/js/nav.js",
+   "/assets/favicon.svg", "/404.html", "/novedades.html"
+ ];
+ 
+@@ -27,7 +29,8 @@ self.addEventListener("activate", (e) => {
+ self.addEventListener("fetch", (e) => {
+   const req = e.request, url = new URL(req.url);
+   if (req.method !== "GET" || url.origin !== location.origin) return;
+-  if (url.pathname.startsWith("/api/") || url.pathname.endsWith(".pdf") || req.headers.has("range")) return;
++  /* /api/contenido es el contenido del sitio (novedades desde Cloudflare): red primero y copia si no hay conexión */
++  if ((url.pathname.startsWith("/api/") && url.pathname !== "/api/contenido") || url.pathname.endsWith(".pdf") || req.headers.has("range")) return;
+ 
+   const staticAsset = /\.(woff2?|png|jpe?g|webp|avif|gif|svg|ico)$/i.test(url.pathname);
+   if (staticAsset) {                                    // copia guardada primero
+diff --git a/schema.sql b/schema.sql
+index d14be16..3665c07 100644
+--- a/schema.sql
++++ b/schema.sql
+@@ -17,3 +17,54 @@ CREATE TABLE IF NOT EXISTS counters (
+   key   TEXT PRIMARY KEY,
+   value INTEGER NOT NULL DEFAULT 0
+ );
++
++-- ---------------------------------------------------------------------------
++-- Contenido que se edita desde el dashboard de Cloudflare (D1 > copys-place-web).
++-- La función /data/content.js lee estas tablas y las mezcla con data/content.js.
++-- Si una tabla está vacía, el sitio usa lo que haya escrito en data/content.js.
++-- ---------------------------------------------------------------------------
++
++-- Novedades del slider y de la página /novedades. Lo más nuevo se ordena por fecha.
++CREATE TABLE IF NOT EXISTS novedades (
++  id           INTEGER PRIMARY KEY AUTOINCREMENT,
++  fecha        TEXT    NOT NULL,                    -- AAAA-MM-DD; solo ordena y agrupa por mes
++  titulo       TEXT    NOT NULL,
++  descripcion  TEXT    NOT NULL DEFAULT '',
++  categoria    TEXT    NOT NULL DEFAULT 'Sitio',    -- Sitio, Proyectos, Comunidad, Desarrollo...
++  icono        TEXT    NOT NULL DEFAULT 'campaign', -- nombre de un icono de Material Symbols
++  publicado    INTEGER NOT NULL DEFAULT 1           -- 1 = visible, 0 = borrador
++);
++CREATE INDEX IF NOT EXISTS idx_novedades_fecha ON novedades (publicado, fecha);
++
++-- Avances: la línea de tiempo de la sección «Avances».
++CREATE TABLE IF NOT EXISTS avances (
++  id            INTEGER PRIMARY KEY AUTOINCREMENT,
++  fecha         TEXT    NOT NULL,                   -- AAAA-MM-DD
++  titulo        TEXT,
++  texto         TEXT    NOT NULL,
++  etiqueta      TEXT,                               -- Escritura, Código, Arte, Audio...
++  proyecto      TEXT,                               -- id de un proyecto (opcional)
++  imagen        TEXT,                               -- ruta, por ejemplo assets/avances/boceto.png
++  imagen_alt    TEXT,
++  enlace_texto  TEXT,
++  enlace_url    TEXT,
++  publicado     INTEGER NOT NULL DEFAULT 1
++);
++CREATE INDEX IF NOT EXISTS idx_avances_fecha ON avances (publicado, fecha);
++
++-- Ruta: lo que estoy haciendo, lo que sigue y lo ya hecho.
++CREATE TABLE IF NOT EXISTS ruta (
++  id        INTEGER PRIMARY KEY AUTOINCREMENT,
++  tipo      TEXT    NOT NULL CHECK (tipo IN ('ahora', 'siguiente', 'hecho')),
++  texto     TEXT    NOT NULL,
++  progreso  INTEGER NOT NULL DEFAULT 0,             -- 0 a 100 (se ignora en 'hecho')
++  orden     INTEGER NOT NULL DEFAULT 0,             -- menor = primero
++  publicado INTEGER NOT NULL DEFAULT 1
++);
++CREATE INDEX IF NOT EXISTS idx_ruta_tipo ON ruta (publicado, tipo, orden);
++
++-- Ajustes sueltos: clave y valor. Claves usadas: estado_texto, estado_icono.
++CREATE TABLE IF NOT EXISTS ajustes (
++  clave  TEXT PRIMARY KEY,
++  valor  TEXT NOT NULL
++);
+diff --git a/scripts/check.mjs b/scripts/check.mjs
+new file mode 100644
+index 0000000..686f11a
+--- /dev/null
++++ b/scripts/check.mjs
+@@ -0,0 +1,26 @@
++// Revisa la sintaxis de los scripts del sitio y de las funciones, sin dependencias.
++// Uso: npm run check
++import { readdirSync, readFileSync, statSync } from "node:fs";
++import { join } from "node:path";
++import { spawnSync } from "node:child_process";
++
++function walk(dir, out = []) {
++  for (const name of readdirSync(dir)) {
++    const p = join(dir, name);
++    if (statSync(p).isDirectory()) walk(p, out);
++    else if (p.endsWith(".js")) out.push(p);
++  }
++  return out;
++}
++
++let bad = 0;
++for (const f of [...walk("public"), ...walk("functions")]) {
++  const isFn = f.startsWith("functions");
++  const args = isFn ? ["--check", "--input-type=module"] : ["--check", f];
++  const r = isFn
++    ? spawnSync(process.execPath, args, { input: readFileSync(f) })
++    : spawnSync(process.execPath, args);
++  if (r.status !== 0) { bad++; console.error("Error de sintaxis en " + f + "\n" + r.stderr); }
++}
++if (bad) { console.error(bad + " archivo(s) con errores"); process.exit(1); }
++console.log("Sintaxis correcta.");
+diff --git a/scripts/generar-seed.mjs b/scripts/generar-seed.mjs
+new file mode 100644
+index 0000000..12d3230
+--- /dev/null
++++ b/scripts/generar-seed.mjs
+@@ -0,0 +1,40 @@
++// Genera seed-contenido.sql a partir de public/data/content.js (novedades, ruta y estado).
++// Se ejecuta una sola vez para pasar lo que ya tenías escrito a la base de datos D1:
++//   node scripts/generar-seed.mjs
++//   npx wrangler d1 execute copys-place-web --remote --file=seed-contenido.sql
++// Las fechas de las novedades son aproximadas: solo sirven para ordenarlas y agruparlas por mes.
++import { readFileSync, writeFileSync } from "node:fs";
++import vm from "node:vm";
++
++const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
++const win = {};
++vm.runInNewContext(readFileSync("public/data/content.js", "utf8"), { window: win });
++const S = win.SITE;
++const q = (v) => "'" + String(v == null ? "" : v).replace(/'/g, "''") + "'";
++const out = [
++  "-- Contenido inicial para D1, generado desde public/data/content.js (scripts/generar-seed.mjs).",
++  "-- Ejecútalo una sola vez. Si lo repites, borra lo que hayas editado en esas tablas y vuelve a poner lo de content.js.",
++  "DELETE FROM novedades;", "DELETE FROM ruta;", "DELETE FROM ajustes WHERE clave IN ('estado_texto','estado_icono');", ""
++];
++
++for (const [key, list] of Object.entries(S.updates || {})) {
++  const [mes, anio] = key.split("-");
++  const m = MESES.indexOf(mes) + 1;
++  list.forEach((u, i) => {
++    const dia = String(Math.max(1, 20 - i)).padStart(2, "0");
++    const fecha = `${anio}-${String(m).padStart(2, "0")}-${dia}`;
++    out.push(`INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES (${q(fecha)}, ${q(u.title)}, ${q(u.description)}, ${q(u.category || "Sitio")}, ${q(u.icon || "campaign")});`);
++  });
++}
++out.push("");
++const R = S.ruta || {};
++(R.now || []).forEach((r, i) => out.push(`INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', ${q(r.t)}, ${r.p | 0}, ${i});`));
++(R.next || []).forEach((r, i) => out.push(`INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', ${q(r.t)}, ${r.p | 0}, ${i});`));
++(R.done || []).forEach((t, i) => out.push(`INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', ${q(t)}, 100, ${i});`));
++out.push("");
++if (S.status && S.status.text) {
++  out.push(`INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_texto', ${q(S.status.text)});`);
++  out.push(`INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_icono', ${q(S.status.icon || "code")});`);
++}
++writeFileSync("seed-contenido.sql", out.join("\n") + "\n");
++console.log("seed-contenido.sql listo:", out.filter((l) => l.startsWith("INSERT")).length, "filas");
+diff --git a/seed-contenido.sql b/seed-contenido.sql
+new file mode 100644
+index 0000000..8469d8a
+--- /dev/null
++++ b/seed-contenido.sql
+@@ -0,0 +1,35 @@
++-- Contenido inicial para D1, generado desde public/data/content.js (scripts/generar-seed.mjs).
++-- Ejecútalo una sola vez. Si lo repites, borra lo que hayas editado en esas tablas y vuelve a poner lo de content.js.
++DELETE FROM novedades;
++DELETE FROM ruta;
++DELETE FROM ajustes WHERE clave IN ('estado_texto','estado_icono');
++
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-20', 'Lanzamiento público de Copy''s Place V3', 'La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; el juego Cat Runner; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.', 'Sitio', 'rocket_launch');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-19', 'Dock fijo, paletas y secciones con color', 'Al bajar aparece un dock con atajos a cada sección: se queda en la ventana, te marca dónde estás y salta al tocarlo (en el móvil se fusiona con el menú de arriba). La versión moderna estrena paletas Material en claro y oscuro (Naranja, Violeta, Menta, Rosa y Cielo, además de la de cada temporada) y cada sección usa un tono de la paleta. La clásica tiene su dock como barra de tareas pixel art.', 'Sitio', 'palette');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-18', 'Un inicio nuevo y un gato más vivo', 'La portada estrena distribución en las dos versiones: una tarjeta «Hoy» con hora, cumpleaños y cifras, y una fila «Explora» con atajos a cada sección, sin repetir lo que ya está más abajo. En la clásica, todas las secciones son ventanas pixel art. El gato ahora tiene un diseño nuevo, te mira, ronronea si lo acaricias y se duerme si te vas.', 'Sitio', 'pets');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-17', 'Nuevo hogar: Cloudflare Pages', 'Copy''s Place pasa a un alojamiento más profesional: más rápido, con buzón de mensajes de verdad, contador de caricias para la mascota y todo listo para crecer. La versión clásica guarda el recuerdo de sus inicios en Neocities.', 'Sitio', 'rocket_launch');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-16', 'Copy''s Place también es un servidor de Discord', 'El servidor, que se llama igual que la página, está en desarrollo. KAT Bot se muda a Discord para quedarse con nosotros; el repositorio sigue siendo el mismo. Ya puedes entrar desde el botón de Discord.', 'Comunidad', 'forum');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-15', 'Más temporadas y una mascota', 'Ahora el sitio también se viste en febrero (San Valentín), junio (Orgullo), la primera semana de enero (Año Nuevo) y el 8 de agosto (Día del Gato). Además, un gatito pasea por la página: puedes acariciarlo, cogerlo en brazos o dejarlo dormir.', 'Sitio', 'pets');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-14', 'Nuevo proyecto: un videojuego personal', 'Empecé a trabajar en un videojuego propio, por ahora con el nombre clave «Copy''s Treasure». Pronto subiré una primera alpha aquí en la página y en GitHub.', 'Proyectos', 'sports_esports');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-13', 'El sitio celebra las temporadas', 'Halloween durante todo octubre, una fiesta de cumpleaños el 29 de octubre y ambiente navideño en noviembre y diciembre. Cambia sola según la fecha y puedes apagarla desde el pie de página. Solo en la versión moderna.', 'Sitio', 'celebration');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-12', 'Rediseño moderno (Material Design)', 'Estreno la versión moderna del sitio, inspirada en Material Design: slider de novedades, animaciones fluidas, modo claro y oscuro con transición circular y un gatito que sigue tu cursor.', 'Sitio', 'palette');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-11', 'Nuevas secciones: Libros y Avances', 'Ahora puedes leer mis libros en PDF directamente en el sitio y seguir mis avances sin esperar a una actualización formal de cada proyecto.', 'Sitio', 'auto_stories');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-10', 'Un secreto del pasado', 'En algún rincón se esconde la versión clásica de Copy''s Place, la pixel art naranja y violeta de 2025. Nació en Neocities, y todavía guarda ese recuerdo. Pista: los gatos veteranos conocen el código Konami, y el gato grande del inicio nunca se cansa de que lo toquen.', 'Sitio', 'stars');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-09', 'Más fácil de actualizar', 'Las secciones y el menú se arman desde un solo archivo: añadir una sección nueva ya no obliga a tocar el código del sitio.', 'Desarrollo', 'inventory_2');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-08-20', 'Rediseño del sitio', '¡Nuevo diseño con modo noche, chat de comentarios mejorado y muchas más características! El sitio ahora se ve mucho mejor en móvil y es completamente modular.', 'Sitio', 'palette');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-08-19', 'Modularización completada', 'El sitio ahora está completamente modularizado. Todos los datos en JSON, estilos separados y scripts independientes. Mucho más fácil de mantener.', 'Desarrollo', 'inventory_2');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-07-20', 'Actualización de KAT Bot', 'Se agregaron nuevas funciones de moderación y mejoras de rendimiento. El bot ahora responde 30% más rápido.', 'Proyectos', 'smart_toy');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-06-20', 'Avance en la novela', 'He completado los primeros 3 capítulos. La historia está tomando forma y estoy muy emocionado con el progreso.', 'Proyectos', 'menu_book');
++INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-06-19', 'Nueva colaboración en fandubs', 'Nos unimos a un nuevo proyecto de fandubs. ¡Mantente atento para más anuncios!', 'Proyectos', 'mic');
++
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Subir los PDF de los libros', 20, 0);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'El Príncipe de Berlín: edición y corrección', 85, 1);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Primera alpha de Copy''s Treasure', 10, 0);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Más dibujos en la galería', 10, 1);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Dock flotante y paletas Material', 100, 0);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Panel lateral con ajustes y logros', 100, 1);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Cat Runner', 100, 2);
++INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Lanzamiento público de la V3', 100, 3);
++
++INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_texto', 'Puliendo el sitio y escribiendo un capítulo nuevo');
++INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_icono', 'code');

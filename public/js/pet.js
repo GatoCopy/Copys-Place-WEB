@@ -330,10 +330,10 @@
   }
   window.addEventListener("pagehide", function () { flush(true); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(true); });
-  var QUIET = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo, aquí estoy.", "Prrr… 💛"];
+  var QUIET = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo, aquí estoy.", "Prrr…"];
   function quiet() { return root.getAttribute("data-season") === "memorial"; }   // 30 de agosto: día tranquilo
   var DOGM = POSES === POSES_DOG;
-  var PURRS = DOGM ? ["¡Guau!", "¡Jeje!", "¿Jugamos?", "¡Buen chico!", "Más, por favor.", "¡Hola, humano!", "¡Qué día tan bueno!"] : ["¿Violín o chelo? Mrrp.", "♪ Mrr-mrr-mrrr ♪", "¡Prrr…! 💛", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
+  var PURRS = DOGM ? ["¡Guau!", "¡Jeje!", "¿Jugamos?", "¡Buen chico!", "Más, por favor.", "¡Hola, humano!", "¡Qué día tan bueno!"] : ["¿Violín o chelo? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
   function petIt() {
     lastTouch = performance.now();
     count++;
@@ -343,8 +343,8 @@
     var msg;
     if (quiet()) { setState("sit"); msg = QUIET[Math.floor(Math.random() * QUIET.length)]; }
     else if (state === "sleep") { setState("sit"); msg = "¡Mrrp! Estaba soñando…"; }
-    else if (count === 1) msg = "¡Primera caricia! 🐾";
-    else if (count % 10 === 0 && globalTotal != null) msg = "Entre todos llevamos " + globalTotal.toLocaleString("es") + " caricias 🐾";
+    else if (count === 1) msg = "¡Primera caricia!";
+    else if (count % 10 === 0 && globalTotal != null) msg = "Entre todos llevamos " + globalTotal.toLocaleString("es") + " caricias";
     else if (count % 25 === 0) msg = "¡" + count + " caricias! Eres mi favorito.";
     else msg = PURRS[Math.floor(Math.random() * PURRS.length)];
     say(msg);

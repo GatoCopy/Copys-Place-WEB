@@ -39,6 +39,9 @@ html.dock-hide .dock { transform: translate(-50%, 160%); opacity: 0; pointer-eve
 .dock-item:active { transform: scale(0.94); }
 .dock-item[aria-current="true"] { background: var(--a); color: var(--on); }
 
+/* Escritorio: la guía de arriba ya indica dónde estás; el dock solo existe en móvil y tablet */
+@media (min-width: 1040px) { .dock { display: none !important; } }
+
 /* Móvil: la misma píldora, solo iconos (el nombre de la sección está en el menú de arriba) */
 @media (max-width: 1039px) {
   .dock { padding: 5px; }

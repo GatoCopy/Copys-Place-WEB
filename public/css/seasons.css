@@ -1,13 +1,13 @@
 /* ==========================================================
    Copy's Place — TEMPORADAS (solo versión moderna)
-   🎃 halloween (octubre) · 🎂 birthday (29 oct) · 🎄 xmas (nov–dic)
+   halloween (octubre) · birthday (29 oct) · xmas (nov–dic)
    Se activan con <html data-season="..."> (ver data/calendar.js).
    La versión clásica (data-skin="classic") nunca las usa.
    ========================================================== */
 
 /* ---------- Paletas: sustituyen los colores de theme.css ---------- */
 
-/* 🎃 Halloween — oscuro: noche morada, calabaza y verde viscoso */
+/* Halloween — oscuro: noche morada, calabaza y verde viscoso */
 html[data-season="halloween"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #140c1c; --on-surface: #f3e6ff; --on-surface-variant: #cdb8e6;
   --surface-container-lowest: #0e0815; --surface-container-low: #1b1126; --surface-container: #21152e;
@@ -19,7 +19,7 @@ html[data-season="halloween"][data-theme="dark"]:not([data-skin="classic"]) {
   --hat-a: #4a2480; --hat-b: #ff9f43; --hat-c: #ffd27a;
   --bat: #b98cff; --web: #9a86b3;
 }
-/* 🎃 Halloween — claro: pergamino con tinta morada */
+/* Halloween — claro: pergamino con tinta morada */
 html[data-season="halloween"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fff4e5; --on-surface: #2a1740; --on-surface-variant: #5b4571;
   --surface-container-lowest: #ffffff; --surface-container-low: #fff0dc; --surface-container: #ffe6c9;
@@ -32,7 +32,7 @@ html[data-season="halloween"][data-theme="light"]:not([data-skin="classic"]) {
   --bat: #3a1d5c; --web: #8a7599;
 }
 
-/* 🎄 Navidad — oscuro: bosque nocturno, rojo y dorado */
+/* Navidad — oscuro: bosque nocturno, rojo y dorado */
 html[data-season="xmas"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #0d1a14; --on-surface: #e8f4ec; --on-surface-variant: #b9d3c4;
   --surface-container-lowest: #08120d; --surface-container-low: #12231b; --surface-container: #172b21;
@@ -44,7 +44,7 @@ html[data-season="xmas"][data-theme="dark"]:not([data-skin="classic"]) {
   --hat-a: #d62839; --hat-b: #ffffff; --hat-c: #ffffff;
   --snow: #ffffff; --snow-cap: #eef6f2;
 }
-/* 🎄 Navidad — claro: nieve con rojo y verde */
+/* Navidad — claro: nieve con rojo y verde */
 html[data-season="xmas"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #f7fbf8; --on-surface: #12261b; --on-surface-variant: #41584a;
   --surface-container-lowest: #ffffff; --surface-container-low: #eef6f0; --surface-container: #e4f0e8;
@@ -57,7 +57,7 @@ html[data-season="xmas"][data-theme="light"]:not([data-skin="classic"]) {
   --snow: #a9cfe3; --snow-cap: #ffffff;
 }
 
-/* 🎂 Cumpleaños — oscuro: noche de fiesta, rosa, oro y turquesa */
+/* Cumpleaños — oscuro: noche de fiesta, rosa, oro y turquesa */
 html[data-season="birthday"][data-theme="dark"]:not([data-skin="classic"]),
 html[data-season="anniversary"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #171029; --on-surface: #f4eaff; --on-surface-variant: #cfc0e6;
@@ -69,7 +69,7 @@ html[data-season="anniversary"][data-theme="dark"]:not([data-skin="classic"]) {
   --outline: #9a89b8; --outline-variant: #483a63;
   --hat-a: #ff5fa8; --hat-b: #ffd24a; --hat-c: #4fe0cf;
 }
-/* 🎂 Cumpleaños — claro: crema con rosa */
+/* Cumpleaños — claro: crema con rosa */
 html[data-season="birthday"][data-theme="light"]:not([data-skin="classic"]),
 html[data-season="anniversary"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fff7f2; --on-surface: #2a1230; --on-surface-variant: #5d4466;
@@ -82,7 +82,7 @@ html[data-season="anniversary"][data-theme="light"]:not([data-skin="classic"]) {
   --hat-a: #ff5fa8; --hat-b: #ffd24a; --hat-c: #4fe0cf;
 }
 
-/* 💘 San Valentín — oscuro: vino y rosa */
+/* San Valentín — oscuro: vino y rosa */
 html[data-season="valentine"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #1c0e16; --on-surface: #ffe8f0; --on-surface-variant: #e3bccb;
   --surface-container-lowest: #14080f; --surface-container-low: #25121d; --surface-container: #2d1724;
@@ -93,7 +93,7 @@ html[data-season="valentine"][data-theme="dark"]:not([data-skin="classic"]) {
   --outline: #b08e9d; --outline-variant: #55384a;
   --hat-a: #ff4d79; --hat-b: #ffd1dc; --hat-c: #ffffff;
 }
-/* 💘 San Valentín — claro: algodón de azúcar */
+/* San Valentín — claro: algodón de azúcar */
 html[data-season="valentine"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fff5f8; --on-surface: #2d111d; --on-surface-variant: #644452;
   --surface-container-lowest: #ffffff; --surface-container-low: #ffeef3; --surface-container: #ffe3ec;
@@ -105,7 +105,7 @@ html[data-season="valentine"][data-theme="light"]:not([data-skin="classic"]) {
   --hat-a: #ff4d79; --hat-b: #ff9fb8; --hat-c: #ffffff;
 }
 
-/* 🏳️‍🌈 Orgullo — oscuro: noche con acentos de arcoíris */
+/* Orgullo — oscuro: noche con acentos de arcoíris */
 html[data-season="pride"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #120f1c; --on-surface: #f2edff; --on-surface-variant: #c8bfe0;
   --surface-container-lowest: #0c0914; --surface-container-low: #181426; --surface-container: #1f1a30;
@@ -115,7 +115,7 @@ html[data-season="pride"][data-theme="dark"]:not([data-skin="classic"]) {
   --tertiary: #ffd84d; --on-tertiary: #3a2f00; --tertiary-container: #574400; --on-tertiary-container: #ffeea0;
   --outline: #968bb4; --outline-variant: #403756;
 }
-/* 🏳️‍🌈 Orgullo — claro */
+/* Orgullo — claro */
 html[data-season="pride"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fbf8ff; --on-surface: #1e1530; --on-surface-variant: #554a6b;
   --surface-container-lowest: #ffffff; --surface-container-low: #f5f0ff; --surface-container: #ede6fb;
@@ -126,7 +126,7 @@ html[data-season="pride"][data-theme="light"]:not([data-skin="classic"]) {
   --outline: #7f7494; --outline-variant: #d3c9e6;
 }
 
-/* ✨ Año Nuevo — oscuro: medianoche y oro */
+/* Año Nuevo — oscuro: medianoche y oro */
 html[data-season="newyear"][data-theme="dark"]:not([data-skin="classic"]),
 html[data-season="launch"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #0a0f1f; --on-surface: #eef2ff; --on-surface-variant: #b9c3e0;
@@ -138,7 +138,7 @@ html[data-season="launch"][data-theme="dark"]:not([data-skin="classic"]) {
   --outline: #8a97b8; --outline-variant: #303c5c;
   --hat-a: #1b2340; --hat-b: #ffd24a; --hat-c: #ffffff;
 }
-/* ✨ Año Nuevo — claro: champán */
+/* Año Nuevo — claro: champán */
 html[data-season="newyear"][data-theme="light"]:not([data-skin="classic"]),
 html[data-season="launch"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fffaf0; --on-surface: #151b33; --on-surface-variant: #494f6b;
@@ -151,7 +151,7 @@ html[data-season="launch"][data-theme="light"]:not([data-skin="classic"]) {
   --hat-a: #1b2340; --hat-b: #e2a800; --hat-c: #ffffff;
 }
 
-/* 👑 Día del Gato — oscuro: anaranjado y menta */
+/* Día del Gato — oscuro: anaranjado y menta */
 html[data-season="catday"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #17110c; --on-surface: #fff0e0; --on-surface-variant: #dcc4a9;
   --surface-container-lowest: #100b07; --surface-container-low: #1f1710; --surface-container: #271d14;
@@ -163,7 +163,7 @@ html[data-season="catday"][data-theme="dark"]:not([data-skin="classic"]) {
   --hat-a: #e8503a; --hat-b: #ffc933; --hat-c: #4fd1c5;
   --bat: #ffa24c;
 }
-/* 👑 Día del Gato — claro: crema */
+/* Día del Gato — claro: crema */
 html[data-season="catday"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fff8ef; --on-surface: #2a1a0b; --on-surface-variant: #5d4733;
   --surface-container-lowest: #ffffff; --surface-container-low: #fff1de; --surface-container: #ffe7c9;
@@ -176,7 +176,7 @@ html[data-season="catday"][data-theme="light"]:not([data-skin="classic"]) {
   --bat: #b45300;
 }
 
-/* 🕯 Recuerdo (30 de agosto) — oscuro: crepúsculo azul grisáceo, luz de vela */
+/* Recuerdo (30 de agosto) — oscuro: crepúsculo azul grisáceo, luz de vela */
 html[data-season="memorial"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #0f1219; --on-surface: #e6e9f2; --on-surface-variant: #b3bacb;
   --surface-container-lowest: #0a0d13; --surface-container-low: #151a24; --surface-container: #1a2030;
@@ -186,7 +186,7 @@ html[data-season="memorial"][data-theme="dark"]:not([data-skin="classic"]) {
   --tertiary: #e8d9a8; --on-tertiary: #352d0e; --tertiary-container: #4e4524; --on-tertiary-container: #f7ecc3;
   --outline: #8790a6; --outline-variant: #3a4257;
 }
-/* 🕯 Recuerdo — claro: neblina gris azulada */
+/* Recuerdo — claro: neblina gris azulada */
 html[data-season="memorial"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #f4f5f9; --on-surface: #1b2030; --on-surface-variant: #4c5470;
   --surface-container-lowest: #ffffff; --surface-container-low: #eceef5; --surface-container: #e4e7f0;
@@ -237,7 +237,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 #season-fx { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
 #season-top { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 55; pointer-events: none; }
 
-/* 🎃 murciélagos que cruzan la pantalla */
+/* murciélagos que cruzan la pantalla */
 .bat {
   position: absolute; top: var(--y); left: -80px; width: var(--s); height: var(--s);
   color: var(--bat); opacity: 0.8;
@@ -253,7 +253,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 }
 @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(0.5); } }
 
-/* 🎃 arañitas colgando de la barra superior */
+/* arañitas colgando de la barra superior */
 .spider {
   position: absolute; top: 0; left: var(--x); width: 30px; height: var(--len);
   transform-origin: top center; animation: dangle var(--t, 4.5s) ease-in-out infinite;
@@ -268,7 +268,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
   50% { transform: translateY(10px) rotate(5deg); }
 }
 
-/* 🎃 telarañas y niebla en el inicio */
+/* telarañas y niebla en el inicio */
 .season-hero { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .season-hero .web { position: absolute; top: 0; width: min(34vw, 300px); aspect-ratio: 1; color: var(--web); opacity: 0.6; }
 .season-hero .web.l { left: 0; }
@@ -283,7 +283,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 .season-hero .fog.b { background: radial-gradient(closest-side, var(--tertiary-container), transparent); opacity: 0.4; animation-duration: 24s; animation-direction: alternate-reverse; bottom: -20%; }
 @keyframes fog { to { transform: translateX(10%) scale(1.1); } }
 
-/* 🎄 nieve */
+/* nieve */
 .flake {
   position: absolute; top: -24px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
   background: var(--snow, #fff); opacity: var(--o); box-shadow: 0 0 5px rgba(255, 255, 255, 0.55);
@@ -291,7 +291,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 }
 @keyframes snow { to { transform: translate3d(var(--dx), 112vh, 0); } }
 
-/* 🎄 lucecitas colgando bajo la barra superior */
+/* lucecitas colgando bajo la barra superior */
 .lights {
   position: absolute; left: 0; right: 0; top: 100%; height: 34px; display: flex; justify-content: space-between;
   padding: 0 10px; pointer-events: none; overflow: hidden;
@@ -304,14 +304,14 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 .lights i::before { content: ""; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px; border-radius: 1px; background: var(--outline); }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-/* 🎄 nieve acumulada sobre el pie de página */
+/* nieve acumulada sobre el pie de página */
 html[data-season="xmas"]:not([data-skin="classic"]) .footer { position: relative; }
 html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
   content: ""; position: absolute; left: 0; right: 0; top: -13px; height: 28px; pointer-events: none;
   background: radial-gradient(circle at 14px 14px, var(--snow-cap) 13px, transparent 14px) 0 0 / 28px 28px repeat-x;
 }
 
-/* 🎂 globos que suben */
+/* globos que suben */
 .balloon {
   position: absolute; bottom: -90px; left: var(--x); width: var(--s); color: var(--c);
   animation: balloon-up var(--t) ease-in var(--d) infinite;
@@ -320,20 +320,20 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
 @keyframes balloon-up { 0% { transform: translateY(0); } 100% { transform: translateY(-125vh); } }
 @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
-/* 💘 / 🏳️‍🌈 corazones que suben */
+/* / corazones que suben */
 .heartfly {
   position: absolute; bottom: -50px; left: var(--x); width: var(--s); height: var(--s); color: var(--c); opacity: 0.75;
   animation: balloon-up var(--t) ease-in var(--d) infinite;
 }
 .heartfly svg { width: 100%; height: 100%; animation: sway 3s ease-in-out infinite alternate; transform-origin: bottom center; }
 
-/* 🏳️‍🌈 franja de arcoíris en el borde superior */
+/* franja de arcoíris en el borde superior */
 html[data-season="pride"] #season-top::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px;
   background: linear-gradient(90deg, #e40303 0 16.66%, #ff8c00 0 33.33%, #ffed00 0 50%, #008026 0 66.66%, #24a0ff 0 83.33%, #a742c9 0);
 }
 
-/* ✨ destellos de Año Nuevo */
+/* destellos de Año Nuevo */
 .spark {
   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: var(--c);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
@@ -341,7 +341,7 @@ html[data-season="pride"] #season-top::before {
 }
 @keyframes spark { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
 
-/* 🕯 luciérnagas: luces pequeñas que suben despacio */
+/* luciérnagas: luces pequeñas que suben despacio */
 .firefly {
   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); border-radius: 50%;
   background: var(--tertiary); box-shadow: 0 0 10px 3px var(--tertiary); opacity: 0;
@@ -354,14 +354,14 @@ html[data-season="pride"] #season-top::before {
   100% { opacity: 0; transform: translate(calc(var(--dx) * 1.4), -100px); }
 }
 
-/* 👑 peces que cruzan la pantalla */
+/* peces que cruzan la pantalla */
 .fish {
   position: absolute; top: var(--y); left: -80px; width: var(--s); height: var(--s); color: var(--bat); opacity: 0.8;
   animation: bat-fly var(--t) linear var(--d) infinite;
 }
 .fish svg { width: 100%; height: 100%; }
 
-/* 🎂 confeti (canvas) y título que brilla */
+/* confeti (canvas) y título que brilla */
 .confetti-canvas { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
 html[data-season="pride"]:not([data-skin="classic"]) .hero-copy h1 em {
   background: linear-gradient(90deg, #e40303, #ff8c00, #ffed00, #008026, #24a0ff, #a742c9, #e40303);
@@ -398,13 +398,26 @@ html[data-season="catday"]:not([data-skin="classic"]) .hero-copy h1 em {
 .sb-body p { margin-top: 2px; font-size: 0.875rem; color: var(--on-surface-variant); }
 .sb-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .sb-actions .btn { min-height: 34px; padding: 0 16px; }
-@media (max-width: 520px) { .season-banner { top: 70px; align-items: flex-start; } }
+/* Si se abre el panel, el aviso se aparta: nunca queda encima del menú */
+body.drawer-open .season-banner { opacity: 0; pointer-events: none; transition-duration: 0.15s; }
+/* Móvil: sale desde abajo, por encima del dock, y es más compacto */
+@media (max-width: 700px) {
+  .season-banner {
+    top: auto; bottom: calc(82px + env(safe-area-inset-bottom)); align-items: flex-start; padding: 12px 8px 12px 14px; gap: 12px;
+    transform: translate(-50%, 160%);
+  }
+  .season-banner.show { transform: translate(-50%, 0); }
+  .sb-ico { width: 40px; height: 40px; }
+  .sb-ico svg { width: 24px; height: 24px; }
+  .sb-body strong { font-size: 0.95rem; }
+  .sb-body p { font-size: 0.82rem; }
+}
 
 /* ---------- Switch de decoración ---------- */
 .season-switch { margin-top: 18px; }
 .season-switch .label { opacity: 0.85; color: var(--on-surface-variant); }
 
-/* 🐕 Día del Perro — oscuro: miel y cielo */
+/* Día del Perro — oscuro: miel y cielo */
 html[data-season="dogday"][data-theme="dark"]:not([data-skin="classic"]) {
   --surface: #17130c; --on-surface: #fdf0d8; --on-surface-variant: #dccaa6;
   --surface-container-lowest: #100d07; --surface-container-low: #1f190f; --surface-container: #272014;
@@ -414,7 +427,7 @@ html[data-season="dogday"][data-theme="dark"]:not([data-skin="classic"]) {
   --tertiary: #b4d98a; --on-tertiary: #1c3200; --tertiary-container: #36511a; --on-tertiary-container: #d0f5a8;
   --outline: #a89570; --outline-variant: #4d3f26;
 }
-/* 🐕 Día del Perro — claro: crema, miel y cielo */
+/* Día del Perro — claro: crema, miel y cielo */
 html[data-season="dogday"][data-theme="light"]:not([data-skin="classic"]) {
   --surface: #fff9ec; --on-surface: #2a1f0a; --on-surface-variant: #5d4c2e;
   --surface-container-lowest: #ffffff; --surface-container-low: #fff2d6; --surface-container: #fbe9c2;

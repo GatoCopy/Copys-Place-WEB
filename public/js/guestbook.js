@@ -148,14 +148,14 @@
       send.disabled = false;
       label.textContent = oldLabel;
       sp.replaceWith(Object.assign(document.createElement("span"), { innerHTML: CP.icon("send") }).firstChild);
-      if (ok2 === 429) { CP.toast("Espera un momentito antes de enviar otro mensaje 🐾"); return; }
+      if (ok2 === 429) { CP.toast("Espera un momentito antes de enviar otro mensaje"); return; }
       if (!ok2) { CP.toast("No se pudo enviar. Inténtalo de nuevo en un momento."); return; }
       if (serverMode) {
         form.reset();
         count.textContent = "0/" + MAX;
         token = "";
         if (tsId !== null && window.turnstile) window.turnstile.reset(tsId);
-        CP.toast("¡Mensaje enviado! Lo leeré pronto y aparecerá aquí 🐾", 4200);
+        CP.toast("¡Mensaje enviado! Lo leeré pronto y aparecerá aquí", 4200);
         return;
       }
 
@@ -167,11 +167,11 @@
       list.insertAdjacentHTML("afterbegin", itemHTML(arr[arr.length - 1]));
       form.reset();
       count.textContent = "0/" + MAX;
-      CP.toast(endpoint ? "¡Mensaje enviado! Gracias 🐾" : "¡Guardado en este navegador! 🐾");
+      CP.toast(endpoint ? "¡Mensaje enviado! Gracias" : "¡Guardado en este navegador!");
     };
 
     if (serverMode) {
-      if (cfg.turnstileSiteKey && !token) { done(false); CP.toast("Confirma primero que no eres un robot 🤖"); return; }
+      if (cfg.turnstileSiteKey && !token) { done(false); CP.toast("Confirma primero que no eres un robot"); return; }
       fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },

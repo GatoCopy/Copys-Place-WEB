@@ -361,8 +361,8 @@
 
   /* ---------- Clic, toque y mantener pulsado ---------- */
   var DOG = art.dataset.species === "dog";
-  var HELLO = DOG ? ["¡Guau! 🐾", "¡Guau, guau!", "¡Hola, humano! 🐶", "Jeje, ¡otra vez!", "¿Jugamos?", "¡Buen día! 💛", "¡Eso, ahí!"] : ["¡Miau! 🐾", "¡Prrr…! 💛", "¡Miiiau!", "Mrrp?", "¡Hola, humano! 🐱", "Más, por favor.", "¿Violín o chelo? Mrrp.", "Prrrrr…", "¡Eso, ahí!"];
-  var SOFT = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo.", "Prrr… 💛"];
+  var HELLO = DOG ? ["¡Guau!", "¡Guau, guau!", "¡Hola, humano!", "Jeje, ¡otra vez!", "¿Jugamos?", "¡Buen día!", "¡Eso, ahí!"] : ["¡Miau!", "¡Prrr…!", "¡Miiiau!", "Mrrp?", "¡Hola, humano!", "Más, por favor.", "¿Violín o chelo? Mrrp.", "Prrrrr…", "¡Eso, ahí!"];
+  var SOFT = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo.", "Prrr…"];
   var n = 0, hopT, held = false, holdT = 0, heartT = 0;
 
   function endHold() {
