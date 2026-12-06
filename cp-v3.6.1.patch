@@ -1,0 +1,1242 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 182c63a..531e07f 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -1,5 +1,11 @@
+ # Historial de cambios — Copy's Place
+ 
++## v3.6.1 — Retoques en móvil y temporadas más suaves
++- **«Explora» en móvil:** tarjetas apiladas de 2 en 2 (antes, una tira horizontal).
++- **Menú lateral:** espacio entre el buscador y las pestañas.
++- **Temporadas:** cerca de un 25 % menos de efectos (nieve, globos, corazones, destellos, luciérnagas, fuegos artificiales y confeti), más lentos y con menos opacidad.
++- Se quitaron del repositorio los archivos de parche (`cp-*.patch`) y `actualizacion-v4.sql`. Caché de la PWA `cp-v10`.
++
+ ## v3.6.0 — Secciones compactas, destello en claro y tipografía serif
+ - **Nuevo orden:** Inicio, Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca de y Buzón (menú, dock y atajos lo siguen solos).
+ - **Acerca de** pasa a una tarjeta compacta con botón «Conóceme»: la biografía, habilidades y redes se abren en una mini ventana.
+diff --git a/actualizacion-v4.sql b/actualizacion-v4.sql
+deleted file mode 100644
+index 461a825..0000000
+--- a/actualizacion-v4.sql
++++ /dev/null
+@@ -1,17 +0,0 @@
+--- Actualización de contenido (estilo Cómic beta, proyectos archivados). Ejecútalo una vez en D1 (Console o wrangler).
+--- No borra tus novedades anteriores: solo añade las nuevas y reemplaza la ruta y el estado.
+-DELETE FROM ruta;
+-DELETE FROM ajustes WHERE clave IN ('estado_texto','estado_icono');
+-
+-INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-06', 'Nace el estilo Cómic (beta)', 'Rediseño total en pruebas: contornos de tinta, sombras duras, grano de papel y paneles ligeramente irregulares, sin dejar Material Design. Puedes elegirlo en el menú, en Apariencia > Versión del sitio. Con el tiempo reemplazará a la versión moderna.', 'Sitio', 'brush');
+-INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-05', 'Mi estado de proyectos', 'KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy''s Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy''s Place, esta página, es ahora mi proyecto principal.', 'Proyectos', 'inventory_2');
+-INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-04', 'Secciones compactas y tipografía serif', 'Nuevo orden (Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca y Buzón), menos espacios vacíos, un destello también en el modo claro y titulares con serif. Acerca de se abre ahora en una mini ventana.', 'Sitio', 'stars');
+-INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-03', 'El color de énfasis también cambia en las temporadas', 'Elegir un color en el menú ahora tiñe los acentos incluso en Navidad y demás temporadas; los fondos y adornos siguen siendo de la temporada.', 'Sitio', 'palette');
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Rediseño estilo cómic (beta)', 30, 0);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Pulir la interfaz y el rendimiento en móvil', 40, 1);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Galería y libros en PDF', 10, 0);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'El estilo cómic pasa a ser la versión moderna', 0, 1);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Menú ordenado y contenido editable desde Cloudflare', 100, 0);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Secciones compactas y tipografía serif', 100, 1);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Cat Runner', 100, 2);
+-INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Lanzamiento público de la V3', 100, 3);
+diff --git a/cp-v4.0-beta.patch b/cp-v4.0-beta.patch
+deleted file mode 100644
+index 8d7b85f..0000000
+--- a/cp-v4.0-beta.patch
++++ /dev/null
+@@ -1,961 +0,0 @@
+-diff --git a/CHANGELOG.md b/CHANGELOG.md
+-index 182c63a..32a21ec 100644
+---- a/CHANGELOG.md
+-+++ b/CHANGELOG.md
+-@@ -1,5 +1,12 @@
+- # Historial de cambios — Copy's Place
+- 
+-+## v4.0 beta — Estilo Cómic
+-+- **Versión Cómic (beta)**, nueva hoja `css/comic.css` que se carga solo al elegirla (menú > Apariencia > Versión del sitio: Moderna, Cómic o Clásica): contornos de tinta, sombras duras, grano de papel, trama de puntos en los bloques, cabeceras con etiqueta de rotulador, paneles ligeramente girados y botones que se hunden al pulsar. Los colores siguen saliendo de la paleta y la temporada. Sin grano ni giros en modo ligero o con «reducir animaciones».
+-+- **Selector de versión** de tres opciones; con el tiempo la de cómic reemplazará a la moderna y quedarán solo dos.
+-+- **El color de énfasis ahora también cambia en las temporadas:** tiñe los acentos y respeta fondos y adornos. Antes la hoja de temporadas (que ahora se carga bajo demanda) le ganaba por orden de carga.
+-+- **Contenido:** KAT Bot queda archivado, «El Príncipe de Berlín» en pausa indefinida y Copy's Treasure descontinuado; Copy's Place pasa a ser el proyecto principal. Nueva isla V4 en la Ruta y cuatro novedades. Para D1: `actualizacion-v4.sql`.
+-+- Tipografías nuevas: Patrick Hand (rotulador, solo en cómic). Iconos `brush`. Caché de la PWA `cp-v10`.
+-+
+- ## v3.6.0 — Secciones compactas, destello en claro y tipografía serif
+- - **Nuevo orden:** Inicio, Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca de y Buzón (menú, dock y atajos lo siguen solos).
+- - **Acerca de** pasa a una tarjeta compacta con botón «Conóceme»: la biografía, habilidades y redes se abren en una mini ventana.
+-diff --git a/README.md b/README.md
+-index d43c0e3..55a4230 100644
+---- a/README.md
+-+++ b/README.md
+-@@ -103,6 +103,12 @@ UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
+- - Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
+- - `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
+- 
+-+## Versiones del sitio
+-+
+-+Moderna (Material Design), Cómic (beta, `css/comic.css`) y Clásica (pixel art). Se eligen en el menú, en Apariencia. Cada hoja se descarga solo cuando se usa. Todo cuelga de `html[data-skin="..."]`.
+-+
+-+Para publicar los cambios de contenido de diciembre en D1 (una sola vez): `npx wrangler d1 execute copys-place-web --remote --file=actualizacion-v4.sql`.
+-+
+- ## Menú, modo ligero y móvil
+- 
+- - El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
+-diff --git a/actualizacion-v4.sql b/actualizacion-v4.sql
+-new file mode 100644
+-index 0000000..461a825
+---- /dev/null
+-+++ b/actualizacion-v4.sql
+-@@ -0,0 +1,17 @@
+-+-- Actualización de contenido (estilo Cómic beta, proyectos archivados). Ejecútalo una vez en D1 (Console o wrangler).
+-+-- No borra tus novedades anteriores: solo añade las nuevas y reemplaza la ruta y el estado.
+-+DELETE FROM ruta;
+-+DELETE FROM ajustes WHERE clave IN ('estado_texto','estado_icono');
+-+
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-06', 'Nace el estilo Cómic (beta)', 'Rediseño total en pruebas: contornos de tinta, sombras duras, grano de papel y paneles ligeramente irregulares, sin dejar Material Design. Puedes elegirlo en el menú, en Apariencia > Versión del sitio. Con el tiempo reemplazará a la versión moderna.', 'Sitio', 'brush');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-05', 'Mi estado de proyectos', 'KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy''s Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy''s Place, esta página, es ahora mi proyecto principal.', 'Proyectos', 'inventory_2');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-04', 'Secciones compactas y tipografía serif', 'Nuevo orden (Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca y Buzón), menos espacios vacíos, un destello también en el modo claro y titulares con serif. Acerca de se abre ahora en una mini ventana.', 'Sitio', 'stars');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-03', 'El color de énfasis también cambia en las temporadas', 'Elegir un color en el menú ahora tiñe los acentos incluso en Navidad y demás temporadas; los fondos y adornos siguen siendo de la temporada.', 'Sitio', 'palette');
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Rediseño estilo cómic (beta)', 30, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Pulir la interfaz y el rendimiento en móvil', 40, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Galería y libros en PDF', 10, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'El estilo cómic pasa a ser la versión moderna', 0, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Menú ordenado y contenido editable desde Cloudflare', 100, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Secciones compactas y tipografía serif', 100, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Cat Runner', 100, 2);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Lanzamiento público de la V3', 100, 3);
+-diff --git a/public/assets/fonts/patrick-hand-latin-400-normal.woff2 b/public/assets/fonts/patrick-hand-latin-400-normal.woff2
+-new file mode 100644
+-index 0000000000000000000000000000000000000000..e80b54b43638b7eca06658defe672ac887030713
+-GIT binary patch
+-literal 23944
+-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
+-
+-literal 0
+-HcmV?d00001
+-
+-diff --git a/public/css/comic.css b/public/css/comic.css
+-new file mode 100644
+-index 0000000..72e631f
+---- /dev/null
+-+++ b/public/css/comic.css
+-@@ -0,0 +1,107 @@
+-+/* ==========================================================
+-+   Copy's Place — Versión Cómic (beta)
+-+   Material Design con alma de cómic / artbook digital: contornos de tinta,
+-+   sombras duras, grano de papel y paneles ligeramente irregulares.
+-+   Solo se carga cuando se elige. Todo está bajo html[data-skin="comic"].
+-+   Los colores siguen saliendo de la paleta y la temporada activas.
+-+   ========================================================== */
+-+@font-face { font-family: "Patrick Hand"; src: url("../assets/fonts/patrick-hand-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+-+
+-+html[data-skin="comic"] {
+-+  --ink: color-mix(in srgb, var(--on-surface) 90%, #000);
+-+  --ink-w: 2.5px;
+-+  --ink-shadow: var(--ink);
+-+  --font-hand: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+-+
+-+  --r-xs: 4px; --r-sm: 6px; --r-md: 10px; --r-lg: 12px; --r-xl: 14px; --r-xxl: 18px;
+-+}
+-+html[data-skin="comic"][data-theme="dark"] {
+-+  --ink: color-mix(in srgb, var(--on-surface) 78%, var(--surface));
+-+  --ink-shadow: #000;
+-+}
+-+
+-+/* ---------- Papel: grano fino + puntos de trama en las esquinas ---------- */
+-+html[data-skin="comic"] body::after {
+-+  content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.07;
+-+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+-+  mix-blend-mode: multiply;
+-+}
+-+html[data-skin="comic"][data-theme="dark"] body::after { opacity: 0.12; mix-blend-mode: screen; filter: invert(1); }
+-+html[data-skin="comic"] .section.band,
+-+html[data-skin="comic"] .hero { --dots: color-mix(in srgb, var(--ink) 16%, transparent); }
+-+html[data-skin="comic"] .band {
+-+  background-color: var(--surface-container-low);
+-+  background-image: radial-gradient(var(--dots) 1.3px, transparent 1.6px); background-size: 14px 14px;
+-+  border: var(--ink-w) solid var(--ink); box-shadow: 6px 6px 0 var(--ink-shadow);
+-+  margin-inline: clamp(8px, 1.2vw, 18px);
+-+}
+-+
+-+/* ---------- Tarjetas, paneles y diálogos ---------- */
+-+html[data-skin="comic"] :is(.card, .slide, .dialog, .hero-card, .empty, .tl-card, .rt-card, .rt-ver-card, .book, .tile, .strip-card, .g-item, .pn-acc, .pn-profile, .pn-q, .pn-res, .snackbar) {
+-+  border: var(--ink-w) solid var(--ink);
+-+  box-shadow: 4px 4px 0 var(--ink-shadow);
+-+}
+-+html[data-skin="comic"] .empty { border-style: dashed; box-shadow: none; }
+-+html[data-skin="comic"] .band .card { box-shadow: 4px 4px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .card.lift:hover,
+-+html[data-skin="comic"] .strip-card:hover,
+-+html[data-skin="comic"] .tile:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .card:active, html[data-skin="comic"] .strip-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .dialog { box-shadow: 8px 8px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .dialog::backdrop { background: color-mix(in srgb, #000 55%, transparent); background-image: radial-gradient(rgba(255,255,255,.08) 1.2px, transparent 1.6px); background-size: 12px 12px; }
+-+
+-+/* paneles ligeramente girados, como pegados en la página (no en modo ligero) */
+-+@media (min-width: 700px) {
+-+  html[data-skin="comic"]:not(.lite) .grid-projects .p-wrap:nth-child(odd) > .card { rotate: -0.5deg; }
+-+  html[data-skin="comic"]:not(.lite) .grid-projects .p-wrap:nth-child(even) > .card { rotate: 0.4deg; }
+-+  html[data-skin="comic"]:not(.lite) .books .book-wrap:nth-child(odd) { rotate: -0.6deg; }
+-+  html[data-skin="comic"]:not(.lite) .strip-card:nth-child(even) { rotate: 0.5deg; }
+-+  html[data-skin="comic"]:not(.lite) .strip-card:nth-child(odd) { rotate: -0.4deg; }
+-+}
+-+
+-+/* ---------- Botones y chips ---------- */
+-+html[data-skin="comic"] .btn { border: var(--ink-w) solid var(--ink); box-shadow: 3px 3px 0 var(--ink-shadow); font-weight: 700; letter-spacing: 0.02em; }
+-+html[data-skin="comic"] .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .btn-text { border-color: transparent; box-shadow: none; }
+-+html[data-skin="comic"] .icon-btn.tonal { border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .chip { border: 2px solid var(--ink); font-weight: 600; color: var(--on-surface); }
+-+html[data-skin="comic"] .chip.tonal { box-shadow: 2px 2px 0 var(--ink-shadow); }
+-+
+-+/* ---------- Cabeceras de sección: etiqueta de rotulador + título con subrayado grueso ---------- */
+-+html[data-skin="comic"] .overline {
+-+  padding: 6px 12px; background: var(--primary); color: var(--on-primary);
+-+  border: 2px solid var(--ink); border-radius: var(--r-sm); box-shadow: 3px 3px 0 var(--ink-shadow);
+-+  font-family: var(--font-hand); font-size: 1rem; letter-spacing: 0.06em; rotate: -1.5deg;
+-+}
+-+html[data-skin="comic"] .headline { text-shadow: 2px 2px 0 color-mix(in srgb, var(--primary) 35%, transparent); }
+-+
+-+/* ---------- Inicio ---------- */
+-+html[data-skin="comic"] .hero-art::before { border: var(--ink-w) solid var(--ink); box-shadow: 6px 6px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .display { text-shadow: 3px 3px 0 color-mix(in srgb, var(--primary) 30%, transparent); }
+-+html[data-skin="comic"] .display em { color: var(--primary); }
+-+html[data-skin="comic"] .hero-card { rotate: 0.6deg; }
+-+html[data-skin="comic"] .hero-card .st-list a { border: 2px solid color-mix(in srgb, var(--hc-fg) 55%, transparent); }
+-+
+-+/* ---------- Barra superior, dock y panel ---------- */
+-+html[data-skin="comic"] .appbar.scrolled { border-bottom: var(--ink-w) solid var(--ink); box-shadow: 0 4px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .dock { border: var(--ink-w) solid var(--ink); box-shadow: 4px 4px 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .drawer { border-right: var(--ink-w) solid var(--ink); box-shadow: 8px 0 0 var(--ink-shadow); }
+-+html[data-skin="comic"] .pn-seg { border: 2px solid var(--ink); border-radius: var(--r-md); }
+-+html[data-skin="comic"] .pn-seg button + button { border-left: 2px solid var(--ink); }
+-+html[data-skin="comic"] .pn-seg button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); font-weight: 700; }
+-+html[data-skin="comic"] .switch { border: 2px solid var(--ink); }
+-+.beta { font: 700 0.62rem/1 var(--font-body); font-style: normal; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 5px; margin-left: 4px; border-radius: 4px; background: var(--tertiary-container); color: var(--on-tertiary-container); vertical-align: middle; }
+-+
+-+/* ---------- Campos y detalles ---------- */
+-+html[data-skin="comic"] .field :is(input, textarea) { border: 2px solid var(--ink); border-radius: var(--r-md); }
+-+html[data-skin="comic"] .linear { border: 2px solid var(--ink); height: 10px; background: var(--surface-container-high); }
+-+html[data-skin="comic"] .p-ico, html[data-skin="comic"] .slide-ico, html[data-skin="comic"] .sc-ico, html[data-skin="comic"] .avatar { border: 2px solid var(--ink); }
+-+html[data-skin="comic"] .timeline::before { width: 4px; background: var(--ink); }
+-+html[data-skin="comic"] .tl-dot { border: 2px solid var(--ink); }
+-+html[data-skin="comic"] ::selection { background: var(--primary); color: var(--on-primary); }
+-+html[data-skin="comic"] .snackbar { border-radius: var(--r-lg) var(--r-lg) var(--r-lg) 4px; }   /* globo de diálogo con colita */
+-+
+-+/* ---------- Ligero y movimiento reducido: sin grano ni giros ---------- */
+-+html.lite[data-skin="comic"] body::after, html.calm[data-skin="comic"] body::after { display: none; }
+-+html.calm[data-skin="comic"] * { rotate: none !important; }
+-diff --git a/public/css/palettes.css b/public/css/palettes.css
+-index 9790425..85b5519 100644
+---- a/public/css/palettes.css
+-+++ b/public/css/palettes.css
+-@@ -16,3 +16,16 @@ html[data-mpal="rosa"][data-theme="light"]:not([data-skin="classic"]) { --primar
+- html[data-mpal="rosa"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #ffb1c5; --on-primary: #5f1130; --primary-container: #7d2947; --on-primary-container: #ffd9e1; --secondary: #e3bdc4; --on-secondary: #43292f; --secondary-container: #5b3f45; --on-secondary-container: #ffd9e0; --tertiary: #ecbf90; --on-tertiary: #452b07; --tertiary-container: #5f411b; --on-tertiary-container: #ffddb7; --surface: #191112; --on-surface: #ecdfe0; --on-surface-variant: #d6c2c4; --surface-container-lowest: #140c0d; --surface-container-low: #211a1b; --surface-container: #261e1f; --surface-container-high: #312829; --surface-container-highest: #3c3334; --outline: #9f8c8e; --outline-variant: #524345; }
+- html[data-mpal="cielo"][data-theme="light"]:not([data-skin="classic"]) { --primary: #006590; --on-primary: #ffffff; --primary-container: #c9e6ff; --on-primary-container: #001e2f; --secondary: #4f616e; --on-secondary: #ffffff; --secondary-container: #d2e5f5; --on-secondary-container: #0a1d28; --tertiary: #63597c; --on-tertiary: #ffffff; --tertiary-container: #e9ddff; --on-tertiary-container: #1f1635; --surface: #f7f9ff; --on-surface: #181c20; --on-surface-variant: #41474d; --surface-container-lowest: #ffffff; --surface-container-low: #f1f4fa; --surface-container: #ebeef4; --surface-container-high: #e5e8ee; --surface-container-highest: #dfe3e8; --outline: #72787e; --outline-variant: #c1c7ce; }
+- html[data-mpal="cielo"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #8bceff; --on-primary: #00344e; --primary-container: #004c70; --on-primary-container: #c9e6ff; --secondary: #b7c9d9; --on-secondary: #21323e; --secondary-container: #384956; --on-secondary-container: #d2e5f5; --tertiary: #cdc0e9; --on-tertiary: #342b4b; --tertiary-container: #4b4263; --on-tertiary-container: #e9ddff; --surface: #101418; --on-surface: #dfe3e8; --on-surface-variant: #c1c7ce; --surface-container-lowest: #0b0f12; --surface-container-low: #181c20; --surface-container: #1c2024; --surface-container-high: #262a2f; --surface-container-highest: #31353a; --outline: #8b9198; --outline-variant: #41474d; }
+-+
+-+/* Con temporada activa, el color elegido tiñe solo los acentos (primario); fondos y adornos siguen siendo de la temporada.
+-+   Mayor especificidad que seasons.css, así no importa el orden de carga. */
+-+html[data-season][data-mpal="naranja"][data-theme="light"]:not([data-skin="classic"]) { --primary: #9a4500; --on-primary: #ffffff; --primary-container: #ffdcc7; --on-primary-container: #331200; }
+-+html[data-season][data-mpal="naranja"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #ffb68a; --on-primary: #512300; --primary-container: #743100; --on-primary-container: #ffdcc7; }
+-+html[data-season][data-mpal="violeta"][data-theme="light"]:not([data-skin="classic"]) { --primary: #6750a4; --on-primary: #ffffff; --primary-container: #eaddff; --on-primary-container: #21005d; }
+-+html[data-season][data-mpal="violeta"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --on-primary-container: #eaddff; }
+-+html[data-season][data-mpal="menta"][data-theme="light"]:not([data-skin="classic"]) { --primary: #006c4c; --on-primary: #ffffff; --primary-container: #89f8c7; --on-primary-container: #002114; }
+-+html[data-season][data-mpal="menta"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #6cdbac; --on-primary: #003826; --primary-container: #005138; --on-primary-container: #89f8c7; }
+-+html[data-season][data-mpal="rosa"][data-theme="light"]:not([data-skin="classic"]) { --primary: #9c405c; --on-primary: #ffffff; --primary-container: #ffd9e1; --on-primary-container: #3f001a; }
+-+html[data-season][data-mpal="rosa"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #ffb1c5; --on-primary: #5f1130; --primary-container: #7d2947; --on-primary-container: #ffd9e1; }
+-+html[data-season][data-mpal="cielo"][data-theme="light"]:not([data-skin="classic"]) { --primary: #006590; --on-primary: #ffffff; --primary-container: #c9e6ff; --on-primary-container: #001e2f; }
+-+html[data-season][data-mpal="cielo"][data-theme="dark"]:not([data-skin="classic"]) { --primary: #8bceff; --on-primary: #00344e; --primary-container: #004c70; --on-primary-container: #c9e6ff; }
+-diff --git a/public/data/content.js b/public/data/content.js
+-index 5ee18ce..ace03ea 100644
+---- a/public/data/content.js
+-+++ b/public/data/content.js
+-@@ -16,7 +16,7 @@ window.SITE = {
+-   fullName: "Alexander Jerrard",
+-   alias: "CopyCat",
+-   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
+--  status: { text: "Puliendo el sitio y escribiendo un capítulo nuevo", icon: "code" },
+-+  status: { text: "Rediseñando el sitio con estilo cómic (beta)", icon: "brush" },
+-   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
+- 
+-   /* ==========================================================
+-@@ -44,11 +44,13 @@ window.SITE = {
+-      now / next: { t: texto, p: 0-100 }.  done: lista de textos.
+-      versions: una «isla» por versión del sitio (la primera es la actual). */
+-   ruta: {
+--    now:  [{ t: "Subir los PDF de los libros", p: 20 }, { t: "El Príncipe de Berlín: edición y corrección", p: 85 }],
+--    next: [{ t: "Primera alpha de Copy's Treasure", p: 10 }, { t: "Más dibujos en la galería", p: 10 }],
+--    done: ["Dock flotante y paletas Material", "Panel lateral con ajustes y logros", "Cat Runner", "Lanzamiento público de la V3"],
+-+    now:  [{ t: "Rediseño estilo cómic (beta)", p: 30 }, { t: "Pulir la interfaz y el rendimiento en móvil", p: 40 }],
+-+    next: [{ t: "Galería y libros en PDF", p: 10 }, { t: "El estilo cómic pasa a ser la versión moderna", p: 0 }],
+-+    done: ["Menú ordenado y contenido editable desde Cloudflare", "Secciones compactas y tipografía serif", "Cat Runner", "Lanzamiento público de la V3"],
+-     versions: [
+--      { v: "V3", name: "Cloudflare · lanzamiento público", when: "2026", now: true, items: [
+-+      { v: "V4", name: "Estilo cómic · beta", when: "2026", now: true, items: [
+-+        ["v4.0 beta", "Rediseño total con estética de cómic (en pruebas)"], ["v3.6", "Secciones compactas, destello en claro y tipografía serif"], ["v3.5", "Menú ordenado, modo ligero y contenido en Cloudflare"] ] },
+-+      { v: "V3", name: "Cloudflare · lanzamiento público", when: "2026", items: [
+-         ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
+-       { v: "V2", name: "La que actualicé antes de Cloudflare", when: "2025", items: [
+-         ["v2", "Página renovada, con más secciones y contenido"] ] },
+-@@ -122,6 +124,32 @@ window.SITE = {
+-      La clave es el mes ("octubre-2026"). Lo más nuevo va ARRIBA.
+-      Dentro de cada mes, también lo más nuevo primero. */
+-   updates: {
+-+    "diciembre-2026": [
+-+      {
+-+        title: "Nace el estilo Cómic (beta)",
+-+        description: "Rediseño total en pruebas: contornos de tinta, sombras duras, grano de papel y paneles ligeramente irregulares, sin dejar Material Design. Puedes elegirlo en el menú, en Apariencia > Versión del sitio. Con el tiempo reemplazará a la versión moderna.",
+-+        category: "Sitio",
+-+        icon: "brush"
+-+      },
+-+      {
+-+        title: "Mi estado de proyectos",
+-+        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy's Place, esta página, es ahora mi proyecto principal.",
+-+        category: "Proyectos",
+-+        icon: "inventory_2"
+-+      },
+-+      {
+-+        title: "Secciones compactas y tipografía serif",
+-+        description: "Nuevo orden (Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca y Buzón), menos espacios vacíos, un destello también en el modo claro y titulares con serif. Acerca de se abre ahora en una mini ventana.",
+-+        category: "Sitio",
+-+        icon: "stars"
+-+      },
+-+      {
+-+        title: "El color de énfasis también cambia en las temporadas",
+-+        description: "Elegir un color en el menú ahora tiñe los acentos incluso en Navidad y demás temporadas; los fondos y adornos siguen siendo de la temporada.",
+-+        category: "Sitio",
+-+        icon: "palette"
+-+      }
+-+    ],
+-     "octubre-2026": [
+-       {
+-         title: "Lanzamiento público de Copy's Place V3",
+-@@ -260,11 +288,11 @@ window.SITE = {
+-       title: "Copy's Treasure",
+-       icon: "sports_esports",
+-       category: "Videojuegos",
+--      description: "Mi videojuego personal. Nombre clave provisional; pronto, una primera alpha.",
+--      longDescription: "Un proyecto de videojuego personal que acabo de empezar. Nombre clave de momento: «Copy's Treasure». La primera alpha se publicará pronto en esta página y en GitHub.",
+--      tags: ["Videojuego", "Alpha", "Personal"],
+--      status: "En desarrollo",
+--      lastUpdated: "Octubre 2026",
+-+      description: "Mi videojuego web personal. Se queda como idea: lo descontinué por falta de ideas.",
+-+      longDescription: "Un videojuego web que llegó a planearse, pero que no voy a continuar: me quedé sin ideas de qué escribir. No hay código publicado. Quizás algún día vuelva con algo distinto.",
+-+      tags: ["Videojuego", "Descontinuado", "Personal"],
+-+      status: "Descontinuado",
+-+      lastUpdated: "Diciembre 2026",
+-       links: [
+-         // Cuando exista el repositorio: { label: "Ver en GitHub", url: "https://github.com/...", icon: "code" },
+-         { label: "Escríbeme", url: "#buzon", icon: "forum" }
+-@@ -275,11 +303,11 @@ window.SITE = {
+-       title: "Copy's Place V3",
+-       icon: "pets",
+-       category: "Código",
+--      description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare, con versión moderna y clásica.",
+--      longDescription: "El desarrollo de esta web: una versión moderna (Material Design, temporadas, paletas y mascota) y una clásica en pixel art que nació en Neocities. Es una app instalable (PWA), con juego incluido. El código es abierto y está en GitHub.",
+--      tags: ["Web", "PWA", "Cloudflare", "Material Design", "Pixel art"],
+--      status: "Código abierto",
+--      lastUpdated: "Octubre 2026",
+-+      description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare. Mi proyecto principal ahora mismo.",
+-+      longDescription: "El desarrollo de esta web: versión moderna (Material Design, temporadas, paletas y mascota), una nueva versión de cómic en beta y la clásica en pixel art que nació en Neocities. Es una app instalable (PWA), con juego incluido y novedades editables desde Cloudflare. El código es abierto y está en GitHub.",
+-+      tags: ["Web", "PWA", "Cloudflare", "Material Design", "Cómic", "Pixel art"],
+-+      status: "Proyecto principal",
+-+      lastUpdated: "Diciembre 2026",
+-       links: [
+-         { label: "Ver en GitHub", url: "https://github.com/GatoCopy/Copys-Place-WEB", icon: "code" },
+-         { label: "Cómo ha cambiado", url: "#ruta", icon: "schedule" }
+-@@ -290,11 +318,11 @@ window.SITE = {
+-       title: "KAT Bot",
+-       icon: "smart_toy",
+-       category: "Código",
+--      description: "Bot automatizado con IA para Discord. Un asistente inteligente para la comunidad de Copy's Place.",
+--      longDescription: "KAT es un proyecto personal que combina programación, inteligencia artificial y las APIs de Discord. Está pensado para mejorar la experiencia de la comunidad con moderación automática, análisis de mensajes, estadísticas y mucho más.",
+-+      description: "Bot de Discord con IA para la comunidad de Copy's Place. Archivado: ya no lo mantengo.",
+-+      longDescription: "KAT combinaba programación, inteligencia artificial y las APIs de Discord. Lo archivé porque me quedé sin ideas y ya no quería mantenerlo. El código sigue disponible en GitHub como archivo.",
+-       tags: ["IA", "Bot", "GitHub", "Python", "Discord"],
+--      status: "En desarrollo activo",
+--      lastUpdated: "Julio 2026",
+-+      status: "Archivado",
+-+      lastUpdated: "Diciembre 2026",
+-       links: [
+-         // Pon aquí el enlace exacto del repositorio si es distinto:
+-         { label: "Ver en GitHub", url: "https://github.com/GatoCopy", icon: "code" },
+-@@ -306,11 +334,11 @@ window.SITE = {
+-       title: "El Príncipe de Berlín",
+-       icon: "menu_book",
+-       category: "Escritura",
+--      description: "Mi segunda novela, y la primera con derechos propios. Ya escrita: en edición y corrección, pronto a publicar.",
+--      longDescription: "Un proyecto literario que mezcla aventura, drama y reflexión personal. Ya está terminado de escribir y se encuentra en edición y corrección. Pronto lo podrás leer en la sección de Libros, en PDF.",
+-+      description: "Mi segunda novela, y la primera con derechos propios. En pausa indefinida.",
+-+      longDescription: "Un proyecto literario que mezcla aventura, drama y reflexión personal. Lo dejo en pausa indefinida porque ahora mismo no tengo ganas de seguir escribiendo. Si retomo la edición, aparecerá en la sección de Libros, en PDF.",
+-       tags: ["Escritura", "Novela", "Original", "Ficción"],
+--      status: "En edición y corrección · pronto a publicar",
+--      lastUpdated: "Octubre 2026",
+-+      status: "En pausa indefinida",
+-+      lastUpdated: "Diciembre 2026",
+-       progress: 85,
+-       links: [
+-         { label: "Ir a Libros", url: "#libros", icon: "auto_stories" }
+-@@ -343,8 +371,8 @@ window.SITE = {
+-          status: "Disponible", year: 2026, tags: ["Ficción"], file: "assets/books/mi-libro.pdf" },
+-   */
+-   books: [
+--    { id: "principe-de-berlin", title: "El Príncipe de Berlín", subtitle: "Novela", description: "Mi segunda novela, en edición y corrección. Pronto el PDF.",
+--      status: "Próximamente", year: 2026, tags: ["Ficción", "Novela"] }
+-+    { id: "principe-de-berlin", title: "El Príncipe de Berlín", subtitle: "Novela", description: "Mi segunda novela. En pausa indefinida; si se retoma, aparecerá aquí.",
+-+      status: "En pausa", year: 2026, tags: ["Ficción", "Novela"] }
+-   ],
+- 
+-   /* ---------- Galería ----------
+-diff --git a/public/index.html b/public/index.html
+-index 3bd7400..46a5889 100644
+---- a/public/index.html
+-+++ b/public/index.html
+-@@ -43,7 +43,7 @@
+-       var s = null;
+-       try { s = localStorage.getItem('cp-skin'); } catch (e) {}
+-       if (/[?&](classic|v=classic)(&|$)/.test(location.search)) s = 'classic';
+--      document.documentElement.dataset.skin = s === 'classic' ? 'classic' : 'modern';
+-+      document.documentElement.dataset.skin = (s === 'classic' || s === 'comic') ? s : 'modern';
+-       /* Paleta Material de la versión moderna (si no se eligió ninguna, manda la de la temporada) */
+-       var mp = null;
+-       try { mp = localStorage.getItem('cp-mpal'); } catch (e) {}
+-@@ -73,6 +73,7 @@
+-     (function () {
+-       var r = document.documentElement;
+-       if (r.dataset.skin === 'classic') document.write('<link rel="stylesheet" href="css/classic.css" data-css="classic">');
+-+      if (r.dataset.skin === 'comic') document.write('<link rel="stylesheet" href="css/comic.css" data-css="comic">');
+-       if (r.getAttribute('data-season-auto')) document.write('<link rel="stylesheet" href="css/seasons.css" data-css="seasons">');
+-     })();
+-   </script>
+-@@ -154,6 +155,7 @@
+- <symbol id="i-mail" viewBox="0 -960 960 960"><path d="M140-160q-24 0-42-18t-18-42v-520q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H140Zm680-525L496-473q-4 2-7.5 3.5T480-468q-5 0-8.5-1.5T464-473L140-685v465h680v-465ZM480-522l336-218H145l335 218ZM140-685v7-39.32.73V-740v23-.91V-678v-7 465-465Z"/></symbol>
+- <symbol id="i-picture_as_pdf" viewBox="0 -960 960 960"><path d="M368-514h48q15.73 0 26.36-10.64Q453-535.28 453-551v-48q0-15.72-10.64-26.36Q431.73-636 416-636h-66q-7.6 0-13.3 5-5.7 5-5.7 13.41v168.18q0 8.41 5.5 13.41t13.5 5q8 0 13-5.7t5-13.3v-64Zm0-37v-48h48v48h-48Zm213 120q15 0 26-10.64 11-10.63 11-26.36v-131q0-15.72-11-26.36Q596-636 581-636h-65q-7.6 0-13.3 5-5.7 5-5.7 13.36v167.28q0 8.36 5.7 13.86T516-431h65Zm-47-37v-131h47v131h-47Zm170-46h32q8 0 13-5.5t5-13.5q0-8-5-13t-13-5h-32v-48h32q8 0 13-5.5t5-13.5q0-8-5-13t-13-5h-50q-7.6 0-13.3 5-5.7 5-5.7 13.41v168.18q0 8.41 5.5 13.41t13.5 5q8 0 13-5.7t5-13.3v-64ZM260-200q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-590q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v590h590q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32Q742.75-80 730-80H140Zm120-740v560-560Z"/></symbol>
+- <symbol id="i-download" viewBox="0 -960 960 960"><path d="M469-327q-5-2-10-7L308-485q-9-9.27-8.5-21.64.5-12.36 9.11-21.36 9.39-9 21.89-9t21.5 9l98 99v-341q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v341l99-99q8.8-9 20.9-8.5 12.1.5 21.49 9.5 8.61 9 8.61 21.5t-9 21.5L501-334q-5 5-10.13 7-5.14 2-11 2-5.87 0-10.87-2ZM220-160q-24 0-42-18t-18-42v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113h520v-113q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v113q0 24-18 42t-42 18H220Z"/></symbol>
+-+<symbol id="i-brush" viewBox="0 -960 960 960"><path d="M215-117q-33.83 0-66.92-11.5Q115-140 90-166q35-12 50-35t15-62q0-43.75 30.68-74.38Q216.35-368 260.18-368q43.82 0 74.32 30.62Q365-306.75 365-263q0 64-43.5 105T215-117Zm0-60q35 0 62.5-25t27.5-61q0-20-12.5-32.5T260-308q-20 0-32.5 12.5T215-263q0 39-8.5 57.5T175-183q6 1 20 3.5t20 2.5Zm230-177-90-95 376-376q14-14 31-14.5t32 14.5l29 29q15 15 14.5 32.5T823-732L445-354Zm-185 91Z"/></symbol>
+- <symbol id="i-edit_note" viewBox="0 -960 960 960"><path d="M190-410q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h240q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm0-165q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h410q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm0-165q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h410q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H190Zm330 550v-81q0-5.57 2-10.78 2-5.22 7-10.22l211.61-210.77q9.11-9.12 20.25-13.18Q772-520 783-520q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5t-13.58 20.62L652-169q-5 5-10.22 7-5.21 2-10.78 2h-81q-12.75 0-21.37-8.63Q520-177.25 520-190Zm300-233-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z"/></symbol>
+- <symbol id="i-auto_stories" viewBox="0 -960 960 960"><path d="M467-172.5q-6-1.5-11-5.5-44-29-93.57-45.5Q312.87-240 260-240q-42 0-82.5 11T100-198q-21 11-40.5-1T40-234v-482q0-11 5.5-21T62-752q46-24 96-36t102-12q58 0 113.5 15T480-740v506q51-33 107-49.5T700-300q36 0 78.5 7t81.5 29v-505q9.89 3.75 19.44 7.87Q889-757 898-752q10 6 16 15.68 6 9.67 6 20.32v482q0 23-19.5 35t-40.5 1q-37-20-77.5-31T700-240q-52.87 0-102.43 16.5Q548-207 504-178q-5 4-11 5.5t-13 1.5q-7 0-13-1.5ZM565-349q-8 6-16.5 2.5T540-360v-314q0-2.86 1-5.36 1-2.5 3-4.64l230-230q7-7 16.5-3.46T800-904v344q0 3-1.43 5.8T795-549L565-349Zm-145 85v-439q-34-19-79-28t-81-9q-47 0-87.5 10T100-704.47V-264q35-17 75.5-26.5t85-9.5q44.5 0 84.5 9.5t75 26.5Zm0 0v-439 439Z"/></symbol>
+- <symbol id="i-sports_esports" viewBox="0 -960 960 960"><path d="M147-200q-38 0-59.5-25.5T72-296l48-335q8-53 49.5-91t94.5-38h433q53 0 94.5 38t49.5 91l47 335q6 45-15.5 70.5T813-200q-23 0-39-7.5T747-226L643-330H317L213-226q-11 11-27 18.5t-39 7.5Zm18-64 126-126h378l126 126q5 5 18 9 9 0 13.5-9t2.5-18l-48-339q-5-35-29.5-57T697-700H263q-30 0-54.5 22T179-621l-48 339q-2 9 2.5 18t13.5 9q7 0 18-9Zm563-188q12-12 12-28t-12-28q-12-12-28-12t-28 12q-12 12-12 28t12 28q12 12 28 12t28-12Zm-85-130q12-12 12-28t-12-28q-12-12-28-12t-28 12q-12 12-12 28t12 28q12 12 28 12t28-12ZM480-478Zm-180-42v50q0 11 7 18t18 7q11 0 18-7t7-18v-50h50q11 0 18-7t7-18q0-11-7-18t-18-7h-50v-50q0-11-7-18t-18-7q-11 0-18 7t-7 18v50h-50q-11 0-18 7t-7 18q0 11 7 18t18 7h50Z"/></symbol>
+-@@ -244,10 +246,11 @@
+-               <button type="button" data-fs="1" aria-pressed="false">Grande</button>
+-               <button type="button" data-fs="2" aria-pressed="false">Enorme</button>
+-             </div>
+--            <div class="skin-switch pn-row pn-skin" id="skin-switch" hidden>
+--              <span class="label" id="skin-l-modern">Moderna</span>
+--              <button class="switch" id="skin-toggle" type="button" role="switch" aria-checked="false" aria-label="Versión clásica (pixel art, 2025)"><span class="thumb"></span></button>
+--              <span class="label" id="skin-l-classic">Clásica</span>
+-+            <h3 class="pn-h">Versión del sitio</h3>
+-+            <div class="pn-seg" role="group" aria-label="Versión del sitio" id="skin-seg">
+-+              <button type="button" data-skin="modern" aria-pressed="true">Moderna</button>
+-+              <button type="button" data-skin="comic" aria-pressed="false">Cómic <i class="beta">beta</i></button>
+-+              <button type="button" data-skin="classic" aria-pressed="false">Clásica</button>
+-             </div>
+-           </div></div>
+-         </div>
+-diff --git a/public/js/skin.js b/public/js/skin.js
+-index bb07388..c216422 100644
+---- a/public/js/skin.js
+-+++ b/public/js/skin.js
+-@@ -12,18 +12,16 @@
+-   var CP = window.CP, S = window.SITE, root = document.documentElement;
+-   var cfg = S.classic || {};
+-   var KEY = "cp-skin", UKEY = "cp-unlocked";
+--  var sw = CP.$("#skin-switch"), tog = CP.$("#skin-toggle");
+-+  var seg = CP.$("#skin-seg");
+-+  var SKINS = ["modern", "comic", "classic"];
+-+  var NAMES = { modern: "moderna", comic: "de cómic (beta)", classic: "clásica" };
+-   var fromUrl = /[?&](classic|v=classic)(&|$)/.test(location.search);
+--
+--  var unlocked = cfg.secret === false || CP.store.get(UKEY) === "1" || root.dataset.skin === "classic" || fromUrl;
+-   if (fromUrl) { CP.store.set(UKEY, "1"); CP.store.set(KEY, "classic"); }
+- 
+--  function isClassic() { return root.dataset.skin === "classic"; }
+-+  function current() { return SKINS.indexOf(root.dataset.skin) >= 0 ? root.dataset.skin : "modern"; }
+-   function reflect() {
+--    tog.setAttribute("aria-checked", String(isClassic()));
+--    sw.hidden = !unlocked;
+--    CP.$("#skin-l-modern").classList.toggle("on", !isClassic());
+--    CP.$("#skin-l-classic").classList.toggle("on", isClassic());
+-+    if (!seg) return;
+-+    CP.$$("button", seg).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.skin === current())); });
+-   }
+-   function refit() {
+-     // las tipografías cambian el ancho de los enlaces: recoloca el indicador del menú
+-@@ -44,21 +42,24 @@
+-       }, origin);
+-       refit();
+-     };
+--    if (skin === "classic") CP.css("classic").then(go); else go();   // la hoja clásica se descarga la primera vez
+-+    // las hojas de cada versión se descargan solo la primera vez que se usan
+-+    if (skin === "classic" || skin === "comic") CP.css(skin).then(go); else go();
+-   }
+-   function unlock(origin) {
+--    var first = !unlocked;
+--    unlocked = true;
+-     CP.store.set(UKEY, "1");
+--    apply(isClassic() ? "modern" : "classic", origin);
+--    CP.toast(isClassic()
+--      ? "¡Versión clásica desbloqueada! Puedes cambiar cuando quieras desde el pie de página."
+--      : (first ? "¡Encontraste el secreto!" : "De vuelta a la versión moderna."), 4200);
+-+    var toClassic = current() !== "classic";
+-+    apply(toClassic ? "classic" : "modern", origin);
+-+    CP.toast(toClassic ? "¡Versión clásica activada!" : "De vuelta a la versión moderna.", 3600);
+-   }
+- 
+-   reflect();
+--  if (isClassic()) refit();
+--  tog.addEventListener("click", function () { apply(isClassic() ? "modern" : "classic", tog); });
+-+  if (current() !== "modern") refit();
+-+  if (seg) seg.addEventListener("click", function (e) {
+-+    var b = e.target.closest("button[data-skin]");
+-+    if (!b || b.dataset.skin === current()) return;
+-+    apply(b.dataset.skin, b);
+-+    CP.toast("Versión " + NAMES[b.dataset.skin] + ".", 2600);
+-+  });
+- 
+-   /* Código Konami */
+-   var code = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"], pos = 0;
+-diff --git a/public/sw.js b/public/sw.js
+-index ea1ecec..4a92c4a 100644
+---- a/public/sw.js
+-+++ b/public/sw.js
+-@@ -4,7 +4,7 @@
+-      si no hay conexión, la copia guardada.
+-    - Fuentes e imágenes: primero la copia guardada.
+-    - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
+--const VERSION = "cp-v9";
+-+const VERSION = "cp-v10";
+- /* Solo lo imprescindible. La versión clásica, las temporadas, el juego y el perro se guardan
+-    la primera vez que se usan (así instalar la app en el móvil descarga menos). */
+- const SHELL = [
+-diff --git a/seed-contenido.sql b/seed-contenido.sql
+-index 8469d8a..9b4a74e 100644
+---- a/seed-contenido.sql
+-+++ b/seed-contenido.sql
+-@@ -4,6 +4,10 @@ DELETE FROM novedades;
+- DELETE FROM ruta;
+- DELETE FROM ajustes WHERE clave IN ('estado_texto','estado_icono');
+- 
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-20', 'Nace el estilo Cómic (beta)', 'Rediseño total en pruebas: contornos de tinta, sombras duras, grano de papel y paneles ligeramente irregulares, sin dejar Material Design. Puedes elegirlo en el menú, en Apariencia > Versión del sitio. Con el tiempo reemplazará a la versión moderna.', 'Sitio', 'brush');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-19', 'Mi estado de proyectos', 'KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy''s Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy''s Place, esta página, es ahora mi proyecto principal.', 'Proyectos', 'inventory_2');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-18', 'Secciones compactas y tipografía serif', 'Nuevo orden (Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca y Buzón), menos espacios vacíos, un destello también en el modo claro y titulares con serif. Acerca de se abre ahora en una mini ventana.', 'Sitio', 'stars');
+-+INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-12-17', 'El color de énfasis también cambia en las temporadas', 'Elegir un color en el menú ahora tiñe los acentos incluso en Navidad y demás temporadas; los fondos y adornos siguen siendo de la temporada.', 'Sitio', 'palette');
+- INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-20', 'Lanzamiento público de Copy''s Place V3', 'La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; el juego Cat Runner; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.', 'Sitio', 'rocket_launch');
+- INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-19', 'Dock fijo, paletas y secciones con color', 'Al bajar aparece un dock con atajos a cada sección: se queda en la ventana, te marca dónde estás y salta al tocarlo (en el móvil se fusiona con el menú de arriba). La versión moderna estrena paletas Material en claro y oscuro (Naranja, Violeta, Menta, Rosa y Cielo, además de la de cada temporada) y cada sección usa un tono de la paleta. La clásica tiene su dock como barra de tareas pixel art.', 'Sitio', 'palette');
+- INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-10-18', 'Un inicio nuevo y un gato más vivo', 'La portada estrena distribución en las dos versiones: una tarjeta «Hoy» con hora, cumpleaños y cifras, y una fila «Explora» con atajos a cada sección, sin repetir lo que ya está más abajo. En la clásica, todas las secciones son ventanas pixel art. El gato ahora tiene un diseño nuevo, te mira, ronronea si lo acaricias y se duerme si te vas.', 'Sitio', 'pets');
+-@@ -22,14 +26,14 @@ INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('20
+- INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-06-20', 'Avance en la novela', 'He completado los primeros 3 capítulos. La historia está tomando forma y estoy muy emocionado con el progreso.', 'Proyectos', 'menu_book');
+- INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono) VALUES ('2026-06-19', 'Nueva colaboración en fandubs', 'Nos unimos a un nuevo proyecto de fandubs. ¡Mantente atento para más anuncios!', 'Proyectos', 'mic');
+- 
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Subir los PDF de los libros', 20, 0);
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'El Príncipe de Berlín: edición y corrección', 85, 1);
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Primera alpha de Copy''s Treasure', 10, 0);
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Más dibujos en la galería', 10, 1);
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Dock flotante y paletas Material', 100, 0);
+--INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Panel lateral con ajustes y logros', 100, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Rediseño estilo cómic (beta)', 30, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('ahora', 'Pulir la interfaz y el rendimiento en móvil', 40, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'Galería y libros en PDF', 10, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('siguiente', 'El estilo cómic pasa a ser la versión moderna', 0, 1);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Menú ordenado y contenido editable desde Cloudflare', 100, 0);
+-+INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Secciones compactas y tipografía serif', 100, 1);
+- INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Cat Runner', 100, 2);
+- INSERT INTO ruta (tipo, texto, progreso, orden) VALUES ('hecho', 'Lanzamiento público de la V3', 100, 3);
+- 
+--INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_texto', 'Puliendo el sitio y escribiendo un capítulo nuevo');
+--INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_icono', 'code');
+-+INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_texto', 'Rediseñando el sitio con estilo cómic (beta)');
+-+INSERT OR REPLACE INTO ajustes (clave, valor) VALUES ('estado_icono', 'brush');
+diff --git a/public/css/hero.css b/public/css/hero.css
+index 5a3fec6..c616375 100644
+--- a/public/css/hero.css
++++ b/public/css/hero.css
+@@ -98,12 +98,7 @@ html[data-theme="dark"] .tone-1 { --sc-bg: var(--surface-container-highest); --s
+ .sc-go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--sc-fg) 14%, transparent); transition: transform 0.35s var(--ease-spring); }
+ .sc-go .icon { width: 18px; height: 18px; }
+ .strip-card:hover .sc-go { transform: translateX(3px) rotate(-45deg); }
+-/* Móvil: «Explora» es una fila que se desliza (el dock y el menú ya llevan a cada sección) */
+-@media (max-width: 759px) {
+-  .strip-row { display: flex; gap: 10px; overflow-x: auto; margin-inline: -16px; padding: 4px 16px 12px; scroll-snap-type: x proximity; scrollbar-width: none; overscroll-behavior-x: contain; }
+-  .strip-row::-webkit-scrollbar { display: none; }
+-  .strip-card { flex: 0 0 min(62vw, 236px); scroll-snap-align: start; }
+-}
++/* Móvil: «Explora» son tarjetas apiladas de 2 en 2 (cuadrícula vertical) */
+ @media (max-width: 559px) {
+   .strip-row { gap: 10px; }
+   .strip-card { min-height: 92px; padding: 12px; gap: 8px; border-radius: 20px; }
+diff --git a/public/css/panel.css b/public/css/panel.css
+index 39607a7..cab4f0d 100644
+--- a/public/css/panel.css
++++ b/public/css/panel.css
+@@ -56,6 +56,7 @@ html[data-skin="classic"] .pn-pal .classic-only { display: block; }
+ /* Buscador */
+ .pn-search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: var(--r-full); background: var(--surface-container-highest); color: var(--on-surface-variant); cursor: text; transition: box-shadow 0.25s; }
+ .pn-search:focus-within { box-shadow: 0 0 0 2px var(--primary); }
++.pn-search { margin-bottom: 12px; }
+ .pn-search .icon { width: 22px; height: 22px; flex: none; }
+ .pn-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--on-surface); font: 400 1rem/1 var(--font-body); }
+ .pn-search input::placeholder { color: var(--on-surface-variant); opacity: 0.8; }
+diff --git a/public/css/seasons.css b/public/css/seasons.css
+index 006f861..00490a8 100644
+--- a/public/css/seasons.css
++++ b/public/css/seasons.css
+@@ -234,7 +234,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ .season-paws .icon:nth-child(3n) { color: var(--secondary); }
+ 
+ /* ---------- Capas de efectos ---------- */
+-#season-fx { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
++#season-fx { opacity: 0.8; position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
+ #season-top { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 55; pointer-events: none; }
+ 
+ /* murciélagos que cruzan la pantalla */
+@@ -243,7 +243,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+   color: var(--bat); opacity: 0.8;
+   animation: bat-fly var(--t) linear var(--d) infinite;
+ }
+-.bat svg { width: 100%; height: 100%; animation: flap 0.28s ease-in-out infinite alternate; transform-origin: center; }
++.bat svg { width: 100%; height: 100%; animation: flap 0.38s ease-in-out infinite alternate; transform-origin: center; }
+ @keyframes bat-fly {
+   0% { transform: translate(0, 0) rotate(-5deg); }
+   20% { transform: translate(28vw, -34px) rotate(4deg); }
+@@ -278,7 +278,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ .season-hero .fog {
+   position: absolute; left: -20%; right: -20%; bottom: -12%; height: 46%;
+   background: radial-gradient(closest-side, var(--secondary-container), transparent);
+-  opacity: 0.55; filter: blur(26px); animation: fog 18s ease-in-out infinite alternate;
++  opacity: 0.42; filter: blur(26px); animation: fog 24s ease-in-out infinite alternate;
+ }
+ .season-hero .fog.b { background: radial-gradient(closest-side, var(--tertiary-container), transparent); opacity: 0.4; animation-duration: 24s; animation-direction: alternate-reverse; bottom: -20%; }
+ @keyframes fog { to { transform: translateX(10%) scale(1.1); } }
+@@ -299,7 +299,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
+ .lights::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: var(--outline-variant); }
+ .lights i {
+   position: relative; margin-top: 4px; width: 10px; height: 16px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+-  background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d);
++  background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d);
+ }
+ .lights i::before { content: ""; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px; border-radius: 1px; background: var(--outline); }
+ @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@@ -316,7 +316,7 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
+   position: absolute; bottom: -90px; left: var(--x); width: var(--s); color: var(--c);
+   animation: balloon-up var(--t) ease-in var(--d) infinite;
+ }
+-.balloon svg { width: 100%; height: auto; animation: sway 3.4s ease-in-out infinite alternate; transform-origin: bottom center; opacity: 0.85; }
++.balloon svg { width: 100%; height: auto; animation: sway 4.5s ease-in-out infinite alternate; transform-origin: bottom center; opacity: 0.85; }
+ @keyframes balloon-up { 0% { transform: translateY(0); } 100% { transform: translateY(-125vh); } }
+ @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+ 
+@@ -325,7 +325,7 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
+   position: absolute; bottom: -50px; left: var(--x); width: var(--s); height: var(--s); color: var(--c); opacity: 0.75;
+   animation: balloon-up var(--t) ease-in var(--d) infinite;
+ }
+-.heartfly svg { width: 100%; height: 100%; animation: sway 3s ease-in-out infinite alternate; transform-origin: bottom center; }
++.heartfly svg { width: 100%; height: 100%; animation: sway 4s ease-in-out infinite alternate; transform-origin: bottom center; }
+ 
+ /* franja de arcoíris en el borde superior */
+ html[data-season="pride"] #season-top::before {
+@@ -337,7 +337,7 @@ html[data-season="pride"] #season-top::before {
+ .spark {
+   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: var(--c);
+   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+-  background: currentColor; opacity: 0.2; animation: spark 2.6s ease-in-out infinite; animation-delay: var(--d);
++  background: currentColor; opacity: 0.2; animation: spark 3.5s ease-in-out infinite; animation-delay: var(--d);
+ }
+ @keyframes spark { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
+ 
+diff --git a/public/data/content.js b/public/data/content.js
+index 5ee18ce..75212cc 100644
+--- a/public/data/content.js
++++ b/public/data/content.js
+@@ -122,6 +122,14 @@ window.SITE = {
+      La clave es el mes ("octubre-2026"). Lo más nuevo va ARRIBA.
+      Dentro de cada mes, también lo más nuevo primero. */
+   updates: {
++    "diciembre-2026": [
++      {
++        title: "Retoques en móvil y menos efectos en temporadas",
++        description: "En el móvil, «Explora» ahora son tarjetas apiladas de dos en dos; en el menú lateral el buscador ya no queda pegado a las pestañas; y los efectos de las temporadas (nieve, globos, corazones, destellos) bajaron cerca de un 25 % y se mueven más despacio para que no mareen.",
++        category: "Sitio",
++        icon: "pets"
++      }
++    ],
+     "octubre-2026": [
+       {
+         title: "Lanzamiento público de Copy's Place V3",
+diff --git a/public/js/seasons.js b/public/js/seasons.js
+index d4a62c3..f83b153 100644
+--- a/public/js/seasons.js
++++ b/public/js/seasons.js
+@@ -70,7 +70,7 @@
+   CP.firework = function (x, y) {
+     if (CP.reduceMotion || isClassic()) return;
+     ensureCanvas();
+-    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 24 : 46, i;
++    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 18 : 34, i;
+     for (i = 0; i < n; i++) {
+       var a = (i / n) * 6.283 + rnd(-0.08, 0.08), sp = rnd(2.2, 6.2);
+       parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: rnd(2.5, 4), h: 3, rot: 0, vr: 0,
+@@ -82,7 +82,7 @@
+     if (CP.reduceMotion || isClassic()) return;
+     ensureCanvas();
+     var cols = palette();
+-    if (CP.lite) n = Math.ceil(n / 2);
++    n = Math.ceil(n * (CP.lite ? 0.375 : 0.75));
+     for (var i = 0; i < n; i++) {
+       var a = -Math.PI / 2 + (Math.random() - 0.5) * (spread || 1.3) * Math.PI;
+       var sp = rnd(7, 15);
+@@ -150,7 +150,7 @@
+ 
+     if (season === "halloween") {
+       if (motion) {
+-        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 3).forEach(function (b) {
++        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 2).forEach(function (b) {
+           var d = el("div", "bat", sym("s-bat", ""));
+           d.style.cssText = "--y:" + b[0] + "%;--s:" + b[1] + "px;--t:" + b[2] + "s;--d:" + b[3] + "s";
+           fx.appendChild(d);
+@@ -165,10 +165,10 @@
+ 
+     if (season === "xmas") {
+       if (motion) {
+-        var n = lite ? 10 : innerWidth < 600 ? 26 : 46;
++        var n = lite ? 8 : innerWidth < 600 ? 18 : 34;
+         for (i = 0; i < n; i++) {
+-          var f = el("i", "flake"), t = rnd(9, 18), s = rnd(3, 7);
+-          f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.4, 0.9).toFixed(2) +
++          var f = el("i", "flake"), t = rnd(12, 24), s = rnd(3, 6.5);
++          f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.3, 0.68).toFixed(2) +
+             ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s;--dx:" + rnd(-80, 80).toFixed(0) + "px";
+           fx.appendChild(f);
+         }
+@@ -187,9 +187,9 @@
+ 
+     if ((season === "birthday" || season === "anniversary") && motion) {
+       var cv = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+-      [6, 22, 40, 58, 76, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
++      [8, 28, 50, 72, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
+         var bl = el("div", "balloon", sym("s-balloon", ""));
+-        var t = rnd(16, 26);
++        var t = rnd(21, 34);
+         bl.style.cssText = "--x:" + x + "%;--s:" + rnd(54, 74).toFixed(0) + "px;--c:" + cv[k % 3] + ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s";
+         fx.appendChild(bl);
+       });
+@@ -197,8 +197,8 @@
+ 
+     if (season === "valentine" || season === "pride") {
+       var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+-      if (motion) for (i = 0; i < (lite ? 6 : 18); i++) {
+-        var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(11, 22);
++      if (motion) for (i = 0; i < (lite ? 5 : 13); i++) {
++        var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(15, 29);
+         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
+           ";--t:" + ht.toFixed(1) + "s;--d:-" + (Math.random() * ht).toFixed(1) + "s";
+         fx.appendChild(hf);
+@@ -207,7 +207,7 @@
+ 
+     if (season === "newyear" || season === "launch") {
+       var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
+-      for (i = 0; i < (lite ? 6 : 16); i++) {
++      for (i = 0; i < (lite ? 5 : 12); i++) {
+         var sp = el("i", "spark");
+         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
+         fx.appendChild(sp);
+@@ -215,15 +215,15 @@
+       if (motion) {
+         var go = function () {
+           if (!document.hidden) CP.firework(rnd(0.12, 0.88) * innerWidth, rnd(0.14, 0.5) * innerHeight);
+-          fwTimer = setTimeout(go, rnd(1800, 3600));
++          fwTimer = setTimeout(go, rnd(2800, 5000));
+         };
+         fwTimer = setTimeout(go, 1800);
+       }
+     }
+ 
+     if (season === "memorial" && motion) {          // luciérnagas: luces pequeñas y lentas
+-      for (i = 0; i < 22; i++) {
+-        var ff = el("i", "firefly"), fT = rnd(9, 17);
++      for (i = 0; i < 16; i++) {
++        var ff = el("i", "firefly"), fT = rnd(12, 22);
+         ff.style.cssText = "--x:" + rnd(3, 97).toFixed(1) + "%;--y:" + rnd(25, 95).toFixed(1) + "%;--s:" + rnd(3, 6).toFixed(1) +
+           "px;--t:" + fT.toFixed(1) + "s;--d:-" + (Math.random() * fT).toFixed(1) + "s;--dx:" + rnd(-60, 60).toFixed(0) + "px";
+         fx.appendChild(ff);
+@@ -232,8 +232,8 @@
+ 
+     if (season === "dogday" && motion) {
+       var dc = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+-      for (i = 0; i < 12; i++) {
+-        var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(13, 24);
++      for (i = 0; i < 9; i++) {
++        var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(17, 32);
+         dp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(18, 36).toFixed(0) + "px;--c:" + dc[i % 3] +
+           ";--t:" + dt.toFixed(1) + "s;--d:-" + (Math.random() * dt).toFixed(1) + "s";
+         fx.appendChild(dp);
+diff --git a/public/sw.js b/public/sw.js
+index ea1ecec..4a92c4a 100644
+--- a/public/sw.js
++++ b/public/sw.js
+@@ -4,7 +4,7 @@
+      si no hay conexión, la copia guardada.
+    - Fuentes e imágenes: primero la copia guardada.
+    - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
+-const VERSION = "cp-v9";
++const VERSION = "cp-v10";
+ /* Solo lo imprescindible. La versión clásica, las temporadas, el juego y el perro se guardan
+    la primera vez que se usan (así instalar la app en el móvil descarga menos). */
+ const SHELL = [
