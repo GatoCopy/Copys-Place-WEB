@@ -1,5 +1,17 @@
 # Historial de cambios — Copy's Place
 
+## v3.7.0 (pre-lanzamiento)
+Paquete grande para probar y corregir antes de la versión 4 (lavado de cara completo).
+- **Interruptor de tema animado:** deslizador con cielo (nubes de día, estrellas de noche), sol y luna con resorte; accesible (`role="switch"`) y con versión pixelada en la clásica.
+- **Color libre:** selector circular en Apariencia que genera una paleta Material completa desde cualquier color.
+- **Acento sobre las temporadas:** el color elegido (paleta o libre) tiñe los acentos incluso en temporada; fondos y adornos siguen siendo de la temporada. Corrige el error por el que el selector no hacía nada (la hoja de temporadas, cargada bajo demanda, ganaba por orden).
+- **Intensidad de temporadas** (Suave, Normal, Intensa) en Animaciones y rendimiento.
+- **Cat Runner:** peces con puntos y combos, salto corto o largo según cuánto mantengas la tecla, agacharse tocando la parte baja en móvil, pausa con P, polvo al correr y aterrizar, destello cada 100 puntos y aviso de nuevo récord.
+- **Detalles:** Ctrl+K abre el buscador, brillo suave que sigue al cursor en las tarjetas (solo escritorio, apagado en modo ligero y con reducir animaciones) y tarjeta de correo en el buzón para mensajes importantes (se muestra al poner `contact.email` en `content.js`).
+- **Contenido en el repositorio:** durante el desarrollo de la 3.7, novedades, ruta y estado salen de `content.js` (`fuentes` en `content.js`; la función `/api/contenido` lo respeta). Los avances siguen en D1.
+- **Proyectos:** KAT Bot archivado, «El Príncipe de Berlín» en pausa indefinida y Copy's Treasure descontinuado; Copy's Place es el proyecto principal.
+- Caché de la PWA `cp-v11`.
+
 ## v3.6.1 — Retoques en móvil y temporadas más suaves
 - **«Explora» en móvil:** tarjetas apiladas de 2 en 2 (antes, una tira horizontal).
 - **Menú lateral:** espacio entre el buscador y las pestañas.

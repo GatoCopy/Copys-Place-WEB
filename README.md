@@ -103,6 +103,10 @@ UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
 - Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
 - `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
 
+### Fuentes del contenido
+
+En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"` (el propio archivo) o `"d1"` (la base de datos de Cloudflare, por defecto). Durante la 3.7 las novedades, la ruta y el estado están en `"repo"`; cuando salga la versión completa se cambia a `"d1"` para editarlos desde el panel de Cloudflare. El correo para mensajes importantes se activa con `contact.email`.
+
 ## Menú, modo ligero y móvil
 
 - El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.

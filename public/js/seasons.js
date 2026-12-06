@@ -96,6 +96,7 @@
   };
 
   /* ---------- Construcción por temporada ---------- */
+  function Q(n) { var k = { low: 0.5, high: 1.35 }[root.dataset.fx] || 1; return Math.max(1, Math.round(n * k)); }   // intensidad elegida
   function buildHero(layer) {
     var hero = $(".hero");
     if (!hero) return;
@@ -165,7 +166,7 @@
 
     if (season === "xmas") {
       if (motion) {
-        var n = lite ? 8 : innerWidth < 600 ? 18 : 34;
+        var n = Q(lite ? 8 : innerWidth < 600 ? 18 : 34);
         for (i = 0; i < n; i++) {
           var f = el("i", "flake"), t = rnd(12, 24), s = rnd(3, 6.5);
           f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.3, 0.68).toFixed(2) +
@@ -197,7 +198,7 @@
 
     if (season === "valentine" || season === "pride") {
       var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      if (motion) for (i = 0; i < (lite ? 5 : 13); i++) {
+      if (motion) for (i = 0; i < Q(lite ? 5 : 13); i++) {
         var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(15, 29);
         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
           ";--t:" + ht.toFixed(1) + "s;--d:-" + (Math.random() * ht).toFixed(1) + "s";
@@ -207,7 +208,7 @@
 
     if (season === "newyear" || season === "launch") {
       var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
-      for (i = 0; i < (lite ? 5 : 12); i++) {
+      for (i = 0; i < Q(lite ? 5 : 12); i++) {
         var sp = el("i", "spark");
         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
         fx.appendChild(sp);
@@ -222,7 +223,7 @@
     }
 
     if (season === "memorial" && motion) {          // luciérnagas: luces pequeñas y lentas
-      for (i = 0; i < 16; i++) {
+      for (i = 0; i < Q(16); i++) {
         var ff = el("i", "firefly"), fT = rnd(12, 22);
         ff.style.cssText = "--x:" + rnd(3, 97).toFixed(1) + "%;--y:" + rnd(25, 95).toFixed(1) + "%;--s:" + rnd(3, 6).toFixed(1) +
           "px;--t:" + fT.toFixed(1) + "s;--d:-" + (Math.random() * fT).toFixed(1) + "s;--dx:" + rnd(-60, 60).toFixed(0) + "px";
@@ -232,7 +233,7 @@
 
     if (season === "dogday" && motion) {
       var dc = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      for (i = 0; i < 9; i++) {
+      for (i = 0; i < Q(9); i++) {
         var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(17, 32);
         dp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(18, 36).toFixed(0) + "px;--c:" + dc[i % 3] +
           ";--t:" + dt.toFixed(1) + "s;--d:-" + (Math.random() * dt).toFixed(1) + "s";

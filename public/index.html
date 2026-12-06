@@ -47,7 +47,9 @@
       /* Paleta Material de la versión moderna (si no se eligió ninguna, manda la de la temporada) */
       var mp = null;
       try { mp = localStorage.getItem('cp-mpal'); } catch (e) {}
-      if (/^(naranja|violeta|menta|rosa|cielo)$/.test(mp || '')) document.documentElement.dataset.mpal = mp;
+      if (/^(naranja|violeta|menta|rosa|cielo|libre)$/.test(mp || '')) document.documentElement.dataset.mpal = mp;
+      /* Intensidad de las temporadas */
+      try { var fxv = localStorage.getItem('cp-fx'); if (fxv === 'low' || fxv === 'high') document.documentElement.dataset.fx = fxv; } catch (e) {}
       /* Ajustes del panel: tamaño de texto y menos animaciones */
       try {
         var fs = localStorage.getItem('cp-fs');
@@ -185,9 +187,9 @@
       <nav class="nav" id="nav" aria-label="Principal">
         <span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
       </nav>
-      <button class="icon-btn rip theme-btn" id="theme-btn" type="button" aria-label="Cambiar entre tema claro y oscuro">
-        <svg class="icon i-sun" aria-hidden="true"><use href="#i-light_mode"/></svg>
-        <svg class="icon i-moon" aria-hidden="true"><use href="#i-dark_mode"/></svg>
+      <button class="theme-btn tp" id="theme-btn" type="button" role="switch" aria-checked="false" aria-label="Tema oscuro" title="Cambiar entre tema claro y oscuro">
+        <span class="tp-sky" aria-hidden="true"><i class="tp-cloud"></i><i class="tp-cloud c2"></i><i class="tp-star"></i><i class="tp-star s2"></i><i class="tp-star s3"></i></span>
+        <span class="tp-thumb" aria-hidden="true"><i></i><i></i><i></i></span>
       </button>
     </div>
     <div class="progress" aria-hidden="true"><i id="progress"></i></div>
@@ -270,6 +272,14 @@
             <div class="skin-switch pn-row" id="calm-switch">
               <span class="label" id="calm-label">Reducir animaciones</span>
               <button class="switch" id="calm-toggle" type="button" role="switch" aria-checked="false" aria-labelledby="calm-label"><span class="thumb"></span></button>
+            </div>
+            <div class="pn-row pn-fx" id="fx-row" hidden>
+              <span class="label" id="fx-label">Intensidad de temporadas</span>
+              <div class="pn-seg" role="group" aria-labelledby="fx-label" id="pn-fx">
+                <button type="button" data-fx="low" aria-pressed="false">Suave</button>
+                <button type="button" data-fx="normal" aria-pressed="true">Normal</button>
+                <button type="button" data-fx="high" aria-pressed="false">Intensa</button>
+              </div>
             </div>
             <div class="skin-switch pn-row" id="lite-switch">
               <span class="label" id="lite-label">Modo ligero<small>Menos efectos y menos datos</small></span>
@@ -601,6 +611,7 @@
   <script src="js/seasons.js"></script>
   <script src="js/pet.js"></script>
   <script src="js/extras.js"></script>
+  <script src="js/v37.js"></script>
   <script src="js/nav.js"></script>
 </body>
 </html>

@@ -70,10 +70,11 @@ async function readLive(env) {
 function mergeScript(live) {
   const json = JSON.stringify(live).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
   return "\n;(function(){var L=" + json + ",S=window.SITE;if(!S)return;" +
-    "if(L.updates)S.updates=L.updates;" +
-    "if(L.feed)S.feed=L.feed;" +
-    "if(L.status)S.status=L.status;" +
-    "if(L.ruta){S.ruta=S.ruta||{};['now','next','done'].forEach(function(k){if(L.ruta[k]&&L.ruta[k].length)S.ruta[k]=L.ruta[k];});}" +
+    "var F=S.fuentes||{};" +
+    "if(L.updates&&F.novedades!=='repo')S.updates=L.updates;" +
+    "if(L.feed&&F.avances!=='repo')S.feed=L.feed;" +
+    "if(L.status&&F.estado!=='repo')S.status=L.status;" +
+    "if(L.ruta&&F.ruta!=='repo'){S.ruta=S.ruta||{};['now','next','done'].forEach(function(k){if(L.ruta[k]&&L.ruta[k].length)S.ruta[k]=L.ruta[k];});}" +
     "})();\n";
 }
 

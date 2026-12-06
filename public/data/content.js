@@ -16,7 +16,15 @@ window.SITE = {
   fullName: "Alexander Jerrard",
   alias: "CopyCat",
   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
-  status: { text: "Puliendo el sitio y escribiendo un capítulo nuevo", icon: "code" },
+  // De dónde sale cada dato: "repo" = este archivo; "d1" (por defecto) = base de datos de Cloudflare.
+  // Durante el desarrollo de la 3.7 las novedades, la ruta y el estado se mantienen aquí.
+  fuentes: { novedades: "repo", ruta: "repo", estado: "repo", avances: "d1" },
+
+  // Correo para mensajes importantes (los mensajes normales siguen en el buzón de la página).
+  // Déjalo vacío para ocultar la opción hasta decidir cómo recibirlo.
+  contact: { email: "", subject: "Mensaje desde Copy's Place" },
+
+  status: { text: "Preparando la versión 3.7 de la página", icon: "code" },
   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
 
   /* ==========================================================
@@ -44,12 +52,12 @@ window.SITE = {
      now / next: { t: texto, p: 0-100 }.  done: lista de textos.
      versions: una «isla» por versión del sitio (la primera es la actual). */
   ruta: {
-    now:  [{ t: "Subir los PDF de los libros", p: 20 }, { t: "El Príncipe de Berlín: edición y corrección", p: 85 }],
-    next: [{ t: "Primera alpha de Copy's Treasure", p: 10 }, { t: "Más dibujos en la galería", p: 10 }],
-    done: ["Dock flotante y paletas Material", "Panel lateral con ajustes y logros", "Cat Runner", "Lanzamiento público de la V3"],
+    now:  [{ t: "Versión 3.7 (pre-lanzamiento): pulido y corrección de errores", p: 60 }, { t: "Cat Runner renovado", p: 70 }],
+    next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, { t: "La versión 4: lavado de cara completo", p: 0 }],
+    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Secciones compactas y tipografía serif", "Dock flotante y paletas Material", "Cat Runner", "Lanzamiento público de la V3"],
     versions: [
       { v: "V3", name: "Cloudflare · lanzamiento público", when: "2026", now: true, items: [
-        ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
+        ["v3.7 pre", "Tema animado, color libre, intensidad de temporadas y Cat Runner renovado"], ["v3.6", "Secciones compactas, destello en claro y tipografía serif"], ["v3.5", "Menú ordenado, modo ligero y contenido en Cloudflare"], ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
       { v: "V2", name: "La que actualicé antes de Cloudflare", when: "2025", items: [
         ["v2", "Página renovada, con más secciones y contenido"] ] },
       { v: "V1", name: "La clásica en pixel art", when: "2025", items: [
@@ -123,6 +131,42 @@ window.SITE = {
      Dentro de cada mes, también lo más nuevo primero. */
   updates: {
     "diciembre-2026": [
+      {
+        title: "Versión 3.7 (pre-lanzamiento)",
+        description: "Un paquete grande de mejoras para probar y corregir antes de la versión 4. Si algo se ve raro, avísame por el buzón.",
+        category: "Sitio",
+        icon: "rocket_launch"
+      },
+      {
+        title: "Interruptor de tema con cielo animado",
+        description: "El botón de claro y oscuro ahora es un deslizador: el sol se convierte en luna, aparecen estrellas y se van las nubes. Se mueve con un resorte y también responde al teclado.",
+        category: "Sitio",
+        icon: "dark_mode"
+      },
+      {
+        title: "Color libre y acento también en temporadas",
+        description: "Además de las cinco paletas, puedes elegir cualquier color con el selector circular del menú. En las temporadas, el color elegido tiñe botones, enlaces e iconos y deja el fondo y los adornos de la temporada. También hay un control de intensidad (Suave, Normal, Intensa) para los efectos.",
+        category: "Sitio",
+        icon: "palette"
+      },
+      {
+        title: "Cat Runner renovado",
+        description: "Recoge peces para sumar puntos y encadenar combos, mantén el salto para ir más alto, toca la parte baja de la pantalla para agacharte, pausa con la tecla P y disfruta del polvo al correr y los avisos de nuevo récord.",
+        category: "Juego",
+        icon: "pets"
+      },
+      {
+        title: "Detalles que se sienten",
+        description: "Ctrl+K abre el buscador desde cualquier parte, las tarjetas tienen un brillo suave que sigue al cursor en escritorio y el buzón tendrá un correo para lo importante.",
+        category: "Sitio",
+        icon: "stars"
+      },
+      {
+        title: "Mi estado de proyectos",
+        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy's Place, esta página, es ahora mi proyecto principal.",
+        category: "Proyectos",
+        icon: "inventory_2"
+      },
       {
         title: "Retoques en móvil y menos efectos en temporadas",
         description: "En el móvil, «Explora» ahora son tarjetas apiladas de dos en dos; en el menú lateral el buscador ya no queda pegado a las pestañas; y los efectos de las temporadas (nieve, globos, corazones, destellos) bajaron cerca de un 25 % y se mueven más despacio para que no mareen.",
@@ -268,10 +312,10 @@ window.SITE = {
       title: "Copy's Treasure",
       icon: "sports_esports",
       category: "Videojuegos",
-      description: "Mi videojuego personal. Nombre clave provisional; pronto, una primera alpha.",
-      longDescription: "Un proyecto de videojuego personal que acabo de empezar. Nombre clave de momento: «Copy's Treasure». La primera alpha se publicará pronto en esta página y en GitHub.",
-      tags: ["Videojuego", "Alpha", "Personal"],
-      status: "En desarrollo",
+      description: "Mi videojuego web personal. Lo descontinué por falta de ideas.",
+      longDescription: "Un videojuego web que llegó a planearse, pero que no voy a continuar: me quedé sin ideas de qué escribir. No hay código publicado. Quizás algún día vuelva con algo distinto.",
+      tags: ["Videojuego", "Descontinuado", "Personal"],
+      status: "Descontinuado",
       lastUpdated: "Octubre 2026",
       links: [
         // Cuando exista el repositorio: { label: "Ver en GitHub", url: "https://github.com/...", icon: "code" },
@@ -283,11 +327,11 @@ window.SITE = {
       title: "Copy's Place V3",
       icon: "pets",
       category: "Código",
-      description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare, con versión moderna y clásica.",
-      longDescription: "El desarrollo de esta web: una versión moderna (Material Design, temporadas, paletas y mascota) y una clásica en pixel art que nació en Neocities. Es una app instalable (PWA), con juego incluido. El código es abierto y está en GitHub.",
+      description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare. Mi proyecto principal ahora mismo.",
+      longDescription: "El desarrollo de esta web: una versión moderna (Material Design, temporadas, paletas y mascota) y una clásica en pixel art que nació en Neocities. Es una app instalable (PWA), con juego incluido. Estoy en la 3.7 (pre-lanzamiento) y la versión 4 traerá un lavado de cara completo. El código es abierto y está en GitHub.",
       tags: ["Web", "PWA", "Cloudflare", "Material Design", "Pixel art"],
-      status: "Código abierto",
-      lastUpdated: "Octubre 2026",
+      status: "Proyecto principal",
+      lastUpdated: "Diciembre 2026",
       links: [
         { label: "Ver en GitHub", url: "https://github.com/GatoCopy/Copys-Place-WEB", icon: "code" },
         { label: "Cómo ha cambiado", url: "#ruta", icon: "schedule" }
@@ -298,11 +342,11 @@ window.SITE = {
       title: "KAT Bot",
       icon: "smart_toy",
       category: "Código",
-      description: "Bot automatizado con IA para Discord. Un asistente inteligente para la comunidad de Copy's Place.",
-      longDescription: "KAT es un proyecto personal que combina programación, inteligencia artificial y las APIs de Discord. Está pensado para mejorar la experiencia de la comunidad con moderación automática, análisis de mensajes, estadísticas y mucho más.",
+      description: "Bot de Discord con IA para la comunidad de Copy's Place. Archivado: ya no lo mantengo.",
+      longDescription: "KAT combinaba programación, inteligencia artificial y las APIs de Discord. Lo archivé porque me quedé sin ideas y ya no quería mantenerlo. El código sigue disponible en GitHub como archivo.",
       tags: ["IA", "Bot", "GitHub", "Python", "Discord"],
-      status: "En desarrollo activo",
-      lastUpdated: "Julio 2026",
+      status: "Archivado",
+      lastUpdated: "Diciembre 2026",
       links: [
         // Pon aquí el enlace exacto del repositorio si es distinto:
         { label: "Ver en GitHub", url: "https://github.com/GatoCopy", icon: "code" },
@@ -314,11 +358,11 @@ window.SITE = {
       title: "El Príncipe de Berlín",
       icon: "menu_book",
       category: "Escritura",
-      description: "Mi segunda novela, y la primera con derechos propios. Ya escrita: en edición y corrección, pronto a publicar.",
-      longDescription: "Un proyecto literario que mezcla aventura, drama y reflexión personal. Ya está terminado de escribir y se encuentra en edición y corrección. Pronto lo podrás leer en la sección de Libros, en PDF.",
+      description: "Mi segunda novela, y la primera con derechos propios. En pausa indefinida.",
+      longDescription: "Un proyecto literario que mezcla aventura, drama y reflexión personal. Lo dejo en pausa indefinida porque ahora mismo no tengo ganas de seguir escribiendo. Si retomo la edición, aparecerá en la sección de Libros, en PDF.",
       tags: ["Escritura", "Novela", "Original", "Ficción"],
-      status: "En edición y corrección · pronto a publicar",
-      lastUpdated: "Octubre 2026",
+      status: "En pausa indefinida",
+      lastUpdated: "Diciembre 2026",
       progress: 85,
       links: [
         { label: "Ir a Libros", url: "#libros", icon: "auto_stories" }
@@ -351,8 +395,8 @@ window.SITE = {
          status: "Disponible", year: 2026, tags: ["Ficción"], file: "assets/books/mi-libro.pdf" },
   */
   books: [
-    { id: "principe-de-berlin", title: "El Príncipe de Berlín", subtitle: "Novela", description: "Mi segunda novela, en edición y corrección. Pronto el PDF.",
-      status: "Próximamente", year: 2026, tags: ["Ficción", "Novela"] }
+    { id: "principe-de-berlin", title: "El Príncipe de Berlín", subtitle: "Novela", description: "Mi segunda novela. En pausa indefinida; si se retoma, aparecerá aquí.",
+      status: "En pausa", year: 2026, tags: ["Ficción", "Novela"] }
   ],
 
   /* ---------- Galería ----------

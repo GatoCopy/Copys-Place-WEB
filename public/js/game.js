@@ -1,6 +1,7 @@
 /* ==========================================================
    Copy's Place — Cat Runner (el «dino» sin conexión, pero con el gato)
-   Salta cajas (Espacio / ↑ / toque) y agáchate bajo los pájaros (↓ / botón).
+   Salta cajas (Espacio / ↑ / toque; mantén para saltar más alto) y agáchate bajo los pájaros (↓ / tocar la parte baja).
+   Recoge peces para sumar puntos y encadenar combos. P pausa.
    - Moderna: dibujo suave con los colores de la paleta activa (Material).
    - Clásica: el mismo juego en píxeles de verdad (sprites a pocos píxeles, sin suavizado).
    Se abre desde el panel lateral, con la tecla G, y se muestra también en la página 404.
@@ -31,7 +32,7 @@
     opt = opt || {};
     var canvas = document.createElement("canvas");
     canvas.className = "cr-canvas";
-    canvas.setAttribute("aria-label", "Cat Runner: salta con Espacio o ↑, agáchate con ↓");
+    canvas.setAttribute("aria-label", "Cat Runner: salta con Espacio o ↑ (mantén para saltar más alto), agáchate con ↓, recoge peces, P pausa");
     canvas.setAttribute("role", "img");
     host.appendChild(canvas);
     var ctx = canvas.getContext("2d");
@@ -39,6 +40,7 @@
     var score = 0, hi = opt.hi || 0, speed = 2.3, frame = 0, night = false, nightT = 0;
     var cat = { x: 28, y: GROUND, vy: 0, duck: false, air: false, tilt: 0 };
     var obs = [], clouds = [], stars = [], pebbles = [], gapLeft = 80;
+    var fish = [], dust = [], pops = [], fishN = 0, combo = 0, flash = 0, newHi = false, paused = false, holding = false, lastMile = 0;
 
     function size() {
       classic = isClassic();
@@ -52,7 +54,7 @@
       P = palette();
     }
     function reset() {
-      obs = []; score = 0; speed = 2.3; frame = 0; gapLeft = 90; dead = false; night = false; nightT = 0;
+      obs = []; fish = []; dust = []; pops = []; fishN = 0; combo = 0; flash = 0; newHi = false; paused = false; holding = false; lastMile = 0; score = 0; speed = 2.3; frame = 0; gapLeft = 90; dead = false; night = false; nightT = 0;
       cat.y = GROUND; cat.vy = 0; cat.duck = false; cat.air = false;
       clouds = []; for (var i = 0; i < 4; i++) clouds.push({ x: Math.random() * W, y: 10 + Math.random() * 28, s: 0.25 + Math.random() * 0.2 });
       stars = []; for (var j = 0; j < 22; j++) stars.push({ x: Math.random() * W, y: 6 + Math.random() * 50, t: Math.random() * 6 });
@@ -63,8 +65,11 @@
     function jump() {
       if (dead) { if (performance.now() - deadAt > 450) { reset(); begin(); } return; }
       if (!started) begin();
-      if (!cat.air) { cat.vy = -5.9; cat.air = true; cat.duck = false; }
+      if (!cat.air) { cat.vy = -6.3; cat.air = true; cat.duck = false; holding = true; puff(cat.x + 6, GROUND, 4); }
     }
+    function release() { holding = false; if (cat.air && cat.vy < -2.6) cat.vy = -2.6; }   // salto corto si sueltas pronto
+    function puff(x, y, n) { for (var i = 0; i < n; i++) dust.push({ x: x + Math.random() * 6, y: y, vx: -0.4 - Math.random() * 0.9, vy: -0.2 - Math.random() * 0.5, l: 14 + Math.random() * 10 }); }
+    function pop(x, y, t) { pops.push({ x: x, y: y, t: t, l: 40 }); }
     function duck(on) { if (running && !dead) { cat.duck = on; if (on && cat.air) cat.vy = Math.max(cat.vy, 3.4); } }
     var deadAt = 0;
     function onKey(e) {
@@ -72,17 +77,30 @@
       var k = e.key;
       if (k === " " || k === "ArrowUp" || k === "w" || k === "W") { e.preventDefault(); if (!e.repeat) jump(); }
       else if (k === "ArrowDown" || k === "s" || k === "S") { e.preventDefault(); duck(true); }
+      else if (k === "p" || k === "P") { if (started && !dead) { paused = !paused; if (!paused) last = performance.now(); } }
     }
-    function onKeyUp(e) { if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") duck(false); }
+    function onKeyUp(e) {
+      var k = e.key;
+      if (k === "ArrowDown" || k === "s" || k === "S") duck(false);
+      else if (k === " " || k === "ArrowUp" || k === "w" || k === "W") release();
+    }
     document.addEventListener("keydown", onKey);
     document.addEventListener("keyup", onKeyUp);
-    canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); jump(); });
+    var touchDuck = false;
+    canvas.addEventListener("pointerdown", function (e) {
+      e.preventDefault();
+      var r = canvas.getBoundingClientRect();
+      if (started && !dead && (e.clientY - r.top) > r.height * 0.62) { touchDuck = true; duck(true); } else jump();
+    });
+    function pointerUp() { if (touchDuck) { touchDuck = false; duck(false); } release(); }
+    window.addEventListener("pointerup", pointerUp);
+    window.addEventListener("pointercancel", pointerUp);
 
     function begin() { started = true; running = true; last = performance.now(); acc = 0; if (!raf) raf = requestAnimationFrame(loop); }
     function end() {
       dead = true; deadAt = performance.now();
       var s = Math.floor(score);
-      if (s > hi) { hi = s; if (opt.onHi) opt.onHi(hi); }
+      if (s > hi) { hi = s; newHi = true; if (opt.onHi) opt.onHi(hi); }
       if (opt.onScore) opt.onScore(s);
     }
 
@@ -97,19 +115,41 @@
         obs.push({ t: "box", x: W + 10, y: GROUND - h, w: 11 * n + (n > 1 ? 2 : 0), h: h, n: n });
       }
       gapLeft = 70 + Math.random() * 90 + speed * 22;
+      if (Math.random() < 0.42) {                       // un pez flotando en el aire, a la altura de un salto
+        var fx = W + 10 + gapLeft * 0.5, fy = GROUND - 20 - Math.random() * 16;
+        fish.push({ x: fx, y: fy, w: 9, h: 5, ph: Math.random() * 6 });
+      }
     }
     function hit(o) {
       var ch = cat.duck ? 8 : 15, cx = cat.x + 2, cw = 14, cy = cat.y - ch + 1;
       return cx < o.x + o.w - 1 && cx + cw > o.x + 1 && cy < o.y + o.h - 1 && cy + ch - 2 > o.y + 1;
     }
     function step() {
+      if (paused) return;
       frame++;
       cat.vy += 0.42; cat.y += cat.vy;
-      if (cat.y >= GROUND) { cat.y = GROUND; cat.vy = 0; cat.air = false; }
+      if (cat.y >= GROUND) { if (cat.air) puff(cat.x + 4, GROUND, 5); cat.y = GROUND; cat.vy = 0; cat.air = false; }
+      if (!cat.air && frame % 5 === 0) puff(cat.x + 1, GROUND, 1);
       speed = Math.min(6.4, speed + 0.0009);
       score += speed * 0.075;
       gapLeft -= speed;
       if (gapLeft <= 0) spawn();
+      fish.forEach(function (f) { f.x -= speed; f.ph += 0.12; });
+      fish = fish.filter(function (f) {
+        var ch = cat.duck ? 8 : 15;
+        if (cat.x + 18 > f.x && cat.x + 2 < f.x + f.w && cat.y - ch < f.y + f.h && cat.y > f.y) {   // recogido
+          combo++; fishN++; var gain = 10 + Math.min(combo, 5) * 5; score += gain; pop(f.x, f.y, "+" + gain); puff(f.x, f.y + 4, 3);
+          return false;
+        }
+        if (f.x + f.w < -4) { combo = 0; return false; }
+        return true;
+      });
+      dust.forEach(function (d) { d.x += d.vx - speed * 0.4; d.y += d.vy; d.l--; });
+      dust = dust.filter(function (d) { return d.l > 0; });
+      pops.forEach(function (q) { q.y -= 0.5; q.l--; });
+      pops = pops.filter(function (q) { return q.l > 0; });
+      if (flash > 0) flash--;
+      var mile = Math.floor(score / 100); if (mile > lastMile) { lastMile = mile; flash = 28; }
       obs.forEach(function (o) { o.x -= speed; if (o.t === "bird") o.f = (frame >> 3) & 1; });
       obs = obs.filter(function (o) { return o.x + o.w > -4; });
       clouds.forEach(function (c) { c.x -= c.s + speed * 0.05; if (c.x < -30) { c.x = W + 20; c.y = 10 + Math.random() * 28; } });
@@ -247,6 +287,15 @@
         ctx.beginPath(); ctx.moveTo(x + 6, y + 4); ctx.quadraticCurveTo(x + 8, o.f ? y - 5 : y + 12, x + 11, y + 4); ctx.fillStyle = mix(P.b, P.bg, 0.25); ctx.fill(); ctx.stroke();
       }
     }
+    function drawFish(f) {
+      var x = Math.round(f.x), y = Math.round(f.y + Math.sin(f.ph) * 1.6);
+      if (classic) { R(x + 2, y + 1, 6, 3, P.line); R(x + 3, y + 2, 4, 1, P.a); R(x, y, 2, 5, P.line); R(x + 1, y + 1, 1, 3, P.a); R(x + 6, y + 2, 1, 1, P.bg); }
+      else {
+        ctx.beginPath(); ctx.ellipse(x + 5, y + 2.6, 3.8, 2.3, 0, 0, 6.3); ctx.fillStyle = P.a; ctx.fill(); ctx.lineWidth = 0.9; ctx.strokeStyle = P.line; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 1.6, y + 2.6); ctx.lineTo(x - 1.4, y); ctx.lineTo(x - 1.4, y + 5.2); ctx.closePath(); ctx.fillStyle = P.a; ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + 7, y + 2.1, 0.55, 0, 6.3); ctx.fillStyle = P.bg; ctx.fill();
+      }
+    }
     function draw() {
       ctx.setTransform(K, 0, 0, K, 0, 0);
       var bg = night ? mix(P.bg, P.ink, 0.78 * nightT + 0.0) : P.bg;
@@ -270,6 +319,8 @@
       if (classic) { R(0, GROUND + 1, W, 1, gl); } else { ctx.strokeStyle = gl; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, GROUND + 1.5); ctx.lineTo(W, GROUND + 1.5); ctx.stroke(); }
       pebbles.forEach(function (p) { R(p.x, p.y, p.w, 1, night ? P.soft : P.soft); });
       // obstáculos y gato
+      ctx.globalAlpha = 0.5; dust.forEach(function (d) { R(d.x, d.y, 1.4, 1.4, P.soft); }); ctx.globalAlpha = 1;
+      fish.forEach(drawFish);
       obs.forEach(function (o) { if (o.t === "box") drawBox(o); else drawBird(o); });
       var pose = cat.duck && !cat.air ? "duck" : "run";
       var f = dead ? 0 : (started ? frame : 0);
@@ -278,14 +329,18 @@
       if (dead) { ctx.fillStyle = P.collar; ctx.globalAlpha = 0.9; if (classic) { R(cat.x + 17, cy - 13, 1, 1, P.collar); } else { ctx.beginPath(); ctx.arc(cat.x + 17.6, cy - 11, 1.6, 0, 6.3); ctx.fill(); } ctx.globalAlpha = 1; }
       // marcador
       var s = String(Math.floor(score)).padStart(5, "0"), h = String(hi).padStart(5, "0");
-      ctx.fillStyle = fg; ctx.textBaseline = "top";
+      ctx.fillStyle = (flash > 0 && (flash >> 2) % 2 === 0) ? P.a : fg; ctx.textBaseline = "top";
       ctx.font = classic ? '6px "Press Start 2P", monospace' : '700 8px "Outfit", system-ui, sans-serif';
       ctx.textAlign = "right"; ctx.fillText((hi ? "HI " + h + "   " : "") + s, W - 10, 7);
-      ctx.textAlign = "center";
+      if (fishN) { ctx.textAlign = "left"; ctx.fillStyle = fg; ctx.fillText("x" + fishN + (combo > 1 ? "  combo " + combo : ""), 22, 7); drawFish({ x: 10, y: 6, ph: 0 }); }
+      ctx.fillStyle = fg; ctx.textAlign = "center";
+      pops.forEach(function (q) { ctx.globalAlpha = Math.min(1, q.l / 20); ctx.fillStyle = P.a; ctx.fillText(q.t, q.x + 4, q.y); ctx.globalAlpha = 1; });
+      ctx.fillStyle = fg;
+      if (paused) { ctx.fillText(classic ? "PAUSA" : "En pausa (pulsa P)", W / 2, 38); }
       if (!started) { ctx.fillText(classic ? "PULSA ESPACIO" : "Pulsa Espacio o toca para empezar", W / 2, 38); }
       else if (dead) {
         ctx.font = classic ? '10px "Press Start 2P", monospace' : '700 13px "Outfit", system-ui, sans-serif';
-        ctx.fillText(classic ? "GAME OVER" : "¡Oh no, tropezó!", W / 2, 34);
+        ctx.fillText(classic ? "GAME OVER" : (newHi ? "¡Nuevo récord!" : "¡Oh no, tropezó!"), W / 2, 34);
         ctx.font = classic ? '7px "Press Start 2P", monospace' : '500 7px "Outfit", system-ui, sans-serif';
         ctx.fillText(classic ? "ESPACIO: OTRA VEZ" : "Espacio o toque para intentarlo otra vez", W / 2, 52);
       }
@@ -308,7 +363,7 @@
       getHi: function () { return hi; },
       destroy: function () {
         destroyed = true; running = false; cancelAnimationFrame(raf);
-        document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKeyUp); document.removeEventListener("visibilitychange", onVis);
+        document.removeEventListener("keydown", onKey); document.removeEventListener("keyup", onKeyUp); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pointerup", pointerUp); window.removeEventListener("pointercancel", pointerUp);
         if (ro) ro.disconnect(); mo.disconnect(); canvas.remove();
       }
     };
@@ -324,7 +379,7 @@
     dlg.id = "game"; dlg.className = "dialog game-dialog"; dlg.setAttribute("aria-labelledby", "game-title");
     dlg.innerHTML =
       '<div class="game-bar"><h3 id="game-title">Cat Runner</h3>' +
-      '<span class="game-keys" aria-hidden="true"><kbd>Espacio</kbd> saltar · <kbd>↓</kbd> agacharse</span>' +
+      '<span class="game-keys" aria-hidden="true"><kbd>Espacio</kbd> saltar (mantén = más alto) · <kbd>↓</kbd> agacharse · <kbd>P</kbd> pausa</span>' +
       '<button class="icon-btn rip" type="button" data-gclose aria-label="Cerrar el juego">' + CP.icon("close") + "</button></div>" +
       '<div class="game-stage" id="game-stage"></div>';
     document.body.appendChild(dlg);
