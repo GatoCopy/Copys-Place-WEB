@@ -234,7 +234,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 .season-paws .icon:nth-child(3n) { color: var(--secondary); }
 
 /* ---------- Capas de efectos ---------- */
-#season-fx { position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
+#season-fx { opacity: 0.8; position: fixed; inset: 0; z-index: 44; pointer-events: none; overflow: hidden; }
 #season-top { position: fixed; left: 0; right: 0; top: 0; height: 0; z-index: 55; pointer-events: none; }
 
 /* murciélagos que cruzan la pantalla */
@@ -243,7 +243,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
   color: var(--bat); opacity: 0.8;
   animation: bat-fly var(--t) linear var(--d) infinite;
 }
-.bat svg { width: 100%; height: 100%; animation: flap 0.28s ease-in-out infinite alternate; transform-origin: center; }
+.bat svg { width: 100%; height: 100%; animation: flap 0.38s ease-in-out infinite alternate; transform-origin: center; }
 @keyframes bat-fly {
   0% { transform: translate(0, 0) rotate(-5deg); }
   20% { transform: translate(28vw, -34px) rotate(4deg); }
@@ -278,7 +278,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 .season-hero .fog {
   position: absolute; left: -20%; right: -20%; bottom: -12%; height: 46%;
   background: radial-gradient(closest-side, var(--secondary-container), transparent);
-  opacity: 0.55; filter: blur(26px); animation: fog 18s ease-in-out infinite alternate;
+  opacity: 0.42; filter: blur(26px); animation: fog 24s ease-in-out infinite alternate;
 }
 .season-hero .fog.b { background: radial-gradient(closest-side, var(--tertiary-container), transparent); opacity: 0.4; animation-duration: 24s; animation-direction: alternate-reverse; bottom: -20%; }
 @keyframes fog { to { transform: translateX(10%) scale(1.1); } }
@@ -299,7 +299,7 @@ html[data-season]:not([data-skin="classic"]) .hero-copy > .season-chip { display
 .lights::before { content: ""; position: absolute; left: 0; right: 0; top: 3px; height: 2px; background: var(--outline-variant); }
 .lights i {
   position: relative; margin-top: 4px; width: 10px; height: 16px; border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
-  background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: twinkle 2.4s ease-in-out infinite; animation-delay: var(--d);
+  background: var(--c); box-shadow: 0 0 10px 2px var(--c); animation: twinkle 3.2s ease-in-out infinite; animation-delay: var(--d);
 }
 .lights i::before { content: ""; position: absolute; left: 2px; top: -4px; width: 6px; height: 5px; border-radius: 1px; background: var(--outline); }
 @keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
@@ -316,7 +316,7 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
   position: absolute; bottom: -90px; left: var(--x); width: var(--s); color: var(--c);
   animation: balloon-up var(--t) ease-in var(--d) infinite;
 }
-.balloon svg { width: 100%; height: auto; animation: sway 3.4s ease-in-out infinite alternate; transform-origin: bottom center; opacity: 0.85; }
+.balloon svg { width: 100%; height: auto; animation: sway 4.5s ease-in-out infinite alternate; transform-origin: bottom center; opacity: 0.85; }
 @keyframes balloon-up { 0% { transform: translateY(0); } 100% { transform: translateY(-125vh); } }
 @keyframes sway { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
 
@@ -325,7 +325,7 @@ html[data-season="xmas"]:not([data-skin="classic"]) .footer::before {
   position: absolute; bottom: -50px; left: var(--x); width: var(--s); height: var(--s); color: var(--c); opacity: 0.75;
   animation: balloon-up var(--t) ease-in var(--d) infinite;
 }
-.heartfly svg { width: 100%; height: 100%; animation: sway 3s ease-in-out infinite alternate; transform-origin: bottom center; }
+.heartfly svg { width: 100%; height: 100%; animation: sway 4s ease-in-out infinite alternate; transform-origin: bottom center; }
 
 /* franja de arcoíris en el borde superior */
 html[data-season="pride"] #season-top::before {
@@ -337,7 +337,7 @@ html[data-season="pride"] #season-top::before {
 .spark {
   position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); color: var(--c);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-  background: currentColor; opacity: 0.2; animation: spark 2.6s ease-in-out infinite; animation-delay: var(--d);
+  background: currentColor; opacity: 0.2; animation: spark 3.5s ease-in-out infinite; animation-delay: var(--d);
 }
 @keyframes spark { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
 

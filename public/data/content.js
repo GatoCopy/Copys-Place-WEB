@@ -122,6 +122,14 @@ window.SITE = {
      La clave es el mes ("octubre-2026"). Lo más nuevo va ARRIBA.
      Dentro de cada mes, también lo más nuevo primero. */
   updates: {
+    "diciembre-2026": [
+      {
+        title: "Retoques en móvil y menos efectos en temporadas",
+        description: "En el móvil, «Explora» ahora son tarjetas apiladas de dos en dos; en el menú lateral el buscador ya no queda pegado a las pestañas; y los efectos de las temporadas (nieve, globos, corazones, destellos) bajaron cerca de un 25 % y se mueven más despacio para que no mareen.",
+        category: "Sitio",
+        icon: "pets"
+      }
+    ],
     "octubre-2026": [
       {
         title: "Lanzamiento público de Copy's Place V3",

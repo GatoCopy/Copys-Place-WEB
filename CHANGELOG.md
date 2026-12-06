@@ -1,5 +1,11 @@
 # Historial de cambios — Copy's Place
 
+## v3.6.1 — Retoques en móvil y temporadas más suaves
+- **«Explora» en móvil:** tarjetas apiladas de 2 en 2 (antes, una tira horizontal).
+- **Menú lateral:** espacio entre el buscador y las pestañas.
+- **Temporadas:** cerca de un 25 % menos de efectos (nieve, globos, corazones, destellos, luciérnagas, fuegos artificiales y confeti), más lentos y con menos opacidad.
+- Se quitaron del repositorio los archivos de parche (`cp-*.patch`) y `actualizacion-v4.sql`. Caché de la PWA `cp-v10`.
+
 ## v3.6.0 — Secciones compactas, destello en claro y tipografía serif
 - **Nuevo orden:** Inicio, Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca de y Buzón (menú, dock y atajos lo siguen solos).
 - **Acerca de** pasa a una tarjeta compacta con botón «Conóceme»: la biografía, habilidades y redes se abren en una mini ventana.

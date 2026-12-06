@@ -70,7 +70,7 @@
   CP.firework = function (x, y) {
     if (CP.reduceMotion || isClassic()) return;
     ensureCanvas();
-    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 24 : 46, i;
+    var cols = palette(), c = cols[Math.floor(Math.random() * cols.length)], n = CP.lite ? 18 : 34, i;
     for (i = 0; i < n; i++) {
       var a = (i / n) * 6.283 + rnd(-0.08, 0.08), sp = rnd(2.2, 6.2);
       parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, w: rnd(2.5, 4), h: 3, rot: 0, vr: 0,
@@ -82,7 +82,7 @@
     if (CP.reduceMotion || isClassic()) return;
     ensureCanvas();
     var cols = palette();
-    if (CP.lite) n = Math.ceil(n / 2);
+    n = Math.ceil(n * (CP.lite ? 0.375 : 0.75));
     for (var i = 0; i < n; i++) {
       var a = -Math.PI / 2 + (Math.random() - 0.5) * (spread || 1.3) * Math.PI;
       var sp = rnd(7, 15);
@@ -150,7 +150,7 @@
 
     if (season === "halloween") {
       if (motion) {
-        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 3).forEach(function (b) {
+        [[14, 34, 22, -4], [32, 26, 28, -13], [22, 40, 19, -9]].slice(0, lite ? 1 : 2).forEach(function (b) {
           var d = el("div", "bat", sym("s-bat", ""));
           d.style.cssText = "--y:" + b[0] + "%;--s:" + b[1] + "px;--t:" + b[2] + "s;--d:" + b[3] + "s";
           fx.appendChild(d);
@@ -165,10 +165,10 @@
 
     if (season === "xmas") {
       if (motion) {
-        var n = lite ? 10 : innerWidth < 600 ? 26 : 46;
+        var n = lite ? 8 : innerWidth < 600 ? 18 : 34;
         for (i = 0; i < n; i++) {
-          var f = el("i", "flake"), t = rnd(9, 18), s = rnd(3, 7);
-          f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.4, 0.9).toFixed(2) +
+          var f = el("i", "flake"), t = rnd(12, 24), s = rnd(3, 6.5);
+          f.style.cssText = "--x:" + rnd(0, 100).toFixed(1) + "%;--s:" + s.toFixed(1) + "px;--o:" + rnd(0.3, 0.68).toFixed(2) +
             ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s;--dx:" + rnd(-80, 80).toFixed(0) + "px";
           fx.appendChild(f);
         }
@@ -187,9 +187,9 @@
 
     if ((season === "birthday" || season === "anniversary") && motion) {
       var cv = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      [6, 22, 40, 58, 76, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
+      [8, 28, 50, 72, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
         var bl = el("div", "balloon", sym("s-balloon", ""));
-        var t = rnd(16, 26);
+        var t = rnd(21, 34);
         bl.style.cssText = "--x:" + x + "%;--s:" + rnd(54, 74).toFixed(0) + "px;--c:" + cv[k % 3] + ";--t:" + t.toFixed(1) + "s;--d:-" + (Math.random() * t).toFixed(1) + "s";
         fx.appendChild(bl);
       });
@@ -197,8 +197,8 @@
 
     if (season === "valentine" || season === "pride") {
       var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      if (motion) for (i = 0; i < (lite ? 6 : 18); i++) {
-        var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(11, 22);
+      if (motion) for (i = 0; i < (lite ? 5 : 13); i++) {
+        var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(15, 29);
         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
           ";--t:" + ht.toFixed(1) + "s;--d:-" + (Math.random() * ht).toFixed(1) + "s";
         fx.appendChild(hf);
@@ -207,7 +207,7 @@
 
     if (season === "newyear" || season === "launch") {
       var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
-      for (i = 0; i < (lite ? 6 : 16); i++) {
+      for (i = 0; i < (lite ? 5 : 12); i++) {
         var sp = el("i", "spark");
         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
         fx.appendChild(sp);
@@ -215,15 +215,15 @@
       if (motion) {
         var go = function () {
           if (!document.hidden) CP.firework(rnd(0.12, 0.88) * innerWidth, rnd(0.14, 0.5) * innerHeight);
-          fwTimer = setTimeout(go, rnd(1800, 3600));
+          fwTimer = setTimeout(go, rnd(2800, 5000));
         };
         fwTimer = setTimeout(go, 1800);
       }
     }
 
     if (season === "memorial" && motion) {          // luciérnagas: luces pequeñas y lentas
-      for (i = 0; i < 22; i++) {
-        var ff = el("i", "firefly"), fT = rnd(9, 17);
+      for (i = 0; i < 16; i++) {
+        var ff = el("i", "firefly"), fT = rnd(12, 22);
         ff.style.cssText = "--x:" + rnd(3, 97).toFixed(1) + "%;--y:" + rnd(25, 95).toFixed(1) + "%;--s:" + rnd(3, 6).toFixed(1) +
           "px;--t:" + fT.toFixed(1) + "s;--d:-" + (Math.random() * fT).toFixed(1) + "s;--dx:" + rnd(-60, 60).toFixed(0) + "px";
         fx.appendChild(ff);
@@ -232,8 +232,8 @@
 
     if (season === "dogday" && motion) {
       var dc = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
-      for (i = 0; i < 12; i++) {
-        var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(13, 24);
+      for (i = 0; i < 9; i++) {
+        var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(17, 32);
         dp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(18, 36).toFixed(0) + "px;--c:" + dc[i % 3] +
           ";--t:" + dt.toFixed(1) + "s;--d:-" + (Math.random() * dt).toFixed(1) + "s";
         fx.appendChild(dp);

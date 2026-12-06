@@ -56,6 +56,7 @@ html[data-skin="classic"] .pn-pal .classic-only { display: block; }
 /* Buscador */
 .pn-search { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px; border-radius: var(--r-full); background: var(--surface-container-highest); color: var(--on-surface-variant); cursor: text; transition: box-shadow 0.25s; }
 .pn-search:focus-within { box-shadow: 0 0 0 2px var(--primary); }
+.pn-search { margin-bottom: 12px; }
 .pn-search .icon { width: 22px; height: 22px; flex: none; }
 .pn-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--on-surface); font: 400 1rem/1 var(--font-body); }
 .pn-search input::placeholder { color: var(--on-surface-variant); opacity: 0.8; }
