@@ -58,35 +58,34 @@ window.SITE = {
   },
   sections: [
     { id: "novedades", type: "updates", nav: "Novedades", icon: "campaign",
-      overline: "Novedades", title: "Lo más reciente",
-      lead: "Desliza, arrastra o usa las flechas para ver qué he estado haciendo." },
+      overline: "Novedades", title: "Lo más reciente" },
 
-    { id: "avances", type: "feed", nav: "Avances", icon: "edit_note", band: true,
-      overline: "Avances", title: "Cositas en proceso",
-      lead: "Notas rápidas, bocetos y fragmentos de lo que voy haciendo, sin esperar a una actualización formal." },
-
-    { id: "proyectos", type: "projects", nav: "Proyectos", icon: "apps",
+    { id: "proyectos", type: "projects", nav: "Proyectos", icon: "apps", band: true,
       overline: "Proyectos", title: "Lo que estoy creando",
-      lead: "Toca cualquier tarjeta para ver los detalles." },
+      lead: "Toca una tarjeta para ver los detalles." },
 
-    { id: "ruta", type: "ruta", nav: "Ruta", icon: "flag", band: true,
-      overline: "Ruta", title: "Ahora mismo y lo que viene",
-      lead: "En qué estoy, qué sigue y cómo ha ido creciendo el sitio." },
-
-    { id: "libros", type: "books", nav: "Libros", icon: "auto_stories", band: true,
+    { id: "libros", type: "books", nav: "Libros", icon: "auto_stories",
       overline: "Libros", title: "Para leer sin prisa",
       lead: "Mis historias en PDF: léelas aquí mismo o descárgalas." },
 
-    { id: "galeria", type: "gallery", nav: "Galería", icon: "photo_library",
+    { id: "galeria", type: "gallery", nav: "Galería", icon: "photo_library", band: true,
       overline: "Galería", title: "Dibujitos y cosas bonitas" },
 
-    { id: "acerca", type: "about", nav: "Acerca", icon: "person", band: true,
+    { id: "avances", type: "feed", nav: "Avances", icon: "edit_note",
+      overline: "Avances", title: "Cositas en proceso",
+      lead: "Notas rápidas, bocetos y fragmentos de lo que voy haciendo." },
+
+    { id: "ruta", type: "ruta", nav: "Ruta", icon: "flag", band: true,
+      overline: "Ruta", title: "Ahora mismo y lo que viene" },
+
+    { id: "acerca", type: "about", nav: "Acerca", icon: "person",
       overline: "Acerca de mí", title: "Hola, soy CopyCat" },
 
-    { id: "buzon", type: "mailbox", nav: "Buzón", icon: "forum",
+    { id: "buzon", type: "mailbox", nav: "Buzón", icon: "forum", band: true,
       overline: "Buzón", title: "Déjame un mensaje",
       lead: "Un saludo, una idea o una pregunta: todo es bienvenido." }
   ],
+
 
   /* ---------- Acerca de mí ---------- */
   bio: [

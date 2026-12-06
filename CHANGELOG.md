@@ -1,5 +1,13 @@
 # Historial de cambios — Copy's Place
 
+## v3.6.0 — Secciones compactas, destello en claro y tipografía serif
+- **Nuevo orden:** Inicio, Novedades, Proyectos, Libros, Galería, Avances, Ruta, Acerca de y Buzón (menú, dock y atajos lo siguen solos).
+- **Acerca de** pasa a una tarjeta compacta con botón «Conóceme»: la biografía, habilidades y redes se abren en una mini ventana.
+- **Menos espacio vacío:** secciones y cabeceras más compactas, y estados vacíos en horizontal.
+- **Destello en modo claro:** luz de color que entra por las esquinas, a juego con el del modo oscuro (versión ligera en modo ligero).
+- **Tipografía serif (Fraunces)** en el título del inicio, los títulos de sección y los diálogos; la clásica mantiene su pixel art.
+- Caché de la PWA `cp-v9`.
+
 ## v3.5.0 — Menú ordenado, contenido en Cloudflare y modo ligero
 - **Menú lateral rediseñado:** accesos rápidos (Jugar, Instalar, Compartir) y secciones plegables con animación (Apariencia, Animaciones y rendimiento, Encuéntrame). Nada queda apilado: cada grupo se abre al tocarlo.
 - **Interruptores animados** (pista con relleno, pulgar con resorte y marca de confirmación). Los widgets y opciones extra aparecen solo al tocar, deslizar o pasar el cursor.

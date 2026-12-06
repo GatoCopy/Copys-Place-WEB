@@ -22,6 +22,7 @@
 html[data-skin="classic"] {
   --font-display: "Press Start 2P", "Courier New", monospace;
   --font-body: "Pixelify Sans", "Courier New", monospace;
+  --font-serif: var(--font-display);
 
   --r-xs: 0; --r-sm: 0; --r-md: 0; --r-lg: 0; --r-xl: 0; --r-xxl: 0; --r-full: 0;
 
