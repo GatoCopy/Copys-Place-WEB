@@ -19,85 +19,16 @@
      Las formas son las mismas rutas que el SVG vectorial del index.html (con su contorno);
      aquí se "rasterizan" sobre una cuadrícula: 1 píxel = 6 unidades del dibujo grande. */
   function buildPixelCat(svg) {
-    var W = 67, H = 64, S = 6, OY = 78, K = 0.62;
-
-    /* Coordenadas: la celda (x, y) -> espacio del dibujo grande (V) o de la cabeza (Hs) */
-    function toV(x, y) { return [x * S, y * S + OY]; }
-    function V(fn) { return function (x, y) { var v = toV(x, y); return fn(v[0], v[1]); }; }
-    function Hs(fn) { return function (x, y) { var v = toV(x, y); return fn(200 + (v[0] - 200) / K, 178 + (v[1] - 190) / K); }; }
-    function mirror(fn) { return function (x, y) { return fn(400 - x, y); }; }
-
+    /* Gato "de bloques" (como los de Minecraft): cabeza cuadrada, cuerpo de caja, patas rectas y
+       cola recta. Se arma sobre una cuadricula de 48x52 pixeles. */
+    var W = 48, H = 52;
+    var CLS = { k: "line", f: "fur", s: "stripe", m: "muz", e: "ear", w: "eye", p: "pupil", n: "nose", c: "collar", b: "bell", h: "sh" };
     function grid() { var g = []; for (var y = 0; y < H; y++) g.push(new Array(W)); return g; }
-
-    /* Rutas SVG absolutas (M L C Q H V Z) -> polígono */
-    function pathPoly(d) {
-      var tk = d.match(/[MLCQHVZ]|-?\d*\.?\d+/g), i = 0, pts = [], cx = 0, cy = 0, cmd;
-      function num() { return parseFloat(tk[i++]); }
-      function isNum() { return i < tk.length && !/[A-Z]/.test(tk[i]); }
-      while (i < tk.length) {
-        cmd = tk[i++];
-        do {
-          if (cmd === "M" || cmd === "L") { cx = num(); cy = num(); pts.push([cx, cy]); }
-          else if (cmd === "H") { cx = num(); pts.push([cx, cy]); }
-          else if (cmd === "V") { cy = num(); pts.push([cx, cy]); }
-          else if (cmd === "C") {
-            var x1 = num(), y1 = num(), x2 = num(), y2 = num(), x3 = num(), y3 = num();
-            for (var t = 1; t <= 12; t++) { var u = t / 12, v = 1 - u;
-              pts.push([v * v * v * cx + 3 * v * v * u * x1 + 3 * v * u * u * x2 + u * u * u * x3,
-                        v * v * v * cy + 3 * v * v * u * y1 + 3 * v * u * u * y2 + u * u * u * y3]); }
-            cx = x3; cy = y3;
-          } else if (cmd === "Q") {
-            var qx = num(), qy = num(), ex = num(), ey = num();
-            for (var q = 1; q <= 10; q++) { var uu = q / 10, vv = 1 - uu;
-              pts.push([vv * vv * cx + 2 * vv * uu * qx + uu * uu * ex, vv * vv * cy + 2 * vv * uu * qy + uu * uu * ey]); }
-            cx = ex; cy = ey;
-          }
-        } while (isNum() && cmd !== "Z" && cmd !== "M");
-      }
-      return pts;
-    }
-    function polyT(d) {
-      var p = pathPoly(d);
-      return function (x, y) {
-        var inside = false;
-        for (var i = 0, j = p.length - 1; i < p.length; j = i++) {
-          if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) inside = !inside;
-        }
-        return inside;
-      };
-    }
-    function ellT(cx, cy, rx, ry) { return function (x, y) { var dx = (x - cx) / rx, dy = (y - cy) / ry; return dx * dx + dy * dy <= 1; }; }
-    function rrT(x0, y0, w, h, r) {
-      return function (x, y) {
-        if (x < x0 || x > x0 + w || y < y0 || y > y0 + h) return false;
-        var cx = Math.min(Math.max(x, x0 + r), x0 + w - r), cy = Math.min(Math.max(y, y0 + r), y0 + h - r);
-        return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
-      };
-    }
-    function lineT(x1, y1, x2, y2, w) {
-      return function (x, y) {
-        var dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy || 1;
-        var t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l2));
-        return Math.hypot(x - (x1 + t * dx), y - (y1 + t * dy)) <= w / 2;
-      };
-    }
-    function anyT(list) { return function (x, y) { for (var i = 0; i < list.length; i++) if (list[i](x, y)) return true; return false; }; }
-
-    /* Pintores: relleno simple, o relleno con contorno de 1 píxel (como el trazo del vector) */
-    function fill(g, t, c) {
-      for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (t(x + 0.5, y + 0.5)) g[y][x] = c;
-    }
-    function outlined(g, t, c) {
-      var m = [], y, x;
-      for (y = 0; y < H; y++) { m.push(new Array(W)); for (x = 0; x < W; x++) m[y][x] = !!t(x + 0.5, y + 0.5); }
-      for (y = 0; y < H; y++) for (x = 0; x < W; x++) {
-        if (m[y][x]) continue;
-        if ((y > 0 && m[y - 1][x]) || (y < H - 1 && m[y + 1][x]) || (x > 0 && m[y][x - 1]) || (x < W - 1 && m[y][x + 1])) g[y][x] = "line";
-      }
-      for (y = 0; y < H; y++) for (x = 0; x < W; x++) if (m[y][x]) g[y][x] = c;
-    }
+    function put(g, x, y, c) { if (x >= 0 && y >= 0 && x < W && y < H) g[y][x] = c; }
+    function rect(g, x0, y0, x1, y1, c) { for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) put(g, x, y, c); }
+    function box(g, x0, y0, x1, y1, c) { rect(g, x0, y0, x1, y1, "k"); rect(g, x0 + 1, y0 + 1, x1 - 1, y1 - 1, c); }
     function emit(g) {
-      var s = "";
+      var out = "";
       for (var y = 0; y < H; y++) {
         var x = 0;
         while (x < W) {
@@ -105,95 +36,59 @@
           if (!c) { x++; continue; }
           var x0 = x;
           while (x < W && g[y][x] === c) x++;
-          s += '<rect class="c-' + c + '" x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1"/>';
+          out += '<rect class="c-' + CLS[c] + '" x="' + x0 + '" y="' + y + '" width="' + (x - x0) + '" height="1"/>';
         }
       }
-      return s;
-    }
-    function cellOf(hx, hy) {            // celda que contiene un punto de la cabeza
-      var gx = 200 + (hx - 200) * K, gy = 190 + (hy - 178) * K;
-      return [Math.floor(gx / S), Math.floor((gy - OY) / S)];
+      return out;
     }
 
-    /* ----- Sombra ----- */
-    var gs = grid(); fill(gs, V(ellT(200, 437, 128, 12)), "sh");
+    /* Sombra */
+    var gs = grid(); rect(gs, 8, 49, 39, 50, "h");
 
-    /* ----- Cola larga con rayas ----- */
-    var gt = grid(), curve = [[262, 414], [332, 424], [374, 392], [368, 330], [364, 294], [342, 272], [322, 262]], samples = [], len = 0;
-    function bz(p0, p1, p2, p3, t) {
-      var u = 1 - t;
-      return [u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-              u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]];
-    }
-    for (var seg = 0; seg < 2; seg++) for (var k = 0; k <= 50; k++) {
-      var pt = bz(curve[seg * 3], curve[seg * 3 + 1], curve[seg * 3 + 2], curve[seg * 3 + 3], k / 50);
-      if (samples.length) len += Math.hypot(pt[0] - samples[samples.length - 1][0], pt[1] - samples[samples.length - 1][1]);
-      samples.push([pt[0], pt[1], len]);
-    }
-    [0, 1].forEach(function (pi) {
-      samples.forEach(function (sp) {
-        var r = pi === 0 ? 12 + S : 12, col = pi === 0 ? "line" : (((sp[2] + 4) % 36) < 10 ? "stripe" : "fur");
-        fill(gt, V(ellT(sp[0], sp[1], r, r)), col);
-      });
-    });
+    /* Cola: recta y levantada, con anillos */
+    var gt = grid();
+    box(gt, 35, 22, 39, 44, "f");
+    [26, 31, 36, 41].forEach(function (y) { rect(gt, 36, y, 38, y + 1, "s"); });
 
-    /* ----- Cuerpo ----- */
+    /* Cuerpo: caja con collar y cuatro patas */
     var gb = grid();
-    outlined(gb, V(polyT("M112 352L92 358L108 368L90 380L110 388Z")), "fur");
-    outlined(gb, V(polyT("M288 352L308 358L292 368L310 380L290 388Z")), "fur");
-    outlined(gb, V(polyT("M150 250C146 296 128 330 116 384C110 410 124 428 146 430L254 430C276 428 290 410 284 384C272 330 254 296 250 250Z")), "fur");
-    outlined(gb, V(ellT(140, 388, 36, 43)), "fur");
-    outlined(gb, V(ellT(260, 388, 36, 43)), "fur");
-    fill(gb, V(polyT("M166 256L234 256C236 292 232 304 226 312L220 306L214 332L206 322L200 346L194 322L186 332L180 306L174 312C168 304 164 292 166 256Z")), "muz");
-    fill(gb, V(anyT([lineT(122, 366, 136, 372, 10), lineT(118, 392, 134, 396, 10), lineT(278, 366, 264, 372, 10), lineT(282, 392, 266, 396, 10)])), "stripe");
-    outlined(gb, V(rrT(160, 326, 38, 104, 19)), "fur");
-    outlined(gb, V(rrT(202, 326, 38, 104, 19)), "fur");
-    fill(gb, V(anyT([lineT(167, 356, 182, 356, 10), lineT(167, 380, 183, 380, 10), lineT(233, 356, 218, 356, 10), lineT(233, 380, 217, 380, 10)])), "stripe");
-    [[179, 426, 25, 14], [221, 426, 25, 14], [112, 428, 28, 13], [288, 428, 28, 13]].forEach(function (e) { outlined(gb, V(ellT(e[0], e[1], e[2], e[3])), "muz"); });
-    fill(gb, V(anyT([lineT(172, 421, 172, 431, 9), lineT(186, 421, 186, 431, 9), lineT(214, 421, 214, 431, 9), lineT(228, 421, 228, 431, 9),
-                     lineT(100, 423, 100, 433, 9), lineT(114, 423, 114, 433, 9), lineT(286, 423, 286, 433, 9), lineT(300, 423, 300, 433, 9)])), "line");
-    fill(gb, V(polyT("M150 258Q200 288 250 258L247 284Q200 314 153 284Z")), "line");
-    fill(gb, V(polyT("M152 262Q200 292 248 262L246 281Q200 311 154 281Z")), "collar");
-    outlined(gb, V(ellT(200, 308, 15, 15)), "bell");
-    fill(gb, V(lineT(200, 305, 200, 314, 8)), "line");
-    fill(gb, V(ellT(195, 299, 5, 5)), "eye");
+    box(gb, 14, 36, 35, 47, "f");
+    rect(gb, 15, 37, 34, 38, "c"); rect(gb, 23, 38, 26, 41, "b");
+    rect(gb, 24, 39, 25, 40, "k");
+    [18, 22, 27, 31].forEach(function (x) { rect(gb, x, 42, x + 1, 44, "s"); });
+    box(gb, 14, 45, 21, 48, "m"); box(gb, 28, 45, 35, 48, "m");
+    rect(gb, 22, 45, 27, 47, "f"); rect(gb, 22, 47, 27, 47, "k");
 
-    /* ----- Cabeza (con orejas, ojos y boca) ----- */
+    /* Cabeza: cuadrada, orejas de bloque, ojos que se mueven con el cursor */
     var gh = grid();
-    var earOuter = "M78 150C72 100 76 58 86 18C122 32 156 58 182 96Z", earInner = "M98 124C96 92 98 64 104 44C126 56 142 74 156 98Z";
-    outlined(gh, Hs(polyT(earOuter)), "fur"); outlined(gh, Hs(mirror(polyT(earOuter))), "fur");
-    fill(gh, Hs(polyT(earInner)), "ear"); fill(gh, Hs(mirror(polyT(earInner))), "ear");
-    outlined(gh, Hs(polyT("M200 64C264 64 318 98 336 150L354 160L336 172L352 186L332 198L346 216L320 220C300 264 254 292 200 292C146 292 100 264 80 220L54 216L68 198L48 186L64 172L46 160L64 150C82 98 136 64 200 64Z")), "fur");
-    fill(gh, Hs(anyT([lineT(200, 72, 200, 112, 22), lineT(166, 80, 176, 112, 20), lineT(234, 80, 224, 112, 20),
-                      lineT(76, 178, 104, 178, 20), lineT(80, 198, 106, 198, 20), lineT(324, 178, 296, 178, 20), lineT(320, 198, 294, 198, 20)])), "stripe");
-    fill(gh, Hs(ellT(200, 238, 42, 27)), "muz");
-    fill(gh, Hs(anyT([ellT(100, 234, 21, 11), ellT(300, 234, 21, 11)])), "blush");
-    fill(gh, Hs(polyT("M188 227Q200 220 212 227Q208 239 200 242Q192 239 188 227Z")), "nose");
+    box(gh, 12, 9, 17, 16, "f"); box(gh, 32, 9, 37, 16, "f");
+    rect(gh, 14, 11, 15, 14, "e"); rect(gh, 34, 11, 35, 14, "e");
+    box(gh, 11, 14, 38, 35, "f");
+    rect(gh, 24, 15, 25, 19, "s"); rect(gh, 19, 15, 20, 17, "s"); rect(gh, 29, 15, 30, 17, "s");
+    rect(gh, 12, 22, 13, 24, "s"); rect(gh, 36, 22, 37, 24, "s");
+    rect(gh, 19, 28, 30, 34, "m");
+    rect(gh, 23, 28, 26, 29, "n");
+    rect(gh, 24, 31, 25, 33, "k");
+    rect(gh, 21, 33, 23, 33, "k"); rect(gh, 26, 33, 28, 33, "k");
 
-    function eye(cx, side) {
-      var ge = grid(), gp = grid(), gx = grid(), gz = grid();
-      outlined(ge, Hs(ellT(cx, 178, 34, 38)), "eye");
-      fill(gp, Hs(ellT(cx, 182, 23, 28)), "pupil");
-      var h1 = cellOf(cx - 10, 168); if (gp[h1[1]] && gp[h1[1]][h1[0]]) gp[h1[1]][h1[0]] = "eye";
-      var arc = []; for (var i = 0; i <= 16; i++) { var u = i / 16, v = 1 - u; arc.push([v * v * (cx - 27) + 2 * v * u * cx + u * u * (cx + 27), v * v * 188 + 2 * v * u * 152 + u * u * 188]); }
-      fill(gx, Hs(function (x, y) { for (var j = 0; j < arc.length; j++) if (Math.hypot(x - arc[j][0], y - arc[j][1]) <= 9) return true; return false; }), "line");
-      var arc2 = []; for (var i2 = 0; i2 <= 16; i2++) { var u2 = i2 / 16, v2 = 1 - u2; arc2.push([v2 * v2 * (cx - 27) + 2 * v2 * u2 * cx + u2 * u2 * (cx + 27), v2 * v2 * 174 + 2 * v2 * u2 * 204 + u2 * u2 * 174]); }
-      fill(gz, Hs(function (x, y) { for (var j = 0; j < arc2.length; j++) if (Math.hypot(x - arc2[j][0], y - arc2[j][1]) <= 8) return true; return false; }), "line");
-      return '<g class="eye ' + side + '"><g class="open"><g class="sclera">' + emit(ge) + '</g><g class="pupil">' + emit(gp) + '</g></g><g class="happy">' + emit(gx) + '</g><g class="sleepy">' + emit(gz) + "</g></g>";
+    function eyeG(side, ox) {
+      var oy = 21, ge = grid(), gp = grid(), gx = grid(), gz = grid();
+      rect(ge, ox, oy, ox + 3, oy + 2, "w");
+      rect(gp, ox + (side === "l" ? 2 : 0), oy, ox + (side === "l" ? 3 : 1), oy + 2, "p");
+      rect(gx, ox, oy + 2, ox, oy + 2, "k"); rect(gx, ox + 1, oy + 1, ox + 2, oy + 1, "k"); rect(gx, ox + 3, oy + 2, ox + 3, oy + 2, "k");
+      rect(gz, ox, oy + 1, ox + 3, oy + 1, "k");
+      return '<g class="eye ' + side + '"><g class="open"><g class="sclera">' + emit(ge) + '</g><g class="pupil">' + emit(gp) + '</g></g>' +
+        '<g class="happy">' + emit(gx) + '</g><g class="sleepy">' + emit(gz) + "</g></g>";
     }
-    var gm = grid(), go = grid();
-    fill(gm, Hs(anyT([lineT(200, 242, 200, 249, 13), lineT(200, 249, 190, 259, 13), lineT(190, 259, 178, 254, 13), lineT(200, 249, 210, 259, 13), lineT(210, 259, 222, 254, 13)])), "line");
-    outlined(go, Hs(polyT("M184 245Q200 284 216 245Z")), "pupil");
-    fill(go, Hs(ellT(200, 268, 9, 6)), "nose");
-
+    var go = grid(); rect(go, 22, 32, 27, 34, "p"); rect(go, 23, 34, 26, 34, "n");
     svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.setAttribute("shape-rendering", "crispEdges");
     svg.innerHTML =
       '<g class="hc-shadow">' + emit(gs) + "</g>" +
       '<g class="hc-tail">' + emit(gt) + "</g>" +
       '<g class="hc-body">' + emit(gb) + "</g>" +
-      '<g class="hc-head">' + emit(gh) + eye(140, "l") + eye(260, "r") +
-      '<g class="mouth-smile">' + emit(gm) + '</g><g class="mouth-open">' + emit(go) + "</g></g>";
+      '<g class="hc-head">' + emit(gh) + '<g class="hc-ear l"></g><g class="hc-ear r"></g>' + eyeG("l", 16) + eyeG("r", 30) +
+      '<g class="mouth-smile"></g><g class="mouth-open">' + emit(go) + "</g></g>";
   }
   if (svgPx) buildPixelCat(svgPx);
 

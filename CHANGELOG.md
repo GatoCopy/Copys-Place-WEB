@@ -1,5 +1,16 @@
 # Historial de cambios — Copy's Place
 
+## v3.8.0 (pre-lanzamiento)
+Rediseño visual total de ambas versiones, el juego en su propia página y un panel /admin mucho más completo.
+- **Versión moderna, estilo cartoon 2D** (inspirado en videojuegos como Speedrunners o Hi-Fi Rush): contornos gruesos, colores planos con sombra dura, tramas de puntos, títulos inclinados, botones que se hunden y rebotan, onomatopeyas al pasar el puntero, pulso rítmico y destellos. Mantiene la base Material y sigue las paletas y temporadas.
+- **Mascota moderna: gato siamés** (el grande del inicio, el chiquito que pasea y el logo), con ojos azules de pupila rendija que se dilatan al acercarte.
+- **Versión clásica, estilo Minecraft / Terraria:** paneles de piedra biselados, botones de bloque, barras de título de pasto y tierra, dock como barra rápida, barra de experiencia, tooltips morados, paisaje de bloques (día y noche) y **gato naranja de bloques**, con logo y favicon propios.
+- **Cielo como escenografía:** de día, sol con rayos y nubes; de noche, luna con ondas y estrellas. Se mezcla con las temporadas. Más sobrio y recoloreado por la paleta.
+- **Nueve Vidas:** el antiguo Cat Runner ahora es un plataformero retro de 8 bits con su propia subpágina (`/juego/`), menús, selector de niveles y 3 niveles. Guía para crear niveles en `public/juego/LEEME.md`.
+- **Panel /admin renovado:** Resumen, Novedades, Avances, Galería, Libros, Ruta, Ajustes, Buzón y Archivos. Subida de imágenes (R2 opcional, o D1), reordenar, publicar/ocultar, importar desde `content.js`, y ajustes de estado, frase de portada, biografía y habilidades, aviso temporal y correo de contacto. Cada lista puede salir del repositorio, de D1 o mezclada.
+- **Aviso temporal** cerrable arriba del sitio (se edita en /admin > Ajustes).
+- Caché de la PWA `cp-v12`.
+
 ## v3.7.0 (pre-lanzamiento)
 Paquete grande para probar y corregir antes de la versión 4 (lavado de cara completo).
 - **Interruptor de tema animado:** deslizador con cielo (nubes de día, estrellas de noche), sol y luna con resorte; accesible (`role="switch"`) y con versión pixelada en la clásica.

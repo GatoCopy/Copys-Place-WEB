@@ -28,6 +28,7 @@ html:not([data-skin="classic"]) .pet svg.px { display: none; }
 .pet .w { fill: var(--cat-eye); }      .pet line.w { stroke: var(--cat-eye); }
 .pet .p { fill: var(--cat-pupil); }    .pet line.p { stroke: var(--cat-pupil); }
 .pet .t { fill: #ff7a93; }
+.pet .pt { fill: var(--cat-point, var(--cat-fur)); } .pet line.pt { stroke: var(--cat-point, var(--cat-fur)); }
 .pet .n { fill: var(--cat-nose); }     .pet line.n { stroke: var(--cat-nose); }
 .pet ellipse[class], .pet polygon[class], .pet rect[class] { stroke: none; }
 .pet line { fill: none; }

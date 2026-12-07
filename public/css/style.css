@@ -210,7 +210,7 @@ button.chip[aria-pressed="true"] .tick { width: 1.125rem; margin-right: 0; opaci
   display: inline-flex; align-items: center; gap: 10px; margin-right: auto;
   font: 700 1.25rem/1 var(--font-display); color: var(--on-surface); text-decoration: none;
 }
-.brand-mark { width: 34px; height: 34px; color: var(--cat-fur); transition: transform 0.5s var(--ease-spring); }
+.brand-mark { width: 34px; height: 34px;  transition: transform 0.5s var(--ease-spring); }
 .brand:hover .brand-mark { transform: rotate(-12deg) scale(1.12); }
 .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; overflow: hidden; }
 .progress i {
@@ -309,12 +309,11 @@ body.drawer-open { overflow: hidden; }
 }
 .hero::before, .hero::after {
   content: ""; position: absolute; border-radius: 50%; pointer-events: none; z-index: 0;
-  filter: blur(8px);
 }
 .hero::before {
-  width: 62vmax; height: 62vmax; right: -22vmax; top: -24vmax;
+  width: 56vmax; height: 56vmax; right: -24vmax; top: 4vmax;
   background: radial-gradient(closest-side, var(--primary-container), transparent);
-  opacity: 0.75; animation: drift 16s ease-in-out infinite alternate;
+  opacity: 0.5; animation: drift 16s ease-in-out infinite alternate;
 }
 .hero::after {
   width: 40vmax; height: 40vmax; left: -16vmax; bottom: -18vmax;
@@ -731,18 +730,9 @@ html.lite .lights i { animation: none; box-shadow: 0 0 6px 1px var(--c); }
 html.lite .spark { animation-duration: 4s; }
 
 
-/* ---------- Destello (modo claro): luz de color que entra por las esquinas ---------- */
-html:not([data-theme="dark"]):not([data-skin="classic"]) body::before {
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background:
-    radial-gradient(48vmax 36vmax at 100% 0%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 70%),
-    radial-gradient(42vmax 34vmax at 0% 100%, color-mix(in srgb, var(--tertiary) 22%, transparent), transparent 70%),
-    linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--primary-container) 55%, transparent) 50%, transparent 62%);
-  mix-blend-mode: multiply;
-}
-html:not([data-theme="dark"]):not([data-skin="classic"]) .hero::before { opacity: 0.95; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 32%, var(--primary-container)), transparent); }
+/* ---------- Hero en modo claro (el cielo vive en css/sky.css) ---------- */
+html:not([data-theme="dark"]):not([data-skin="classic"]) .hero::before { opacity: 0.5; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 32%, var(--primary-container)), transparent); }
 html:not([data-theme="dark"]):not([data-skin="classic"]) .hero::after { opacity: 0.4; background: radial-gradient(closest-side, color-mix(in srgb, var(--tertiary) 30%, var(--tertiary-container)), transparent); }
-html.lite body::before { background: radial-gradient(48vmax 36vmax at 100% 0%, color-mix(in srgb, var(--primary) 22%, transparent), transparent 70%); }
 
 
 /* ---------- Acerca de (tarjeta compacta) ---------- */

@@ -1,0 +1,131 @@
+// API del panel /admin: leer y editar el contenido vivo (novedades, avances, galería, libros, ruta, ajustes).
+//   GET  /api/admin/data?t=resumen|ajustes|<tabla>
+//   POST /api/admin/data  {t, op, ...}
+//        op: save {row} · delete {id} · reorder {ids} · publish {ids, value} · import {rows} · settings {values}
+import { json } from "../../_lib/util.js";
+import { guard, ensureSchema, TABLES, SETTINGS, coerce, purge } from "../../_lib/admin.js";
+import { clean } from "../../_lib/util.js";
+
+export async function onRequestGet({ request, env }) {
+  const denied = guard(request, env);
+  if (denied) return denied;
+  await ensureSchema(env);
+  const t = new URL(request.url).searchParams.get("t") || "resumen";
+
+  if (t === "resumen") {
+    const names = Object.keys(TABLES);
+    const counts = await env.DB.batch([
+      ...names.map((n) => env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(publicado),0) AS p FROM ${n}`)),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM guestbook WHERE approved = 0"),
+      env.DB.prepare("SELECT COUNT(*) AS n FROM guestbook WHERE approved = 1"),
+      env.DB.prepare("SELECT COUNT(*) AS n, COALESCE(SUM(tam),0) AS bytes FROM archivos"),
+      env.DB.prepare("SELECT clave, valor FROM ajustes")
+    ]);
+    const out = { ok: true, tablas: {}, almacen: env.MEDIA ? "r2" : "d1" };
+    names.forEach((n, i) => { out.tablas[n] = { total: counts[i].results[0].n, publicados: counts[i].results[0].p }; });
+    const k = names.length;
+    out.buzon = { pendientes: counts[k].results[0].n, publicados: counts[k + 1].results[0].n };
+    out.archivos = { total: counts[k + 2].results[0].n, bytes: counts[k + 2].results[0].bytes };
+    out.ajustes = Object.fromEntries(counts[k + 3].results.map((r) => [r.clave, r.valor]));
+    return json(out);
+  }
+  if (t === "ajustes") {
+    const { results } = await env.DB.prepare("SELECT clave, valor FROM ajustes").all();
+    return json({ ok: true, values: Object.fromEntries(results.map((r) => [r.clave, r.valor])) });
+  }
+  const def = TABLES[t];
+  if (!def) return json({ ok: false, error: "bad-table" }, 400);
+  const { results } = await env.DB.prepare(`SELECT * FROM ${t} ORDER BY ${def.order} LIMIT 500`).all();
+  return json({ ok: true, items: results });
+}
+
+function build(def, row, partial) {
+  const cols = [], vals = [];
+  for (const [k, d] of Object.entries(def.f)) {
+    if (!(k in row)) { if (partial) continue; }
+    const v = coerce(d, row[k]);
+    if (v === undefined) { if (d.req || (k in row && row[k] !== "" && row[k] != null)) return { error: "bad-" + k }; continue; }
+    cols.push(k); vals.push(v);
+  }
+  return { cols, vals };
+}
+
+export async function onRequestPost({ request, env }) {
+  const denied = guard(request, env);
+  if (denied) return denied;
+  await ensureSchema(env);
+  let b;
+  try { b = await request.json(); } catch (e) { return json({ ok: false, error: "bad-json" }, 400); }
+  const t = b.t, op = b.op;
+
+  if (t === "ajustes" && op === "settings") {
+    const stmts = [];
+    for (const [k, v] of Object.entries(b.values || {})) {
+      if (!(k in SETTINGS)) continue;
+      const s = clean(v, SETTINGS[k]);
+      stmts.push(s ? env.DB.prepare("INSERT INTO ajustes (clave, valor) VALUES (?, ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor").bind(k, s)
+                   : env.DB.prepare("DELETE FROM ajustes WHERE clave = ?").bind(k));
+    }
+    if (stmts.length) await env.DB.batch(stmts);
+    await purge(request);
+    return json({ ok: true });
+  }
+
+  const def = TABLES[t];
+  if (!def) return json({ ok: false, error: "bad-table" }, 400);
+
+  if (op === "save") {
+    const row = b.row || {};
+    const id = row.id == null ? null : Number(row.id);
+    if (id != null && !Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);
+    const r = build(def, row, id != null);
+    if (r.error) return json({ ok: false, error: r.error }, 400);
+    if (id == null) {
+      const q = `INSERT INTO ${t} (${r.cols.join(",")}) VALUES (${r.cols.map(() => "?").join(",")})`;
+      const res = await env.DB.prepare(q).bind(...r.vals).run();
+      await purge(request);
+      return json({ ok: true, id: res.meta.last_row_id });
+    }
+    if (r.cols.length) await env.DB.prepare(`UPDATE ${t} SET ${r.cols.map((c) => c + " = ?").join(", ")} WHERE id = ?`).bind(...r.vals, id).run();
+    await purge(request);
+    return json({ ok: true, id });
+  }
+
+  if (op === "delete") {
+    const id = Number(b.id);
+    if (!Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);
+    await env.DB.prepare(`DELETE FROM ${t} WHERE id = ?`).bind(id).run();
+    await purge(request);
+    return json({ ok: true });
+  }
+
+  if (op === "reorder" && def.f.orden) {
+    const ids = (b.ids || []).map(Number).filter(Number.isInteger).slice(0, 500);
+    await env.DB.batch(ids.map((id, i) => env.DB.prepare(`UPDATE ${t} SET orden = ? WHERE id = ?`).bind(i * 10, id)));
+    await purge(request);
+    return json({ ok: true });
+  }
+
+  if (op === "publish") {
+    const ids = (b.ids || []).map(Number).filter(Number.isInteger).slice(0, 500);
+    const v = b.value ? 1 : 0;
+    await env.DB.batch(ids.map((id) => env.DB.prepare(`UPDATE ${t} SET publicado = ? WHERE id = ?`).bind(v, id)));
+    await purge(request);
+    return json({ ok: true });
+  }
+
+  if (op === "import") {
+    const rows = Array.isArray(b.rows) ? b.rows.slice(0, 400) : [];
+    const stmts = [];
+    for (const row of rows) {
+      const r = build(def, row, false);
+      if (r.error) continue;
+      stmts.push(env.DB.prepare(`INSERT INTO ${t} (${r.cols.join(",")}) VALUES (${r.cols.map(() => "?").join(",")})`).bind(...r.vals));
+    }
+    for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+    await purge(request);
+    return json({ ok: true, imported: stmts.length });
+  }
+
+  return json({ ok: false, error: "bad-op" }, 400);
+}

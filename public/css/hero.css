@@ -289,7 +289,7 @@ html[data-skin="classic"] .hc-heart .hv { display: none; }
 html[data-skin="classic"] .hc-heart .hp { display: block; }
 
 /* Pixel cat: animaciones a pocos pasos (más fluido y barato) */
-html[data-skin="classic"] .px-cat .hc-tail { transform-origin: 43.67px 56px; animation: px-tail 2.4s steps(1, end) infinite; }
+html[data-skin="classic"] .px-cat .hc-tail { transform-origin: 37px 44px; animation: px-tail 2.4s steps(1, end) infinite; }
 @keyframes px-tail { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 50% { transform: rotate(0); } 75% { transform: rotate(5deg); } }
 html[data-skin="classic"] .px-cat .hc-body { animation: none; }
 html[data-skin="classic"] .px-cat .hc-head { transform: none; transition: none; }

@@ -36,13 +36,8 @@
       document.body.appendChild(s);
     }));
   };
-  /* El juego (Cat Runner) pesa unos 20 KB: se descarga la primera vez que se abre */
-  var gameStub = function () {
-    Promise.all([CP.css("game"), CP.js("js/game.js")]).then(function () {
-      if (CP.game && CP.game.open !== gameStub) CP.game.open();
-    }).catch(function () { if (CP.toast) CP.toast("No se pudo cargar el juego. Revisa tu conexión."); });
-  };
-  CP.game = { open: gameStub, close: function () {} };
+  /* El juego (Nueve Vidas) vive en su propia subpágina */
+  CP.game = { open: function () { location.href = "/juego/"; }, close: function () {} };
 
   /* Almacenamiento seguro (puede fallar en modo privado) */
   CP.store = {

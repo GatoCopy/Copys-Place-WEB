@@ -1,0 +1,134 @@
+/* ==========================================================
+   Copy's Place — Cielo (día y noche)
+   Día: degradado de cielo, sol con rayos, nubes y destellos.
+   Noche: luna con ondas, estrellas que titilan y estrella fugaz.
+   Las temporadas lo tiñen (--sk-*) y sus partículas van por encima.
+   Todo se anima solo con transform y opacity (barato en móviles).
+   ========================================================== */
+#sky {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
+  --sk-day: #8fcdf6;           /* color del cielo de día */
+  --sk-day2: #ffe9b8;          /* resplandor del horizonte de día */
+  --sk-night: #0a1033;         /* color del cielo de noche */
+  --sk-night2: #3a2f7a;        /* resplandor de la noche */
+  --sk-sun: #ffc93c;
+  --sk-ray: 255, 205, 90;
+  --sk-moon: #f4f0df;
+  --sk-glow: 190, 205, 255;
+  --sk-cloud: 255, 255, 255;
+  --sy: 0;
+}
+#sky i, #sky b { position: absolute; font-style: normal; }
+.sk-d, .sk-n { position: absolute; inset: 0; transition: opacity 0.9s ease, visibility 0s linear 0s; }
+html:not([data-theme="dark"]) .sk-n, html[data-theme="dark"] .sk-d { opacity: 0; visibility: hidden; transition: opacity 0.9s ease, visibility 0s linear 0.9s; }
+html:not([data-theme="dark"]) .sk-n, html:not([data-theme="dark"]) .sk-n *,
+html[data-theme="dark"] .sk-d, html[data-theme="dark"] .sk-d * { animation-play-state: paused; }
+html[data-skin="classic"] #sky .sk-d, html[data-skin="classic"] #sky .sk-n { transition: none; }
+
+/* ----- Degradados ----- */
+.sk-d .g { inset: 0; background:
+  radial-gradient(90% 38% at 50% 108%, color-mix(in srgb, var(--sk-day2) 55%, transparent), transparent 70%),
+  linear-gradient(180deg, color-mix(in srgb, var(--sk-day) 62%, color-mix(in srgb, var(--primary) 14%, transparent)) 0%, color-mix(in srgb, var(--sk-day) 24%, transparent) 42%, transparent 78%); }
+.sk-n .g { inset: 0; background:
+  radial-gradient(100% 40% at 50% 112%, color-mix(in srgb, var(--sk-night2) 55%, transparent), transparent 72%),
+  linear-gradient(180deg, color-mix(in srgb, var(--sk-night) 92%, transparent) 0%, color-mix(in srgb, var(--sk-night) 60%, transparent) 46%, transparent 86%); }
+
+/* ----- Sol ----- */
+.sk-sun { right: 10vw; top: 15vh; width: 0; height: 0; transform: translate3d(0, calc(var(--sy) * -0.22px), 0); }
+.sk-sun .rays { width: 150vmax; height: 150vmax; left: -75vmax; top: -75vmax; border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(var(--sk-ray), 0.34) 0 4deg, transparent 4deg 15deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.55) 14%, transparent 62%);
+          mask-image: radial-gradient(closest-side, #000 0, rgba(0, 0, 0, 0.55) 14%, transparent 62%);
+  animation: skSpin 160s linear infinite; will-change: transform; }
+.sk-sun .rays.b { background: repeating-conic-gradient(from 7deg, rgba(var(--sk-ray), 0.22) 0 2deg, transparent 2deg 11deg); animation-duration: 240s; animation-direction: reverse; }
+.sk-sun .halo { width: 360px; height: 360px; left: -180px; top: -180px; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--sk-ray), 0.55), rgba(var(--sk-ray), 0.12) 55%, transparent); animation: skPulse 7s ease-in-out infinite alternate; }
+.sk-sun .disc { width: 78px; height: 78px; left: -39px; top: -39px; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #fff3b8, var(--sk-sun) 58%, color-mix(in srgb, var(--sk-sun) 70%, #ff8a2a)); box-shadow: 0 0 36px 8px rgba(var(--sk-ray), 0.55); }
+
+/* ----- Destellos de lente (siguen la línea del sol) ----- */
+.sk-flare i { border-radius: 50%; opacity: 0; animation: skFlare 9s ease-in-out infinite; }
+.sk-flare .f1 { right: 22vw; top: 24vh; width: 54px; height: 54px; background: radial-gradient(closest-side, color-mix(in srgb, var(--primary) 55%, #fff), transparent); }
+.sk-flare .f2 { right: 33vw; top: 36vh; width: 96px; height: 96px; background: radial-gradient(closest-side, transparent 58%, color-mix(in srgb, var(--tertiary) 45%, #fff) 64%, transparent 72%); animation-delay: -2s; }
+.sk-flare .f3 { right: 44vw; top: 49vh; width: 38px; height: 38px; background: radial-gradient(closest-side, color-mix(in srgb, var(--secondary) 55%, #fff), transparent); animation-delay: -4s; }
+.sk-flare .f4 { right: 58vw; top: 63vh; width: 150px; height: 150px; background: radial-gradient(closest-side, transparent 60%, color-mix(in srgb, var(--primary) 40%, #fff) 66%, transparent 74%); animation-delay: -6s; }
+
+/* ----- Nubes ----- */
+.sk-cloud { left: 0; top: var(--y, 14vh); width: calc(210px * var(--s, 1)); height: calc(64px * var(--s, 1)); opacity: var(--o, 0.8);
+  background:
+    radial-gradient(closest-side at 30% 62%, rgba(var(--sk-cloud), 0.95) 62%, transparent 66%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(closest-side at 52% 42%, rgba(var(--sk-cloud), 0.95) 66%, transparent 70%) 0 0 / 100% 100% no-repeat,
+    radial-gradient(closest-side at 72% 64%, rgba(var(--sk-cloud), 0.95) 58%, transparent 62%) 0 0 / 100% 100% no-repeat;
+  transform: translate3d(-30vw, 0, 0); animation: skDrift var(--d, 120s) linear infinite; animation-delay: var(--dl, 0s); will-change: transform; }
+.sk-n .sk-cloud { --o: 0.16; --sk-cloud: 150, 160, 220; }
+
+/* ----- Luna ----- */
+.sk-moon { right: 10vw; top: 15vh; width: 0; height: 0; transform: translate3d(0, calc(var(--sy) * -0.22px), 0); }
+.sk-moon .beam { left: -130px; top: 0; width: 260px; height: 110vh; transform-origin: 50% 0; transform: rotate(8deg);
+  background: linear-gradient(180deg, rgba(var(--sk-glow), 0.22), transparent 72%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 38%, #000 62%, transparent); }
+.sk-moon .beam::after { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(180deg, transparent 0 14px, rgba(var(--sk-glow), 0.12) 14px 16px); animation: skShimmer 6s linear infinite; }
+.sk-moon .rip { left: -37px; top: -37px; width: 74px; height: 74px; border-radius: 50%; border: 1.5px solid rgba(var(--sk-glow), 0.55); opacity: 0; animation: skRipple 7.5s ease-out infinite; will-change: transform, opacity; }
+.sk-moon .rip.r2 { animation-delay: 2.5s; } .sk-moon .rip.r3 { animation-delay: 5s; }
+.sk-moon .halo { width: 300px; height: 300px; left: -150px; top: -150px; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--sk-glow), 0.34), transparent); animation: skPulse 8s ease-in-out infinite alternate; }
+.sk-moon .disc { width: 74px; height: 74px; left: -37px; top: -37px; border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 40%, rgba(150, 150, 170, 0.35) 0 7px, transparent 8px),
+    radial-gradient(circle at 64% 30%, rgba(150, 150, 170, 0.28) 0 5px, transparent 6px),
+    radial-gradient(circle at 58% 68%, rgba(150, 150, 170, 0.3) 0 9px, transparent 10px),
+    radial-gradient(circle at 36% 34%, #fffdf2, var(--sk-moon) 70%, #cfc9b4);
+  box-shadow: 0 0 34px 6px rgba(var(--sk-glow), 0.45), 0 0 90px 24px rgba(var(--sk-glow), 0.18); }
+
+/* ----- Estrellas ----- */
+.sk-stars { left: 0; top: 0; width: 1px; height: 1px; border-radius: 50%; background: transparent; animation: skTwinkle 4.5s ease-in-out infinite alternate; }
+.sk-stars.s2 { width: 2px; height: 2px; animation-duration: 7s; animation-delay: -2.5s; }
+.sk-stars.s3 { width: 1px; height: 1px; animation-duration: 3.2s; animation-delay: -1s; }
+.sk-shoot { top: 0; left: 0; width: 120px; height: 2px; border-radius: 2px; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.95)); transform: translate3d(60vw, 8vh, 0) rotate(28deg); animation: skShoot 13s ease-in infinite; animation-delay: 4s; }
+
+/* ----- Aurora (solo noche de Navidad y Año Nuevo) ----- */
+.sk-aurora { left: -10vw; right: -10vw; top: 6vh; height: 38vh; display: none; opacity: 0.5; filter: blur(26px);
+  background: linear-gradient(100deg, transparent 6%, rgba(80, 255, 190, 0.5) 28%, rgba(110, 140, 255, 0.45) 52%, rgba(200, 110, 255, 0.4) 74%, transparent 94%); animation: skAurora 14s ease-in-out infinite alternate; }
+html[data-season="xmas"] .sk-aurora, html[data-season="newyear"] .sk-aurora, html[data-season="launch"] .sk-aurora { display: block; }
+/* Arcoíris (solo día del Orgullo) */
+.sk-rainbow { left: -10vw; right: -10vw; bottom: -90vh; height: 150vh; display: none; border-radius: 50% 50% 0 0; opacity: 0.32;
+  background: radial-gradient(closest-side, transparent 62%, #e40303 62.5% 66%, #ff8c00 66% 69.5%, #ffed00 69.5% 73%, #008026 73% 76.5%, #24a0ff 76.5% 80%, #a742c9 80% 83.5%, transparent 84%); }
+html[data-season="pride"] .sk-rainbow { display: block; }
+
+/* ----- Tintes de temporada (se mezclan con la paleta elegida) ----- */
+html[data-season="halloween"] #sky { --sk-day: #ffb36b; --sk-day2: #ffd6a0; --sk-sun: #ffb347; --sk-ray: 255, 160, 70; --sk-night: #1b0a2e; --sk-night2: #6a2a8c; --sk-moon: #ffc88a; --sk-glow: 255, 170, 90; }
+html[data-season="halloween"] .sk-moon .disc { width: 96px; height: 96px; left: -48px; top: -48px; }
+html[data-season="xmas"] #sky { --sk-day: #bfe4ff; --sk-day2: #ffffff; --sk-sun: #fff2c4; --sk-ray: 220, 240, 255; --sk-night: #07182e; --sk-night2: #1d5a5e; --sk-glow: 170, 230, 255; }
+html[data-season="birthday"] #sky, html[data-season="anniversary"] #sky { --sk-day: #ffc2e2; --sk-day2: #ffe3b0; --sk-ray: 255, 200, 230; --sk-night: #230b3a; --sk-night2: #7a2f8a; --sk-glow: 255, 190, 240; }
+html[data-season="valentine"] #sky { --sk-day: #ffb8cf; --sk-day2: #ffd9c9; --sk-sun: #ffc2a0; --sk-ray: 255, 180, 190; --sk-night: #2a0b24; --sk-night2: #8a2f5e; --sk-glow: 255, 170, 200; }
+html[data-season="pride"] #sky { --sk-day: #a8d8ff; --sk-day2: #ffe0f0; --sk-night: #14103a; --sk-night2: #5a2f9a; --sk-glow: 200, 180, 255; }
+html[data-season="newyear"] #sky, html[data-season="launch"] #sky { --sk-day: #9cc4ff; --sk-day2: #ffe9a8; --sk-sun: #ffe08a; --sk-night: #060a24; --sk-night2: #4a3a8a; --sk-glow: 255, 225, 160; }
+html[data-season="catday"] #sky { --sk-day: #ffd29a; --sk-day2: #ffe8c8; --sk-sun: #ffc860; --sk-night: #1a1030; --sk-night2: #6a3f7a; }
+html[data-season="memorial"] #sky { --sk-day: #b9c4d6; --sk-day2: #e7dfd2; --sk-sun: #f0e6cc; --sk-ray: 235, 225, 200; --sk-night: #0a1024; --sk-night2: #2f3a5a; --sk-cloud: 235, 238, 245; }
+html[data-season="dogday"] #sky { --sk-day: #a4e0a8; --sk-day2: #ffeeb0; --sk-night: #0a2018; --sk-night2: #2f6a4a; --sk-glow: 190, 255, 210; }
+
+/* ----- Animaciones (solo transform y opacity) ----- */
+@keyframes skSpin { to { transform: rotate(360deg); } }
+@keyframes skPulse { from { opacity: 0.7; transform: scale(0.96); } to { opacity: 1; transform: scale(1.05); } }
+@keyframes skDrift { from { transform: translate3d(-30vw, 0, 0); } to { transform: translate3d(112vw, 0, 0); } }
+@keyframes skFlare { 0%, 100% { opacity: 0; } 35%, 65% { opacity: 0.34; } }
+@keyframes skRipple { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(6.5); opacity: 0; } }
+@keyframes skShimmer { to { transform: translate3d(0, 16px, 0); } }
+@keyframes skTwinkle { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes skShoot { 0%, 92% { opacity: 0; transform: translate3d(60vw, 8vh, 0) rotate(28deg); } 93% { opacity: 1; } 100% { opacity: 0; transform: translate3d(8vw, 38vh, 0) rotate(28deg); } }
+@keyframes skAurora { from { transform: translate3d(-3vw, 0, 0) skewX(-6deg); opacity: 0.35; } to { transform: translate3d(3vw, 2vh, 0) skewX(6deg); opacity: 0.6; } }
+
+/* ----- Móvil, modo ligero y calma: menos elementos y menos movimiento ----- */
+@media (max-width: 700px) {
+  .sk-sun { right: 8vw; top: 13vh; } .sk-moon { right: 9vw; top: 13vh; }
+  .sk-sun .disc, .sk-moon .disc { transform: scale(0.74); }
+  .sk-sun .rays.b, .sk-flare .f3, .sk-flare .f4, .sk-cloud.c3, .sk-cloud.c4, .sk-stars.s3, .sk-moon .rip.r3, .sk-moon .beam::after, .sk-aurora { display: none; }
+  .sk-sun .rays { width: 110vmax; height: 110vmax; left: -55vmax; top: -55vmax; animation-duration: 260s; }
+  .sk-moon .halo, .sk-sun .halo { transform: scale(0.7); animation: none; }
+}
+html.lite .sk-sun .rays.b, html.lite .sk-flare, html.lite .sk-cloud.c3, html.lite .sk-cloud.c4, html.lite .sk-stars.s3, html.lite .sk-shoot, html.lite .sk-moon .rip.r3, html.lite .sk-moon .beam::after, html.lite .sk-aurora { display: none; }
+html.lite .sk-sun .rays { animation: none; }
+html.lite .sk-moon .halo, html.lite .sk-sun .halo { animation: none; }
+html.calm #sky *, #sky.sk-pause * { animation: none !important; }
+html.calm .sk-cloud { transform: translate3d(var(--x, 30vw), 0, 0); }
+@media (prefers-reduced-motion: reduce) { #sky * { animation: none !important; } .sk-cloud { transform: translate3d(var(--x, 30vw), 0, 0); } }
+@media print { #sky { display: none; } }

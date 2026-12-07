@@ -8,6 +8,8 @@
 //  - Si D1 falla, el sitio sigue funcionando con el contenido del archivo.
 //  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta esa caché.
 
+import { ensureSchema } from "../_lib/admin.js";
+
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const TTL = 60;
 
@@ -21,11 +23,13 @@ function monthKey(fecha) {
 }
 
 async function readLive(env) {
-  const [nov, ava, rut, aj] = await env.DB.batch([
+  const [nov, ava, rut, aj, gal, lib] = await env.DB.batch([
     env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
     env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
     env.DB.prepare("SELECT tipo, texto, progreso FROM ruta WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
-    env.DB.prepare("SELECT clave, valor FROM ajustes")
+    env.DB.prepare("SELECT clave, valor FROM ajustes"),
+    env.DB.prepare("SELECT src, alt, leyenda FROM galeria WHERE publicado = 1 ORDER BY orden ASC, id DESC LIMIT 300"),
+    env.DB.prepare("SELECT slug, titulo, subtitulo, descripcion, estado, anio, etiquetas, portada, archivo, paginas FROM libros WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100")
   ]);
   const live = {};
 
@@ -60,21 +64,59 @@ async function readLive(env) {
     live.ruta = ruta;
   }
 
+  if (gal.results.length) live.gallery = gal.results.map((r) => { const o = { src: text(r.src) }; opt(o, "alt", r.alt); opt(o, "caption", r.leyenda); return o; });
+
+  if (lib.results.length) {
+    live.books = lib.results.map((r, i) => {
+      const o = { id: text(r.slug) || "libro-" + (i + 1), title: text(r.titulo) };
+      opt(o, "subtitle", r.subtitulo); opt(o, "description", r.descripcion); opt(o, "status", r.estado);
+      if (r.anio) o.year = Number(r.anio);
+      const tags = text(r.etiquetas).split(",").map((x) => x.trim()).filter(Boolean);
+      if (tags.length) o.tags = tags;
+      opt(o, "cover", r.portada); opt(o, "file", r.archivo);
+      if (r.paginas) o.pages = Number(r.paginas);
+      return o;
+    });
+  }
+
   const set = {};
   for (const r of aj.results) set[r.clave] = r.valor;
   if (set.estado_texto) live.status = { text: text(set.estado_texto), icon: text(set.estado_icono) || "code" };
+  if (set.tagline) live.tagline = text(set.tagline);
+  if (set.acerca_texto) live.bio = String(set.acerca_texto).split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean).slice(0, 12);
+  if (set.acerca_habilidades) live.skills = String(set.acerca_habilidades).split(/\n/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
+  if (set.aviso_texto) live.aviso = { text: text(set.aviso_texto), url: text(set.aviso_url), until: text(set.aviso_hasta) };
+  if (set.contact_email) live.contact = { email: text(set.contact_email), subject: text(set.contact_subject) };
+  const modes = {};
+  for (const k of ["novedades", "avances", "galeria", "libros", "ruta", "estado"]) if (set["fuente_" + k]) modes[k] = set["fuente_" + k];
+  if (Object.keys(modes).length) live.fuentes = modes;
 
   return live;
 }
 
 function mergeScript(live) {
   const json = JSON.stringify(live).replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+  // Modos por lista: "repo" (solo el archivo), "mezcla" (archivo + D1) o "d1" (solo D1).
+  // Prioridad: ajustes del panel /admin > fuentes de data/content.js > mezcla.
   return "\n;(function(){var L=" + json + ",S=window.SITE;if(!S)return;" +
-    "var F=S.fuentes||{};" +
-    "if(L.updates&&F.novedades!=='repo')S.updates=L.updates;" +
-    "if(L.feed&&F.avances!=='repo')S.feed=L.feed;" +
-    "if(L.status&&F.estado!=='repo')S.status=L.status;" +
-    "if(L.ruta&&F.ruta!=='repo'){S.ruta=S.ruta||{};['now','next','done'].forEach(function(k){if(L.ruta[k]&&L.ruta[k].length)S.ruta[k]=L.ruta[k];});}" +
+    "var F={};var a=S.fuentes||{},b=L.fuentes||{},k;for(k in a)F[k]=a[k];for(k in b)F[k]=b[k];" +
+    "function M(n,d){var m=F[n]||d;return m==='repo'||m==='d1'||m==='mezcla'?m:d}" +
+    "var MS=" + JSON.stringify(MESES) + ";" +
+    "function ord(k){var p=String(k).split('-'),i=MS.indexOf(p[0]),y=parseInt(p[1],10);return i<0||!y?-1:y*12+i}" +
+    "var m=M('novedades','mezcla');" +
+    "if(L.updates&&m!=='repo'){if(m==='d1'||!S.updates)S.updates=L.updates;else{var u={},o=S.updates;for(k in o)u[k]=o[k].slice();for(k in L.updates)u[k]=L.updates[k].concat(u[k]||[]);" +
+      "var keys=Object.keys(u).sort(function(x,y){return ord(y)-ord(x)}),r={};keys.forEach(function(q){r[q]=u[q]});S.updates=r}}" +
+    "m=M('avances','mezcla');" +
+    "if(L.feed&&m!=='repo'){S.feed=(m==='d1'||!S.feed?[]:S.feed).concat(L.feed).map(function(x,i){return[x,i]}).sort(function(x,y){return String(y[0].date).localeCompare(String(x[0].date))||x[1]-y[1]}).map(function(x){return x[0]})}" +
+    "m=M('galeria','mezcla');" +
+    "if(L.gallery&&m!=='repo')S.gallery=m==='d1'?L.gallery:L.gallery.concat(S.gallery||[]);" +
+    "m=M('libros','mezcla');" +
+    "if(L.books&&m!=='repo'){if(m==='d1')S.books=L.books;else{var ids={};L.books.forEach(function(x){ids[x.id]=1});S.books=(S.books||[]).filter(function(x){return!ids[x.id]}).concat(L.books)}}" +
+    "m=M('ruta','repo');" +
+    "if(L.ruta&&m!=='repo'){S.ruta=S.ruta||{};['now','next','done'].forEach(function(q){if(L.ruta[q]&&L.ruta[q].length)S.ruta[q]=L.ruta[q]})}" +
+    "if(L.status&&M('estado','repo')!=='repo')S.status=L.status;" +
+    "if(L.tagline)S.tagline=L.tagline;if(L.bio)S.bio=L.bio;if(L.skills)S.skills=L.skills;if(L.aviso)S.aviso=L.aviso;" +
+    "if(L.contact){S.contact=S.contact||{};if(L.contact.email)S.contact.email=L.contact.email;if(L.contact.subject)S.contact.subject=L.contact.subject}" +
     "})();\n";
 }
 
@@ -109,6 +151,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
   const base = await asset.text();
   let body = base;
   try {
+    await ensureSchema(env);
     const live = await readLive(env);
     if (Object.keys(live).length) body = base + mergeScript(live);
   } catch (e) {

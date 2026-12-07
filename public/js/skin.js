@@ -24,6 +24,8 @@
     sw.hidden = !unlocked;
     CP.$("#skin-l-modern").classList.toggle("on", !isClassic());
     CP.$("#skin-l-classic").classList.toggle("on", isClassic());
+    var ic = document.querySelector('link[rel="icon"]');
+    if (ic) ic.setAttribute("href", isClassic() ? "assets/favicon-pixel.svg" : "assets/favicon.svg");
   }
   function refit() {
     // las tipografías cambian el ancho de los enlaces: recoloca el indicador del menú

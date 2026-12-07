@@ -54,8 +54,8 @@
     { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre la versión clásica" },
     { id: "owl", ic: "dark_mode", t: "Búho nocturno", d: "Visita la página de madrugada" },
     { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" },
-    { id: "run100", ic: "bolt", t: "Corredor", d: "100 puntos en Cat Runner" },
-    { id: "run500", ic: "rocket_launch", t: "Maratón", d: "500 puntos en Cat Runner" },
+    { id: "run100", ic: "bolt", t: "Corredor", d: "100 puntos en Nueve Vidas" },
+    { id: "run500", ic: "rocket_launch", t: "Maratón", d: "500 puntos en Nueve Vidas" },
     { id: "app", ic: "install_mobile", t: "De casa", d: "Instala la app" }
   ];
   var got = [];
@@ -247,7 +247,7 @@
   [
     { t: "Cambiar tema claro / oscuro", d: "modo oscuro claro noche día", ic: "dark_mode", tag: "Acción", go: function () { closePanel(); $("#theme-btn").click(); } },
     { t: "Todas las novedades", d: "archivo historial novedades anteriores", ic: "campaign", tag: "Página", go: function () { location.href = "/novedades"; } },
-    { t: "Jugar a Cat Runner", d: "juego dino chrome saltar", ic: "pets", tag: "Acción", go: function () { closePanel(); setTimeout(function () { CP.game && CP.game.open(); }, 380); } },
+    { t: "Jugar a Nueve Vidas", d: "juego dino chrome saltar", ic: "pets", tag: "Acción", go: function () { closePanel(); setTimeout(function () { CP.game && CP.game.open(); }, 380); } },
     { t: "Compartir la página", d: "enlace copiar compartir", ic: "share", tag: "Acción", go: function () { doShare(); } },
     { t: "Instalar la app", d: "pwa instalar aplicación", ic: "install_mobile", tag: "Acción", go: function () { showTab("ajustes"); } }
   ].forEach(function (a) { index.push(a); });
@@ -354,7 +354,7 @@
       [String(mine), "Tus caricias"],
       [globalPets == null ? "…" : globalPets.toLocaleString("es"), "Caricias de todos"],
       [visited.filter(function (v) { return allIds.indexOf(v) >= 0; }).length + "/" + allIds.length, "Secciones visitadas"],
-      [String(parseInt(get("cp-runner-hi"), 10) || 0), "Récord Cat Runner"],
+      [String(parseInt(get("cp-runner-hi"), 10) || 0), "Récord Nueve Vidas"],
       [got.length + "/" + ACH.length, "Logros"]
     ];
     if (cn) rows.splice(4, 0, [cn.n === 0 ? "¡Hoy!" : String(cn.n), cn.n === 0 ? cn.today : cn.label]);
@@ -369,7 +369,7 @@
   /* ==========================================================
      Más: juego, app, compartir, redes
      ========================================================== */
-  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Récord: " + h : "Cat Runner"; }
+  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Récord: " + h : "Nueve Vidas"; }
   hi();
   $("#pn-game").addEventListener("click", function () { closePanel(); setTimeout(function () { if (CP.game) CP.game.open(); }, 380); });
   CP.refreshHi = hi;

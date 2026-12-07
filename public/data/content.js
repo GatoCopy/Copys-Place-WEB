@@ -18,13 +18,13 @@ window.SITE = {
   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
   // De dónde sale cada dato: "repo" = este archivo; "d1" (por defecto) = base de datos de Cloudflare.
   // Durante el desarrollo de la 3.7 las novedades, la ruta y el estado se mantienen aquí.
-  fuentes: { novedades: "repo", ruta: "repo", estado: "repo", avances: "d1" },
+  fuentes: { novedades: "mezcla", avances: "mezcla", galeria: "mezcla", libros: "mezcla", ruta: "repo", estado: "repo" },
 
   // Correo para mensajes importantes (los mensajes normales siguen en el buzón de la página).
   // Déjalo vacío para ocultar la opción hasta decidir cómo recibirlo.
   contact: { email: "", subject: "Mensaje desde Copy's Place" },
 
-  status: { text: "Preparando la versión 3.7 de la página", icon: "code" },
+  status: { text: "Preparando la versión 3.8 de la página", icon: "code" },
   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
 
   /* ==========================================================
@@ -52,12 +52,12 @@ window.SITE = {
      now / next: { t: texto, p: 0-100 }.  done: lista de textos.
      versions: una «isla» por versión del sitio (la primera es la actual). */
   ruta: {
-    now:  [{ t: "Versión 3.7 (pre-lanzamiento): pulido y corrección de errores", p: 60 }, { t: "Cat Runner renovado", p: 70 }],
+    now:  [{ t: "Versión 3.8 (pre-lanzamiento): rediseño cartoon y Minecraft", p: 80 }, { t: "Niveles nuevos para Nueve Vidas", p: 20 }],
     next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, { t: "La versión 4: lavado de cara completo", p: 0 }],
-    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Secciones compactas y tipografía serif", "Dock flotante y paletas Material", "Cat Runner", "Lanzamiento público de la V3"],
+    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Secciones compactas y tipografía serif", "Dock flotante y paletas Material", "Nueve Vidas", "Lanzamiento público de la V3"],
     versions: [
       { v: "V3", name: "Cloudflare · lanzamiento público", when: "2026", now: true, items: [
-        ["v3.7 pre", "Tema animado, color libre, intensidad de temporadas y Cat Runner renovado"], ["v3.6", "Secciones compactas, destello en claro y tipografía serif"], ["v3.5", "Menú ordenado, modo ligero y contenido en Cloudflare"], ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
+        ["v3.8 pre", "Estilo cartoon 2D, estilo Minecraft, gato siamés, cielo y panel /admin"], ["v3.7 pre", "Tema animado, color libre, intensidad de temporadas y Nueve Vidas renovado"], ["v3.6", "Secciones compactas, destello en claro y tipografía serif"], ["v3.5", "Menú ordenado, modo ligero y contenido en Cloudflare"], ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
       { v: "V2", name: "La que actualicé antes de Cloudflare", when: "2025", items: [
         ["v2", "Página renovada, con más secciones y contenido"] ] },
       { v: "V1", name: "La clásica en pixel art", when: "2025", items: [
@@ -132,6 +132,24 @@ window.SITE = {
   updates: {
     "diciembre-2026": [
       {
+        title: "Versión 3.8 (pre-lanzamiento): rediseño visual",
+        description: "La versión moderna ahora tiene un estilo cartoon 2D de videojuego (contornos gruesos, sombras duras, botones que rebotan) con un gato siamés como mascota. La clásica pasa a un estilo Minecraft y Terraria, con su gato naranja de bloques. El cielo cambia de día a noche con sol, luna y estrellas.",
+        category: "Sitio",
+        icon: "rocket_launch"
+      },
+      {
+        title: "Nueve Vidas ya tiene su propia página",
+        description: "El juego dejó de ser un corredor infinito: ahora es un plataformero retro de 8 bits en su propia subpágina, con menú, niveles y opciones. Por ahora hay 3 niveles y la base para crear más.",
+        category: "Juegos",
+        icon: "sports_esports"
+      },
+      {
+        title: "Panel /admin renovado",
+        description: "Desde el panel se pueden publicar novedades, avances, imágenes de la galería y libros, editar la ruta, la biografía, un aviso temporal y el correo de contacto, además de moderar el buzón.",
+        category: "Sitio",
+        icon: "tune"
+      },
+      {
         title: "Versión 3.7 (pre-lanzamiento)",
         description: "Un paquete grande de mejoras para probar y corregir antes de la versión 4. Si algo se ve raro, avísame por el buzón.",
         category: "Sitio",
@@ -150,7 +168,7 @@ window.SITE = {
         icon: "palette"
       },
       {
-        title: "Cat Runner renovado",
+        title: "Nueve Vidas renovado",
         description: "Recoge peces para sumar puntos y encadenar combos, mantén el salto para ir más alto, toca la parte baja de la pantalla para agacharte, pausa con la tecla P y disfruta del polvo al correr y los avisos de nuevo récord.",
         category: "Juego",
         icon: "pets"
@@ -177,7 +195,7 @@ window.SITE = {
     "octubre-2026": [
       {
         title: "Lanzamiento público de Copy's Place V3",
-        description: "La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; el juego Cat Runner; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.",
+        description: "La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; el juego Nueve Vidas; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.",
         category: "Sitio",
         icon: "rocket_launch"
       },

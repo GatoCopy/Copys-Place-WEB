@@ -32,91 +32,97 @@ html[data-skin="classic"] {
   --ease-spring: steps(4, end);
 }
 
-/* ---------- Modo oscuro clásico: noche violeta con neón naranja ---------- */
+/* ---------- Modo oscuro clasico: cueva / noche de bloques ---------- */
 html[data-skin="classic"][data-theme="dark"] {
-  --surface: #1a1024;
-  --on-surface: #fbeedd;
-  --on-surface-variant: #d9c4ea;
-  --surface-container-lowest: #120a1b;
-  --surface-container-low: #241633;
-  --surface-container: #2d1a40;
-  --surface-container-high: #37214f;
-  --surface-container-highest: #442a60;
+  --surface: #2a2a2a;
+  --on-surface: #ececec;
+  --on-surface-variant: #bdbdbd;
+  --surface-container-lowest: #1c1c1c;
+  --surface-container: #3a3a3a;
+  --surface-container-low: #333333;
+  --surface-container-high: #454545;
+  --surface-container-highest: #505050;
 
-  --primary: #ff8a2b;
-  --on-primary: #1a1024;
-  --primary-container: #5a2a82;
-  --on-primary-container: #ffe2c6;
-  --secondary: #c9a0ff;
-  --on-secondary: #1a1024;
-  --secondary-container: #4a2a74;
-  --on-secondary-container: #f1e4ff;
-  --tertiary: #ff5fae;
-  --on-tertiary: #1a1024;
-  --tertiary-container: #6b1f4c;
-  --on-tertiary-container: #ffd6ec;
+  --primary: #6fc84b;
+  --on-primary: #0d1f06;
+  --primary-container: #2f5a1c;
+  --on-primary-container: #d6f5c4;
+  --secondary: #6aa8ff;
+  --on-secondary: #08182e;
+  --secondary-container: #24467a;
+  --on-secondary-container: #dbe9ff;
+  --tertiary: #ff6a55;
+  --on-tertiary: #2a0a05;
+  --tertiary-container: #7a2418;
+  --on-tertiary-container: #ffd9d2;
   --error: #ff7b7b;
-  --on-error: #1a1024;
+  --on-error: #2a0a05;
 
-  --outline: #ff8a2b;
-  --outline-variant: #6a3f94;
-  --scrim: rgba(10, 4, 20, 0.72);
+  --outline: #8b8b8b;
+  --outline-variant: #5a5a5a;
+  --scrim: rgba(0, 0, 0, 0.7);
 
-  --px-line: #ff8a2b;          /* bordes de contenedores */
-  --px-ink: #0c0614;           /* bordes de botones rellenos */
-  --px-shadow: #0c0614;        /* sombra dura */
-  --px-dot: rgba(255, 138, 43, 0.09);
+  --px-line: #000000;          /* contorno de bloque */
+  --px-ink: #000000;
+  --px-shadow: rgba(0, 0, 0, 0.55);
+  --px-dot: rgba(255, 255, 255, 0.04);
+  --bv-hi: rgba(255, 255, 255, 0.28);   /* bisel claro */
+  --bv-lo: rgba(0, 0, 0, 0.45);         /* bisel oscuro */
+  --stone: #6b6b6b; --stone-hi: #8d8d8d;
 
   --shadow-1: 3px 3px 0 var(--px-shadow);
-  --shadow-2: 6px 6px 0 var(--px-shadow);
-  --shadow-3: 8px 8px 0 var(--px-shadow);
+  --shadow-2: 5px 5px 0 var(--px-shadow);
+  --shadow-3: 7px 7px 0 var(--px-shadow);
 
   --cat-fur: #ff8a2b; --cat-stripe: #c25a12; --cat-ear: #ffb3c7; --cat-muzzle: #ffe6c7;
-  --cat-eye: #ffffff; --cat-pupil: #1a1024; --cat-nose: #e0457b; --cat-blush: #ff8f8f;
+  --cat-eye: #ffffff; --cat-pupil: #1a1024; --cat-nose: #e0457b; --cat-blush: #ff8f8f; --cat-line: #1a0f1e;
   --box: #b9783b; --box-light: #d89a5c; --box-dark: #7a4a22;
 }
 
-/* ---------- Modo claro clásico: crema con tinta violeta y sombras naranjas ---------- */
+/* ---------- Modo claro clasico: dia de pradera, paneles de piedra ---------- */
 html[data-skin="classic"][data-theme="light"] {
-  --surface: #fff3e6;
-  --on-surface: #2d1b4e;
-  --on-surface-variant: #5b3f86;
-  --surface-container-lowest: #ffffff;
-  --surface-container-low: #fff9f2;
-  --surface-container: #ffe9d1;
-  --surface-container-high: #ffdfbf;
-  --surface-container-highest: #ffd2a8;
+  --surface: #d9d6cf;
+  --on-surface: #1f1f1f;
+  --on-surface-variant: #444444;
+  --surface-container-lowest: #eeeeee;
+  --surface-container: #c6c6c6;
+  --surface-container-low: #d3d3d3;
+  --surface-container-high: #b8b8b8;
+  --surface-container-highest: #a9a9a9;
 
-  --primary: #c24a00;
+  --primary: #3f7f22;
   --on-primary: #ffffff;
-  --primary-container: #e6d3ff;
-  --on-primary-container: #2d1b4e;
-  --secondary: #6d3fc0;
+  --primary-container: #b9e39b;
+  --on-primary-container: #12300a;
+  --secondary: #2f5fc4;
   --on-secondary: #ffffff;
-  --secondary-container: #d9c2ff;
-  --on-secondary-container: #2d1b4e;
-  --tertiary: #b3125a;
+  --secondary-container: #c3d6ff;
+  --on-secondary-container: #0b1f4a;
+  --tertiary: #b32a1c;
   --on-tertiary: #ffffff;
-  --tertiary-container: #ffd0e4;
-  --on-tertiary-container: #4a0c2a;
+  --tertiary-container: #ffd0c8;
+  --on-tertiary-container: #4a0c05;
   --error: #b3261e;
   --on-error: #ffffff;
 
-  --outline: #2d1b4e;
-  --outline-variant: #b79bdc;
-  --scrim: rgba(45, 27, 78, 0.55);
+  --outline: #555555;
+  --outline-variant: #8b8b8b;
+  --scrim: rgba(0, 0, 0, 0.5);
 
-  --px-line: #2d1b4e;
-  --px-ink: #2d1b4e;
-  --px-shadow: #ff8a2b;
-  --px-dot: rgba(109, 63, 192, 0.1);
+  --px-line: #1b1b1b;
+  --px-ink: #1b1b1b;
+  --px-shadow: rgba(0, 0, 0, 0.35);
+  --px-dot: rgba(0, 0, 0, 0.05);
+  --bv-hi: rgba(255, 255, 255, 0.7);
+  --bv-lo: rgba(0, 0, 0, 0.3);
+  --stone: #8b8b8b; --stone-hi: #b4b4b4;
 
   --shadow-1: 3px 3px 0 var(--px-shadow);
-  --shadow-2: 6px 6px 0 var(--px-shadow);
-  --shadow-3: 8px 8px 0 var(--px-shadow);
+  --shadow-2: 5px 5px 0 var(--px-shadow);
+  --shadow-3: 7px 7px 0 var(--px-shadow);
 
   --cat-fur: #ff8a2b; --cat-stripe: #c25a12; --cat-ear: #ffb3c7; --cat-muzzle: #ffe6c7;
-  --cat-eye: #ffffff; --cat-pupil: #2d1b4e; --cat-nose: #e0457b; --cat-blush: #ff8f8f;
+  --cat-eye: #ffffff; --cat-pupil: #1a1024; --cat-nose: #e0457b; --cat-blush: #ff8f8f; --cat-line: #1a0f1e;
   --box: #c98a4a; --box-light: #e3a966; --box-dark: #8a5528;
 }
 
@@ -332,3 +338,62 @@ html[data-skin="classic"] .paws .icon:nth-child(n+4) { display: none; }
 html[data-skin="classic"] .hero-art { contain: layout style; }
 html[data-skin="classic"] .reveal { transition-duration: 0.4s; }
 html[data-skin="classic"] :is(.btn, .icon-btn) { transition-property: transform; }
+
+/* El logo cambia de dibujo segun la version (ver el simbolo #cat-mark) */
+html[data-skin="classic"] { --mk-mod: none; --mk-cls: inline; }
+
+/* ==========================================================
+   MINECRAFT / TERRARIA: paneles de piedra biselados, botones de bloque,
+   barras de titulo de pasto y tierra, corazones y barra de experiencia.
+   ========================================================== */
+html[data-skin="classic"] body { background-image: linear-gradient(45deg, var(--px-dot) 25%, transparent 25% 75%, var(--px-dot) 75%), linear-gradient(45deg, var(--px-dot) 25%, transparent 25% 75%, var(--px-dot) 75%); background-size: 32px 32px; background-position: 0 0, 16px 16px; }
+html[data-skin="classic"] :is(.card, .dialog, .snackbar, .slide, .tile, .msg-item, .fab, .empty, .section > .container, .hero-copy, .drawer, .dock, .tp) {
+  box-shadow: inset 3px 3px 0 var(--bv-hi), inset -3px -3px 0 var(--bv-lo), var(--shadow-2);
+}
+html[data-skin="classic"] .section > .container { box-shadow: inset 4px 4px 0 var(--bv-hi), inset -4px -4px 0 var(--bv-lo), var(--shadow-3); }
+html[data-skin="classic"] .section > .container::before {
+  color: #fff; text-shadow: 2px 2px 0 #3a3a3a; background-color: #7a5230; border-bottom: 4px solid var(--px-ink);
+  background-image: linear-gradient(#5db23a 0 8px, #3f7f22 8px 12px, transparent 12px),
+    linear-gradient(90deg, rgba(0,0,0,.18) 0 4px, transparent 4px 20px, rgba(0,0,0,.12) 20px 28px, transparent 28px);
+  background-size: 100% 100%, 40px 100%; background-position: 0 0, 0 0; background-repeat: no-repeat, repeat-x; padding-top: 20px;
+}
+html[data-skin="classic"] .btn { border: 3px solid var(--px-ink); box-shadow: inset 3px 3px 0 var(--bv-hi), inset -3px -3px 0 var(--bv-lo); color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
+html[data-skin="classic"] :is(.btn-tonal, .btn-outlined) { background: var(--stone); color: #fff; border-color: var(--px-ink); }
+html[data-skin="classic"] :is(.btn-tonal, .btn-outlined):hover { background: var(--stone-hi); }
+html[data-skin="classic"] .btn-filled { background: var(--primary); color: #fff; }
+html[data-skin="classic"] .btn-filled:hover { filter: brightness(1.12); }
+html[data-skin="classic"] .btn:hover { transform: none; box-shadow: inset 3px 3px 0 var(--bv-hi), inset -3px -3px 0 var(--bv-lo), 0 0 0 3px #fff; }
+html[data-skin="classic"] .btn:active { transform: none; box-shadow: inset 3px 3px 0 var(--bv-lo), inset -3px -3px 0 var(--bv-hi); }
+html[data-skin="classic"] .btn-text { text-shadow: none; box-shadow: none; color: var(--primary); }
+html[data-skin="classic"] .btn-text:hover { box-shadow: none; }
+html[data-skin="classic"] .btn-text:active { box-shadow: none; }
+html[data-skin="classic"] :is(.icon-btn.tonal, .icon-btn.filled) { background: var(--stone); color: #fff; box-shadow: inset 2px 2px 0 var(--bv-hi), inset -2px -2px 0 var(--bv-lo); }
+html[data-skin="classic"] .field input, html[data-skin="classic"] .field textarea { background: #000; color: #fff; border: 3px solid #555; box-shadow: inset 2px 2px 0 #000, 0 0 0 2px #000; }
+html[data-skin="classic"] .field input:focus, html[data-skin="classic"] .field textarea:focus { border-color: #fff; }
+html[data-skin="classic"] .chip { background: var(--surface-container-high); border: 2px solid var(--px-ink); box-shadow: inset 2px 2px 0 var(--bv-hi), inset -2px -2px 0 var(--bv-lo); }
+html[data-skin="classic"] .hero-copy { background: var(--surface-container); }
+html[data-skin="classic"] .hero-art::before { background: var(--primary-container); box-shadow: inset 4px 4px 0 var(--bv-hi), inset -4px -4px 0 var(--bv-lo), var(--shadow-3); }
+html[data-skin="classic"] .appbar.scrolled { background: var(--surface-container); border-bottom: 4px solid var(--px-ink); box-shadow: inset 0 -3px 0 var(--bv-lo), 0 4px 0 var(--px-shadow); }
+html[data-skin="classic"] .nav-pill { background: var(--primary); box-shadow: inset 3px 3px 0 rgba(255,255,255,.4), inset -3px -3px 0 rgba(0,0,0,.3); border: 3px solid var(--px-ink); }
+html[data-skin="classic"] .nav a[aria-current="true"] { color: #fff; text-shadow: 2px 2px 0 rgba(0,0,0,.45); }
+/* Dock = barra rapida (hotbar) */
+html[data-skin="classic"] .dock { background: #3a3a3a; border: 4px solid #000; padding: 4px; gap: 4px; border-radius: 0; }
+html[data-skin="classic"] .dock-item { border: 3px solid #555; background: #8b8b8b; color: #fff; border-radius: 0; box-shadow: inset 2px 2px 0 rgba(255,255,255,.4), inset -2px -2px 0 rgba(0,0,0,.4); }
+html[data-skin="classic"] .dock-item[aria-current="true"], html[data-skin="classic"] .dock-item.active { border-color: #fff; background: var(--primary); }
+/* Progreso = barra de experiencia */
+html[data-skin="classic"] .progress { height: 8px; background: #1b1b1b; }
+html[data-skin="classic"] .progress i { background: #7fff3a; box-shadow: inset 0 -3px 0 #3fa51a; }
+/* Etiquetas de seccion como letreros de madera */
+html[data-skin="classic"] .overline { display: inline-block; padding: 3px 8px; background: #7a5230; color: #fff; border: 2px solid #000; text-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+/* Hover tipo "tooltip" de objeto: fondo morado oscuro con borde violeta */
+html[data-skin="classic"] [data-tip]:hover::after, html[data-skin="classic"] .tp { background: #100010; border: 3px solid #2a0a5a; color: #fff; box-shadow: 0 0 0 2px #1a0030; }
+/* Corazones de vida junto al contador de caricias */
+html[data-skin="classic"] .hero-card .st-list .icon[href] , html[data-skin="classic"] .pn-hearts { color: #e03535; }
+html[data-skin="classic"] .hero { border-bottom: 6px solid #000; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-skin="classic"] .btn-filled { animation: mc-pulse 2.4s steps(1, end) infinite; }
+  @keyframes mc-pulse { 0%, 92%, 100% { filter: none; } 94%, 98% { filter: brightness(1.25); } }
+  html[data-skin="classic"] .btn-filled:hover { animation: none; }
+}
+html.lite[data-skin="classic"] .btn-filled, html.calm[data-skin="classic"] .btn-filled { animation: none; }
+html[data-skin="classic"] #sky { display: none; }

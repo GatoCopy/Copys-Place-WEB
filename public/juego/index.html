@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Nueve Vidas · Copy's Place</title>
+  <meta name="description" content="Nueve Vidas: un plataformas de gatos en pixel art de 8 bits, de Copy's Place.">
+  <meta name="theme-color" content="#1b0f2e">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="preload" href="/assets/fonts/press-start-2p-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="juego.css">
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="app" id="app">
+
+    <header class="top">
+      <a class="btn small" href="/" id="back" aria-label="Volver a Copy's Place">&lt; SITIO</a>
+      <span class="top-title" id="top-title">NUEVE VIDAS</span>
+      <button class="btn small" id="btn-pause" type="button" hidden aria-label="Pausar">II</button>
+    </header>
+
+    <main id="main" tabindex="-1">
+
+      <!-- Titulo -->
+      <section class="screen" id="s-title" aria-labelledby="h-title">
+        <div class="hero-cat" aria-hidden="true"><canvas id="title-cat" width="32" height="24"></canvas></div>
+        <h1 id="h-title" class="logo"><span>NUEVE</span><span>VIDAS</span></h1>
+        <p class="tag">Un plataformas de gatos</p>
+        <nav class="menu" aria-label="Menu principal">
+          <button class="btn big" type="button" data-go="continue" id="b-continue">JUGAR</button>
+          <button class="btn" type="button" data-go="levels">NIVELES</button>
+          <button class="btn" type="button" data-go="options">OPCIONES</button>
+          <button class="btn" type="button" data-go="help">CONTROLES</button>
+          <a class="btn" href="/">VOLVER AL SITIO</a>
+        </nav>
+        <p class="foot">Mejor puntaje: <b id="hi">0</b> &middot; Niveles: <b id="done">0</b>/<b id="total">0</b></p>
+      </section>
+
+      <!-- Niveles -->
+      <section class="screen" id="s-levels" hidden aria-labelledby="h-levels">
+        <h2 id="h-levels" class="h">ELIGE UN NIVEL</h2>
+        <div class="levels" id="levels"></div>
+        <button class="btn" type="button" data-go="title">VOLVER</button>
+      </section>
+
+      <!-- Opciones -->
+      <section class="screen" id="s-options" hidden aria-labelledby="h-options">
+        <h2 id="h-options" class="h">OPCIONES</h2>
+        <form class="opts" id="opts" onsubmit="return false">
+          <label class="opt"><span>Tamano de pixel</span>
+            <select id="o-scale"><option value="0">Auto</option><option value="1">1x</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option></select></label>
+          <label class="opt"><span>Efectos de sonido</span><input type="checkbox" id="o-sfx"></label>
+          <label class="opt"><span>Musica</span><input type="checkbox" id="o-music"></label>
+          <label class="opt"><span>Volumen</span><input type="range" id="o-vol" min="0" max="100" step="5"></label>
+          <label class="opt"><span>Controles tactiles</span>
+            <select id="o-pad"><option value="auto">Auto</option><option value="on">Siempre</option><option value="off">Nunca</option></select></label>
+          <label class="opt"><span>Reducir destellos y sacudidas</span><input type="checkbox" id="o-calm"></label>
+          <label class="opt"><span>Modo depuracion</span><input type="checkbox" id="o-debug"></label>
+          <button class="btn danger" type="button" id="o-reset">BORRAR PROGRESO</button>
+        </form>
+        <button class="btn" type="button" data-back>VOLVER</button>
+      </section>
+
+      <!-- Ayuda -->
+      <section class="screen" id="s-help" hidden aria-labelledby="h-help">
+        <h2 id="h-help" class="h">CONTROLES</h2>
+        <div class="help">
+          <table>
+            <tr><th>Mover</th><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd> o <kbd>A</kbd> <kbd>D</kbd></td></tr>
+            <tr><th>Saltar</th><td><kbd>Espacio</kbd> <kbd>&uarr;</kbd> <kbd>W</kbd> (mantenlo para saltar mas alto)</td></tr>
+            <tr><th>Pausa</th><td><kbd>P</kbd> o <kbd>Esc</kbd></td></tr>
+            <tr><th>Mando</th><td>Cruceta o palanca, A salta, Start pausa</td></tr>
+          </table>
+          <ul class="legend">
+            <li><i class="lg fish"></i> Pez: +10 puntos</li>
+            <li><i class="lg yarn"></i> Ovillo: +50 y una vida</li>
+            <li><i class="lg mouse"></i> Raton: pisalo desde arriba</li>
+            <li><i class="lg vac"></i> Aspiradora: siempre hace dano, saltala</li>
+            <li><i class="lg water"></i> Charco: los gatos odian mojarse</li>
+            <li><i class="lg cuke"></i> Pepino: te lanza por los aires</li>
+            <li><i class="lg post"></i> Rascador: guarda tu avance</li>
+            <li><i class="lg bed"></i> Camita: la meta</li>
+          </ul>
+        </div>
+        <button class="btn" type="button" data-back>VOLVER</button>
+      </section>
+
+      <!-- Juego -->
+      <section class="screen play" id="s-play" hidden aria-label="Juego">
+        <div class="stage" id="stage"></div>
+        <div class="pad" id="pad" hidden>
+          <div class="dir"><button type="button" data-k="l" aria-label="Izquierda">&lt;</button><button type="button" data-k="r" aria-label="Derecha">&gt;</button></div>
+          <button type="button" class="jump" data-k="j" aria-label="Saltar">SALTA</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pausa / resultados -->
+    <div class="veil" id="veil" hidden>
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="v-title">
+        <h2 id="v-title" class="h"></h2>
+        <div class="v-body" id="v-body"></div>
+        <div class="stars-row" id="v-stars" aria-hidden="true"></div>
+        <div class="menu" id="v-menu"></div>
+      </div>
+    </div>
+    <div class="live" id="live" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="/js/levels.js"></script>
+  <script src="/js/game.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+// Utilidades del panel /admin: protección, esquema de la base de datos y tablas editables.
+import { json, clean, isAdmin } from "./util.js";
+
+export function guard(request, env) {
+  const ok = isAdmin(request, env);
+  if (ok === null) return json({ ok: false, error: "admin-disabled" }, 503);
+  if (!ok) return json({ ok: false, error: "unauthorized" }, 401);
+  if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
+  return null;
+}
+
+/* Tablas que el panel puede crear sola (CREATE IF NOT EXISTS: no borra nada). */
+const SCHEMA = [
+  `CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, titulo TEXT NOT NULL, descripcion TEXT NOT NULL DEFAULT '', categoria TEXT NOT NULL DEFAULT 'Sitio', icono TEXT NOT NULL DEFAULT 'campaign', publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS avances (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, titulo TEXT, texto TEXT NOT NULL, etiqueta TEXT, proyecto TEXT, imagen TEXT, imagen_alt TEXT, enlace_texto TEXT, enlace_url TEXT, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS ruta (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL CHECK (tipo IN ('ahora','siguiente','hecho')), texto TEXT NOT NULL, progreso INTEGER NOT NULL DEFAULT 0, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS galeria (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', leyenda TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS libros (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL DEFAULT '', titulo TEXT NOT NULL, subtitulo TEXT NOT NULL DEFAULT '', descripcion TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', anio INTEGER, etiquetas TEXT NOT NULL DEFAULT '', portada TEXT NOT NULL DEFAULT '', archivo TEXT NOT NULL DEFAULT '', paginas INTEGER, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS archivos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, tipo TEXT NOT NULL, tam INTEGER NOT NULL DEFAULT 0, creado INTEGER NOT NULL, almacen TEXT NOT NULL DEFAULT 'd1', clave TEXT, datos TEXT)`
+];
+let ready = false;
+export async function ensureSchema(env) {
+  if (ready || !env.DB) return;
+  await env.DB.batch(SCHEMA.map((s) => env.DB.prepare(s)));
+  ready = true;
+}
+
+/* Columnas permitidas por tabla: t = tipo, max = largo, req = obligatorio. */
+const txt = (max, req) => ({ t: "text", max, req });
+const num = (min, max) => ({ t: "int", min, max });
+const bool = { t: "bool" };
+export const TABLES = {
+  novedades: {
+    order: "fecha DESC, id DESC",
+    f: { fecha: { t: "date", req: 1 }, titulo: txt(140, 1), descripcion: txt(1200), categoria: txt(40), icono: txt(40), publicado: bool }
+  },
+  avances: {
+    order: "fecha DESC, id DESC",
+    f: { fecha: { t: "date", req: 1 }, titulo: txt(140), texto: txt(2000, 1), etiqueta: txt(40), proyecto: txt(60), imagen: txt(400), imagen_alt: txt(200), enlace_texto: txt(60), enlace_url: txt(400), publicado: bool }
+  },
+  ruta: {
+    order: "CASE tipo WHEN 'ahora' THEN 0 WHEN 'siguiente' THEN 1 ELSE 2 END, orden ASC, id ASC",
+    f: { tipo: { t: "enum", opts: ["ahora", "siguiente", "hecho"], req: 1 }, texto: txt(200, 1), progreso: num(0, 100), orden: num(-9999, 9999), publicado: bool }
+  },
+  galeria: {
+    order: "orden ASC, id DESC",
+    f: { src: txt(400, 1), alt: txt(200), leyenda: txt(200), orden: num(-9999, 9999), publicado: bool }
+  },
+  libros: {
+    order: "orden ASC, id ASC",
+    f: { slug: txt(60), titulo: txt(140, 1), subtitulo: txt(100), descripcion: txt(1200), estado: txt(40), anio: num(1900, 2200), etiquetas: txt(200), portada: txt(400), archivo: txt(400), paginas: num(0, 99999), orden: num(-9999, 9999), publicado: bool }
+  }
+};
+
+/* Convierte lo que llega del navegador al valor que se guarda; devuelve undefined si no es válido. */
+export function coerce(def, v) {
+  if (def.t === "bool") return v === true || v === 1 || v === "1" ? 1 : 0;
+  if (def.t === "int") {
+    if (v === "" || v == null) return null;
+    const n = Math.round(Number(v));
+    if (!Number.isFinite(n)) return undefined;
+    return Math.max(def.min, Math.min(def.max, n));
+  }
+  if (def.t === "date") { const s = clean(v, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : undefined; }
+  if (def.t === "enum") { const s = clean(v, 20); return def.opts.includes(s) ? s : undefined; }
+  const s = clean(v, def.max);
+  if (def.req && !s) return undefined;
+  return s;
+}
+
+/* Ajustes sueltos que el panel puede escribir. */
+export const SETTINGS = {
+  estado_texto: 140, estado_icono: 40, tagline: 240, contact_email: 120, contact_subject: 120, aviso_texto: 200, aviso_url: 300, aviso_hasta: 10,
+  fuente_novedades: 8, fuente_avances: 8, fuente_galeria: 8, fuente_libros: 8, fuente_ruta: 8, fuente_estado: 8,
+  acerca_texto: 4000, acerca_habilidades: 1200, aviso_texto: 200, aviso_url: 400, aviso_hasta: 10
+};
+
+/* Borra la copia en caché del contenido para que los cambios se vean al instante. */
+export async function purge(request) {
+  try {
+    if (typeof caches !== "undefined") await caches.default.delete(new Request(new URL(request.url).origin + "/__vivo/content.js"));
+  } catch (e) { /* no pasa nada: caduca sola en 60 s */ }
+}
