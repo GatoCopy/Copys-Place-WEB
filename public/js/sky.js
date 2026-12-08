@@ -26,18 +26,22 @@
     c += '<i class="sk-cloud c' + (i + 1) + '" style="--y:' + s[0] + 'vh;--s:' + s[1] + ';--d:' + s[2] + 's;--o:' + s[3] + ';--dl:-' + ((i * 47) % s[2]) + 's;--x:' + (i * 27 % 90) + 'vw"></i>';
   }
 
+  var HILLS = '<i class="sk-hills"><b class="h1"></b><b class="h2"></b></i>';
+  var SPARK = '';
+  for (var q = 0; q < (small ? 4 : 7); q++) SPARK += '<i class="sk-spark" style="--x:' + ((q * 37 + 9) % 92) + 'vw;--y:' + ((q * 23 + 6) % 46) + 'vh;--s:' + (10 + (q % 3) * 6) + 'px;--dl:-' + q * 0.9 + 's"></i>';
+
   sky.innerHTML =
     '<div class="sk-d"><i class="g"></i>' +
-      '<i class="sk-sun"><b class="rays"></b><b class="rays b"></b><b class="halo"></b><b class="disc"></b></i>' +
-      '<i class="sk-flare"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></i>' +
-      '<i class="sk-rainbow"></i>' + c +
+      '<i class="sk-sun"><b class="rays"></b><b class="rays b"></b><b class="disc"></b></i>' +
+      '<i class="sk-rainbow"></i>' + c + HILLS +
     '</div>' +
     '<div class="sk-n"><i class="g"></i>' +
-      '<i class="sk-aurora"></i>' +
       '<i class="sk-stars s1"></i><i class="sk-stars s2"></i><i class="sk-stars s3"></i><i class="sk-shoot"></i>' +
-      '<i class="sk-moon"><b class="beam"></b><b class="halo"></b><b class="rip r1"></b><b class="rip r2"></b><b class="rip r3"></b><b class="disc"></b></i>' +
-      '<i class="sk-cloud c1" style="--y:16vh;--s:1.3;--d:200s;--dl:-60s;--x:20vw"></i>' +
-    '</div>';
+      '<i class="sk-moon"><b class="rip r1"></b><b class="rip r2"></b><b class="rip r3"></b><b class="disc"></b></i>' +
+      '<i class="sk-cloud c1" style="--y:16vh;--s:1.3;--d:200s;--dl:-60s;--x:20vw"></i>' + SPARK + HILLS +
+    '</div>' +
+    /* Capa de pelicula antigua (solo se muestra en el estilo retro) */
+    '<div class="sk-x sk-film"><i class="grain"></i><i class="vig"></i><i class="scr"></i></div>';
   document.body.insertBefore(sky, document.body.firstChild);
 
   var n1 = small ? 38 : 90, n2 = small ? 10 : 26, n3 = small ? 0 : 40;

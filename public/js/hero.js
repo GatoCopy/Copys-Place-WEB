@@ -1,9 +1,9 @@
 /* ==========================================================
-   Copy's Place — Inicio. Aquí NO se repite nada de las secciones de abajo:
-   - tarjeta/paneles «Hoy»: hora, cumpleaños y cifras del sitio (con enlaces)
-   - fila «Explora»: atajos a cada sección
-   - clásica: paleta de colores y botón de ver al gato en grande
-   Todo sale de data/content.js, no hay que tocar nada aquí.
+   Copy's Place - Inicio
+   - Tarjeta "Hoy": reloj (toca la hora para cambiar 12/24 h), fecha, evento del dia,
+     pestanas Hoy / Mes (calendario con fechas especiales) / Pronto (cuentas regresivas).
+   - Fila "Explora": atajos a cada seccion.
+   Todo sale de data/content.js y data/calendar.js.
    ========================================================== */
 (function () {
   "use strict";
@@ -12,112 +12,164 @@
   var $ = CP.$, esc = CP.esc, icon = CP.icon, root = document.documentElement;
   var hero = $("#inicio");
   if (!hero) return;
+  var C = window.CALENDAR || {};
 
-  function classic() { return root.getAttribute("data-skin") === "classic"; }
   var heroVisible = true;
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (en) {
       heroVisible = en[0].isIntersecting;
-      hero.classList.toggle("off", !heroVisible);   // fuera de la vista se pausan sus animaciones (ver style.css)
+      hero.classList.toggle("off", !heroVisible);   // fuera de la vista se pausan sus animaciones
     }).observe(hero);
   }
-  function active(forClassic) { return heroVisible && !document.hidden && classic() === forClassic; }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
   /* ---------- Datos ---------- */
-  function monthLabel(key) { var s = String(key).replace(/-/g, " "); return s.charAt(0).toUpperCase() + s.slice(1); }
-  var news = [];
-  var ud = S.updates || {};
-  Object.keys(ud).forEach(function (m) { (ud[m] || []).forEach(function (u) { news.push({ month: monthLabel(m), u: u }); }); });
+  var news = [], ud = S.updates || {};
+  Object.keys(ud).forEach(function (m) { (ud[m] || []).forEach(function (u) { news.push(u); }); });
   var projects = S.projects || [];
-
-  /* ---------- Datos del día ---------- */
-  var days = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"], mons = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-  var now0 = (window.CALENDAR && window.CALENDAR.now) || new Date();
-  var t0 = new Date(now0.getFullYear(), now0.getMonth(), now0.getDate());
-  var cn = window.CALENDAR && window.CALENDAR.counter && window.CALENDAR.counter();
-  var cap = cn ? cn.text : "";
+  var DAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  var MONS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+  var today = C.now ? new Date(C.now) : new Date();
+  var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  var cn = C.counter && C.counter();
   var mine = parseInt(store("cp-pet-count"), 10) || 0;
-  var rows = [
-    ["favorite", "Caricias", '<span class="t-pets">…</span>', "#inicio"],
-    ["apps", "Proyectos", String(projects.length), "#proyectos"],
-    ["campaign", "Novedades", String(news.length), "#novedades"]
-  ];
-  if ((S.books || []).length) rows.push(["auto_stories", "Libros", String(S.books.length), "#libros"]);
-  var statsHtml = '<ul class="st-list">' + rows.map(function (r) {
-    return '<li><a href="' + r[3] + '">' + icon(r[0]) + "<span>" + r[1] + "</span><b>" + r[2] + "</b></a></li>";
-  }).join("") + "</ul>";
-  var clockHtml = '<div class="clk-screen" role="timer" aria-label="Hora local"><span class="clk-t"><span class="t-h">--</span><i class="clk-c">:</i><span class="t-m">--</span></span>' +
-    '<span class="clk-d t-d"></span></div>' + (cap ? '<p class="clk-cap">' + icon(cn.n === 0 || /Cumple|cumple/.test(cn.label + cn.today) ? "cake" : "celebration") + esc(cap) + "</p>" : "");
 
-  /* Moderna: tarjeta «Hoy» · Clásica: paneles «Reloj» y «Stats» (mismos datos) */
+  /* Eventos del calendario: cada regla de temporada es un evento con inicio y fin */
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function parseMD(s) { var p = String(s).split("-"); return [parseInt(p[0], 10), parseInt(p[1], 10)]; }
+  function events() {
+    var out = [];
+    (C.seasons || []).forEach(function (r) {
+      var cp = (C.copy || {})[r.id]; if (!cp) return;
+      var a = parseMD(r.from), b = parseMD(r.to), y = t0.getFullYear();
+      [y, y + 1].forEach(function (yy) {
+        if (r.year && r.year !== yy) return;
+        var from = new Date(yy, a[0] - 1, a[1]), to = new Date(a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]) ? yy + 1 : yy, b[0] - 1, b[1]);
+        if (to >= t0) out.push({ id: r.id, name: cp.chip || r.id, from: from, to: to, single: r.from === r.to, ic: String(cp.chipIcon || "i-pets").replace(/^[is]-/, "") });
+      });
+    });
+    out.sort(function (x, y) { return x.from - y.from; });
+    return out;
+  }
+  var EV = events();
+  function daysTo(d) { return Math.round((d - t0) / 86400000); }
+
+  /* ---------- Tarjeta Hoy ---------- */
   var card = $("#hero-card");
-  if (card) card.innerHTML = '<div class="hc-top"><span class="hc-ico">' + icon("schedule") + '</span><span class="hc-meta"><b>Hoy</b><small>En Copy\'s Place</small></span></div>' + clockHtml + statsHtml;
+  var h12 = store("cp-h12") === "1", tab = "hoy";
+  var yd = Math.floor((t0 - new Date(t0.getFullYear(), 0, 0)) / 86400000), ylen = (new Date(t0.getFullYear(), 11, 31) - new Date(t0.getFullYear(), 0, 0)) / 86400000;
+  var rows = [["favorite", "Caricias", '<span class="t-pets">…</span>', "#inicio"], ["apps", "Proyectos", String(projects.length), "#proyectos"], ["campaign", "Novedades", String(news.length), "#novedades"]];
+  if ((S.books || []).length) rows.push(["auto_stories", "Libros", String((S.books || []).length), "#libros"]);
+  var cap = cn ? cn.text : "";
+  var todayEv = EV.filter(function (e) { return e.from <= t0 && e.to >= t0; })[0];
 
-  /* Paletas (se eligen desde el panel lateral; aquí viven los ajustes y se comparten con CP.pal) */
-  var MPALS = [
-    { id: "naranja", name: "Naranja", c: "#f0994a" }, { id: "violeta", name: "Violeta", c: "#9a82db" },
-    { id: "menta", name: "Menta", c: "#3fbf8f" }, { id: "rosa", name: "Rosa", c: "#e8749a" }, { id: "cielo", name: "Cielo", c: "#4aa8e0" }
-  ];
-  var PALS = [
-    { id: "naranja", name: "Naranja", c: "#ff8a2b" }, { id: "violeta", name: "Violeta", c: "#b98cff" },
-    { id: "menta", name: "Menta", c: "#4fe0a6" }, { id: "rosa", name: "Rosa", c: "#ff6fb1" }, { id: "cielo", name: "Cielo", c: "#5fc8ff" }
-  ];
-  function paintDots() {
-    var cm = root.getAttribute("data-mpal") || (store("cp-mpal") === "auto" || !store("cp-mpal") ? (root.hasAttribute("data-season-auto") ? "auto" : "naranja") : store("cp-mpal"));
-    CP.$$(".mp-dot").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.p === cm)); });
+  function paneHoy() {
+    return '<div class="hc-pane" data-p="hoy">' +
+      '<button class="clk-screen" type="button" id="hc-clock" aria-label="Hora local. Toca para cambiar entre 12 y 24 horas" title="Toca para cambiar 12 / 24 h"><span class="clk-t"><span class="t-h">--</span><i class="clk-c">:</i><span class="t-m">--</span><small class="t-ap"></small></span>' +
+      '<span class="clk-d t-d"></span></button>' +
+      (cap ? '<p class="clk-cap">' + icon(cn.n === 0 || /Cumple|cumple/.test(cn.label + cn.today) ? "cake" : "celebration") + esc(cap) + "</p>" : "") +
+      (todayEv ? '<button class="hc-ev" type="button" id="hc-ev" aria-expanded="false">' + icon(todayEv.ic) + "<span>" + esc(todayEv.name) + '</span>' + icon("keyboard_arrow_down", "chev") + '</button><p class="hc-ev-t" id="hc-ev-t" hidden></p>' : "") +
+      '<div class="hc-year" title="Avance del año"><span>Día ' + yd + " de " + ylen + '</span><i style="--w:' + (yd / ylen * 100).toFixed(1) + '%"></i></div>' +
+      '<ul class="st-list">' + rows.map(function (r) { return '<li><a href="' + r[3] + '">' + icon(r[0]) + "<span>" + r[1] + "</span><b>" + r[2] + "</b></a></li>"; }).join("") + "</ul></div>";
   }
-  function setMpal(id) {
-    if (id === "auto") root.removeAttribute("data-mpal"); else root.setAttribute("data-mpal", id);
-    store("cp-mpal", id);
-    if (CP.paintMeta) CP.paintMeta();
-    paintDots();
-    if (CP.ach) CP.ach.unlock("palette");
+  var vm = t0.getMonth(), vy = t0.getFullYear();
+  function paneMes() {
+    var first = new Date(vy, vm, 1), start = (first.getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate(), cells = "";
+    var marks = {};
+    EV.concat(events().length ? [] : []).forEach(function () {});
+    (C.seasons || []).forEach(function (r) {
+      var a = parseMD(r.from), b = parseMD(r.to);
+      if (r.year && r.year !== vy) return;
+      if (a[0] === b[0] && a[1] === b[1] && a[0] - 1 === vm) marks[a[1]] = ((C.copy || {})[r.id] || {}).chip || r.id;
+    });
+    for (var i = 0; i < start; i++) cells += "<i></i>";
+    for (var d = 1; d <= dim; d++) {
+      var isT = vy === t0.getFullYear() && vm === t0.getMonth() && d === t0.getDate();
+      cells += '<button type="button" class="cal-d' + (isT ? " today" : "") + (marks[d] ? " mark" : "") + '" data-d="' + d + '" data-t="' + esc(marks[d] || "") + '"' + (isT ? ' aria-current="date"' : "") + ">" + d + "</button>";
+    }
+    return '<div class="hc-pane" data-p="mes" hidden><div class="cal-h"><button class="cal-n" type="button" data-n="-1" aria-label="Mes anterior">' + icon("chevron_left") + '</button><b id="cal-title">' + MONS[vm] + " " + vy + '</b><button class="cal-n" type="button" data-n="1" aria-label="Mes siguiente">' + icon("chevron_right") + '</button></div>' +
+      '<div class="cal-w"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div><div class="cal-g" id="cal-g">' + cells + '</div><p class="cal-i" id="cal-i">Las fechas con huellita son especiales.</p></div>';
   }
-  CP.pal = { M: MPALS, C: PALS, setM: setMpal, paintM: paintDots };
-
-  var clock = $("#px-clock");
-  if (clock) clock.innerHTML = '<div class="px-head">Reloj</div><div class="px-body">' + clockHtml + "</div>";
-  var stt = $("#px-stats");
-  if (stt) stt.innerHTML = '<div class="px-head">Stats</div><div class="px-body">' + statsHtml + "</div>";
-
-  /* Las cifras suben hasta su valor al aparecer (sin animación en modo ligero o con menos movimiento) */
-  function countUp(el, to, fmt) {
-    fmt = fmt || function (n) { return String(n); };
-    if (CP.reduceMotion || CP.lite || classic() || to < 2) { el.textContent = fmt(to); return; }
-    var t0 = performance.now(), dur = 900;
-    (function step(t) {
-      var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
-      el.textContent = fmt(Math.round(to * e));
-      if (p < 1) requestAnimationFrame(step);
-    })(t0);
+  function panePronto() {
+    var list = EV.filter(function (e) { return e.to >= t0; }).slice(0, 4);
+    return '<div class="hc-pane" data-p="pronto" hidden><ul class="pr-list">' + (list.map(function (e) {
+      var n = Math.max(0, daysTo(e.from)), now = e.from <= t0, pct = now ? 100 : Math.max(4, Math.min(100, 100 - n / 3.65));
+      return '<li><span class="pr-ic">' + icon(e.ic) + '</span><span class="pr-t"><b>' + esc(e.name) + "</b><small>" + (now ? "Ahora mismo" : n === 1 ? "Mañana" : "Faltan " + n + " días") + '</small><i style="--w:' + pct.toFixed(0) + '%"></i></span></li>';
+    }).join("") || "<li>No hay eventos próximos.</li>") + "</ul></div>";
   }
-  CP.$$(".st-list b").forEach(function (b) {
-    if (/^\d+$/.test(b.textContent)) countUp(b, parseInt(b.textContent, 10));
-  });
-
-  var tH = CP.$$(".t-h"), tM = CP.$$(".t-m"), tD = CP.$$(".t-d"), last = "";
-  function tick() {
-    var d = new Date(), h = String(d.getHours()).padStart(2, "0"), m = String(d.getMinutes()).padStart(2, "0");
-    if (h + m === last) return;
-    last = h + m;
-    tH.forEach(function (e) { e.textContent = h; });
-    tM.forEach(function (e) { e.textContent = m; });
-    tD.forEach(function (e) { e.textContent = days[d.getDay()] + " " + d.getDate() + " " + mons[d.getMonth()]; });
+  function renderCard() {
+    if (!card) return;
+    card.innerHTML = '<div class="hc-top"><span class="hc-ico">' + icon("schedule") + '</span><span class="hc-meta"><b>Hoy</b><small>En Copy\'s Place</small></span>' +
+      '<div class="hc-tabs" role="tablist" aria-label="Vistas del widget"><button role="tab" type="button" data-tab="hoy" aria-selected="true">Hoy</button><button role="tab" type="button" data-tab="mes" aria-selected="false">Mes</button><button role="tab" type="button" data-tab="pronto" aria-selected="false">Pronto</button></div></div>' +
+      '<div class="hc-body">' + paneHoy() + paneMes() + panePronto() + "</div>";
+    cache();
+    tick(true);
+    CP.$$(".st-list b", card).forEach(function (b) { if (/^\d+$/.test(b.textContent)) countUp(b, parseInt(b.textContent, 10)); });
+    fetchPets();
   }
-  tick();
+  function cache() { tH = CP.$$(".t-h"); tM = CP.$$(".t-m"); tD = CP.$$(".t-d"); tA = CP.$$(".t-ap"); }
+  var tH = [], tM = [], tD = [], tA = [], last = "";
+  function tick(force) {
+    var d = new Date(), hh = d.getHours(), ap = "";
+    if (h12) { ap = hh >= 12 ? " pm" : " am"; hh = hh % 12 || 12; }
+    var h = pad(hh), m = pad(d.getMinutes()), key = h + m + ap;
+    if (!force && key === last) return;
+    last = key;
+    tH.forEach(function (e) { e.textContent = h; }); tM.forEach(function (e) { e.textContent = m; }); tA.forEach(function (e) { e.textContent = ap; });
+    tD.forEach(function (e) { e.textContent = DAYS[d.getDay()] + " " + d.getDate() + " de " + MONS[d.getMonth()]; });
+  }
   setInterval(function () { if (heroVisible && !document.hidden) tick(); }, 10000);
 
-  function ownCount() { CP.$$(".t-pets").forEach(function (el) { if (el.textContent === "…") el.textContent = mine; }); }
-  fetch("/api/pet").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (d && d.ok && typeof d.total === "number") {
-      CP.$$(".t-pets").forEach(function (el) { countUp(el, d.total, function (n) { return n.toLocaleString("es"); }); el.parentNode.title = "Caricias de todos los visitantes"; });
-    } else ownCount();
-  }).catch(ownCount);
+  function countUp(el, to, fmt) {
+    fmt = fmt || function (n) { return String(n); };
+    if (CP.reduceMotion || CP.lite || to < 2) { el.textContent = fmt(to); return; }
+    var t1 = performance.now(), dur = 900;
+    (function step(t) {
+      var p = Math.min(1, (t - t1) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(Math.round(to * e));
+      if (p < 1) requestAnimationFrame(step);
+    })(t1);
+  }
+  function fetchPets() {
+    function own() { CP.$$(".t-pets").forEach(function (el) { if (el.textContent === "…") el.textContent = mine; }); }
+    fetch("/api/pet").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (d && d.ok && typeof d.total === "number") CP.$$(".t-pets").forEach(function (el) { countUp(el, d.total, function (n) { return n.toLocaleString("es"); }); el.parentNode.title = "Caricias de todos los visitantes"; });
+      else own();
+    }).catch(own);
+  }
 
-  /* ==========================================================
-     Fila «Explora»: atajos a las secciones (no repite su contenido)
-     ========================================================== */
+  function setTab(t) {
+    tab = t;
+    CP.$$(".hc-tabs button", card).forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === t)); });
+    CP.$$(".hc-pane", card).forEach(function (p) { p.hidden = p.dataset.p !== t; });
+  }
+  function redrawMonth() {
+    var tmp = document.createElement("div"); tmp.innerHTML = paneMes();
+    var old = card.querySelector('.hc-pane[data-p="mes"]'); old.innerHTML = tmp.firstChild.innerHTML;
+  }
+  if (card) {
+    renderCard();
+    card.addEventListener("click", function (e) {
+      var b;
+      if ((b = e.target.closest(".hc-tabs button"))) { setTab(b.dataset.tab); return; }
+      if (e.target.closest("#hc-clock")) { h12 = !h12; store("cp-h12", h12 ? "1" : "0"); tick(true); return; }
+      if ((b = e.target.closest("#hc-ev"))) {
+        var t = $("#hc-ev-t"), open = b.getAttribute("aria-expanded") !== "true";
+        b.setAttribute("aria-expanded", String(open)); t.hidden = !open;
+        var cp = ((C.copy || {})[todayEv.id] || {}); var bt = ""; try { bt = typeof cp.banner === "function" ? cp.banner(today, function (m, d) { return Math.round((new Date(today.getFullYear(), m - 1, d) - t0) / 86400000); }) : cp.banner; } catch (err) {}
+        t.textContent = (typeof bt === "string" ? bt.replace(/<[^>]+>/g, "") : "") || cp.chip || "";
+        return;
+      }
+      if ((b = e.target.closest(".cal-n"))) { vm += parseInt(b.dataset.n, 10); if (vm < 0) { vm = 11; vy--; } else if (vm > 11) { vm = 0; vy++; } redrawMonth(); return; }
+      if ((b = e.target.closest(".cal-d"))) {
+        var i = $("#cal-i"), day = parseInt(b.dataset.d, 10);
+        i.textContent = b.dataset.t ? day + " de " + MONS[vm] + ": " + b.dataset.t : day + " de " + MONS[vm] + ": un día tranquilo.";
+        CP.$$(".cal-d.sel", card).forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel");
+      }
+    });
+  }
+
+  /* ---------- Fila Explora ---------- */
   var strip = $("#hero-strip");
   if (strip) {
     var cnt = function (n, one, many, none) { return n ? n + " " + (n === 1 ? one : many) : none; };
@@ -127,7 +179,8 @@
       proyectos: cnt(projects.length, "proyecto", "proyectos", "Pronto"),
       libros: cnt((S.books || []).length, "libro", "libros", "Pronto"),
       galeria: cnt((S.gallery || []).length, "dibujo", "dibujos", "Pronto"),
-      acerca: "Quién soy"
+      ruta: "Qué sigue",
+      buzon: "Escríbeme"
     };
     var tiles = (S.sections || []).filter(function (s) { return info[s.id]; });
     strip.innerHTML =
@@ -139,50 +192,29 @@
           '<span class="sc-go">' + icon("arrow_forward") + "</span></a>";
       }).join("") + "</div>";
   }
+})();
 
-  /* ==========================================================
-     CLÁSICA · paneles pixel art
-     ========================================================== */
-
-  /* --- Paleta (cambia el color principal de la versión clásica) --- */
-  var pal = $("#px-pal");
-  function setPal(id) {
-    if (id === "naranja") root.removeAttribute("data-pal"); else root.setAttribute("data-pal", id);
-    store("cp-pal", id);
-    CP.$$(".swatch").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.pal === id)); });
-    if (CP.ach) CP.ach.unlock("palette");
-  }
-  CP.pal.setC = setPal;
-  if (pal) {
-    pal.innerHTML = '<span class="px-lab">Paleta</span><div class="swatches" role="group" aria-label="Paleta de colores de la versión clásica">' +
-      PALS.map(function (p) {
-        return '<button class="swatch" type="button" data-pal="' + p.id + '" style="--c:' + p.c + '" aria-pressed="false" aria-label="' + p.name + '" title="' + p.name + '"></button>';
-      }).join("") + "</div>";
-    pal.addEventListener("click", function (e) {
-      var b = e.target.closest(".swatch");
-      if (b) setPal(b.dataset.pal);
+/* ---------- Entrada del titulo (letra a letra) y mensajes flotando ---------- */
+(function () {
+  "use strict";
+  var CP = window.CP;
+  if (!CP) return;
+  var h1 = document.getElementById("h-hero"), n = 0;
+  if (h1 && !CP.reduceMotion) {
+    h1.querySelectorAll(".w").forEach(function (w) {
+      var t = w.textContent; w.textContent = "";
+      Array.prototype.forEach.call(t, function (c) { var s = document.createElement("span"); s.className = "ch"; s.style.setProperty("--i", n++); s.textContent = c; w.appendChild(s); });
     });
-    var saved = store("cp-pal");
-    setPal(PALS.some(function (p) { return p.id === saved; }) ? saved : "naranja");
+    h1.classList.add("in");
   }
-
-
-  /* --- Gato en grande --- */
-  var zb = $("#px-zoom"), stage = zb && zb.closest(".hero-stage");
-  if (zb && stage) {
-    var setZoom = function (on) {
-      stage.classList.toggle("is-zoom", on);
-      root.classList.toggle("px-zoomed", on);
-      zb.setAttribute("aria-pressed", String(on));
-      zb.setAttribute("aria-label", on ? "Cerrar la vista grande" : "Ver el gato en grande");
-      zb.firstElementChild.firstElementChild.setAttribute("href", on ? "#i-fullscreen_exit" : "#i-fullscreen");
-    };
-    zb.addEventListener("click", function () { setZoom(!stage.classList.contains("is-zoom")); });
-    stage.addEventListener("click", function (e) {
-      if (stage.classList.contains("is-zoom") && e.target === stage) setZoom(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && stage.classList.contains("is-zoom")) { setZoom(false); zb.focus(); }
-    });
+  var box = document.getElementById("hero-msgs");
+  function show(items) {
+    if (!box) return;
+    items = (items || []).slice(0, 5);
+    box.innerHTML = items.map(function (m, i) {
+      return '<p class="hm m' + (i % 5) + '" style="--i:' + i + '"><b>' + CP.esc(m.name || "Alguien") + "</b>" + CP.esc(String(m.text || m.message || "").slice(0, 70)) + "</p>";
+    }).join("");
   }
+  document.addEventListener("cp:msgs", function (e) { show(e.detail); });
+  if (CP.msgs) show(CP.msgs);
 })();

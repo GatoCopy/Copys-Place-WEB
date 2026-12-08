@@ -1,0 +1,60 @@
+/* ==========================================================
+   Copy's Place - Menu de bienvenida (primera visita)
+   Deja elegir tema, modo claro/oscuro, decoracion de temporada, animaciones
+   y tamano del texto. Reusa los controles del panel, asi la logica vive en un
+   solo lugar. Se guarda en localStorage (cp-onboard) y se puede reabrir desde
+   el panel, en Apariencia.
+   ========================================================== */
+(function () {
+  "use strict";
+  var CP = window.CP, root = document.documentElement, dlg = null;
+  if (!CP || !document.createElement("dialog").showModal) return;
+  var $ = function (s) { return document.querySelector(s); };
+  function on(id) { var b = $(id); return !!b && b.getAttribute("aria-checked") === "true"; }
+  function flip(id) { var b = $(id); if (b) b.click(); }
+
+  function row(id, label, hint, checked) {
+    return '<div class="ob-row"><span class="ob-l">' + label + (hint ? "<small>" + hint + "</small>" : "") + '</span>' +
+      '<button class="switch" type="button" role="switch" data-ob="' + id + '" aria-checked="' + checked + '" aria-label="' + label + '"><span class="thumb"></span></button></div>';
+  }
+  function build() {
+    var fs = CP.store.get("cp-fs") || "0";
+    var seasonal = root.hasAttribute("data-season-auto") && $("#season-toggle") && !$("#season-switch").hidden;
+    return '<div class="dialog-body ob-body"><div class="ob-head"><span class="ob-paw" aria-hidden="true">' + CP.icon("pets") + '</span><h2 id="ob-t">Hazla a tu gusto</h2><p>Elige cómo quieres ver Copy\'s Place. Todo se puede cambiar después desde el menú.</p></div>' +
+      '<div class="ob-rows">' +
+      (CP.tema && CP.tema.isUnlocked() ? row("#retro-toggle", "Estilo años 20", "Dibujos animados de 1928", on("#retro-toggle")) : "") +
+      row("#theme-toggle", "Modo oscuro", "", on("#theme-toggle")) +
+      (seasonal ? '<div data-ob-season>' + row("#season-toggle", "Decoración de temporada", "Solo en el estilo moderno", on("#season-toggle")) + "</div>" : "") +
+      row("#calm-toggle", "Reducir animaciones", "Más tranquilo y ahorra batería", on("#calm-toggle")) + "</div>" +
+      '<h3 class="pn-h">Tamaño del texto</h3><div class="pn-seg ob-fs" role="group" aria-label="Tamaño del texto">' +
+      ["Normal", "Grande", "Enorme"].map(function (n, i) { return '<button type="button" data-fs="' + i + '" aria-pressed="' + (String(i) === fs) + '">' + n + "</button>"; }).join("") + "</div>" +
+      '<div class="ob-act"><button class="btn btn-filled" type="button" data-ob-done>Listo</button></div></div>';
+  }
+  function close() { CP.store.set("cp-onboard", "1"); CP.closeDialog(dlg, function () { dlg.remove(); dlg = null; }); }
+  function open() {
+    if (dlg) return;
+    dlg = document.createElement("dialog"); dlg.className = "dialog ob-dialog"; dlg.setAttribute("aria-labelledby", "ob-t");
+    dlg.innerHTML = build();
+    document.body.appendChild(dlg);
+    dlg.addEventListener("cancel", function (e) { e.preventDefault(); close(); });
+    dlg.addEventListener("click", function (e) {
+      if (e.target === dlg || e.target.closest("[data-ob-done]")) return close();
+      var s = e.target.closest("[data-ob]"), f = e.target.closest("[data-fs]");
+      if (s) {
+        flip(s.dataset.ob);
+        setTimeout(function () { s.setAttribute("aria-checked", String(on(s.dataset.ob))); }, 30);
+      } else if (f) {
+        var b = $('#pn-fs [data-fs="' + f.dataset.fs + '"]'); if (b) b.click();
+        dlg.querySelectorAll("[data-fs]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === f)); });
+      }
+    });
+    CP.openDialog(dlg);
+  }
+  CP.onboard = { open: open };
+  document.addEventListener("click", function (e) { if (e.target.closest("#ob-reopen")) { var d = $("#drawer"); open(); } });
+
+  if (CP.store.get("cp-onboard") !== "1" && !/[?&]noob/.test(location.search)) {
+    var go = function () { setTimeout(open, 1200); };
+    if ("requestIdleCallback" in window) requestIdleCallback(go, { timeout: 4000 }); else go();
+  }
+})();

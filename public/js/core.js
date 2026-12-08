@@ -68,27 +68,66 @@
   var themeBtn = $("#theme-btn");
   var metaTheme = $('meta[name="theme-color"]');
   function paintMeta() {
-    var classic = root.dataset.skin === "classic", dark = root.dataset.theme === "dark";
-    var surf = "";
-    if (!classic) { try { surf = getComputedStyle(root).getPropertyValue("--surface").trim(); } catch (e) {} }
-    if (metaTheme) metaTheme.setAttribute("content", classic ? (dark ? "#1a1024" : "#fff3e6") : (surf || (dark ? "#19120d" : "#fff8f5")));
+    var dark = root.dataset.theme === "dark", tema = root.dataset.tema, surf = "";
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    try { surf = getComputedStyle(root).getPropertyValue("--surface").trim(); } catch (e) {}
+    if (metaTheme) metaTheme.setAttribute("content", surf || (dark ? "#19120d" : "#fff8f5"));
   }
   paintMeta();
   CP.paintMeta = paintMeta;
 
   /* Cambio con revelado circular desde un elemento (tema y versión) */
-  CP.transition = function (apply, originEl) {
-    if (!document.startViewTransition || CP.reduceMotion || !originEl) { apply(); return; }
-    var r0 = originEl.getBoundingClientRect();
-    var x = r0.left + r0.width / 2, y = r0.top + r0.height / 2;
-    var radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    var vt = document.startViewTransition(apply);
-    vt.ready.then(function () {
-      root.animate(
-        { clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radius + "px at " + x + "px " + y + "px)"] },
-        { duration: 650, easing: "cubic-bezier(.2,0,0,1)", pseudoElement: "::view-transition-new(root)" }
-      );
-    }).catch(function () {});
+  /* Cortinillas de cambio (solo transform/mask; ~1 s). El tipo depende del estilo:
+     circulos de colores que crecen desde el boton (moderno), iris que se cierra (retro) y telon (al pasar de uno a otro). */
+  var wiping = false;
+  function paw() { return '<svg class="wipe-paw" viewBox="0 0 48 48" aria-hidden="true"><use href="#cat-mark"/></svg>'; }
+  CP.transition = function (apply, originEl, kind) {
+    if (wiping || CP.reduceMotion || !document.body.animate) { apply(); return; }
+    kind = kind || (root.dataset.tema === "retro" && CSS.supports("mask-image", "radial-gradient(circle,#000,transparent)") ? "iris" : root.dataset.tema === "retro" ? "curtain" : "blob");
+    var ox = innerWidth / 2, oy = innerHeight / 2, rr = Math.hypot(innerWidth, innerHeight);
+    if (originEl && originEl.getBoundingClientRect) { var rc = originEl.getBoundingClientRect(); ox = rc.left + rc.width / 2; oy = rc.top + rc.height / 2; rr = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)); }
+    wiping = true;
+    var el = document.createElement("div"), h = "", i, ins = [], outs = [], T = 330;
+    el.className = "wipe wipe-" + kind; el.setAttribute("aria-hidden", "true");
+    if (kind === "blob") { for (i = 0; i < 3; i++) h += '<i style="left:' + (ox - rr) + 'px;top:' + (oy - rr) + 'px;width:' + rr * 2 + 'px;height:' + rr * 2 + 'px"></i>'; h += paw(); }
+    else if (kind === "curtain") h = '<i class="l"></i><i class="r"></i>' + paw();
+    else h = paw();
+    el.innerHTML = h;
+    document.body.appendChild(el);
+    var kids = el.querySelectorAll("i"), pawEl = el.querySelector(".wipe-paw");
+    function go(frames, opts, target) { var a = (target || el).animate(frames, opts); ins.push(a.finished || Promise.resolve()); return a; }
+    var covered;
+    if (kind === "blob") {
+      kids.forEach(function (k, n) { go([{ transform: "scale(0)" }, { transform: "scale(1)" }], { duration: 420, delay: n * 110, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }, k); });
+      covered = 420 + 220;
+    } else if (kind === "curtain") {
+      go([{ transform: "translateX(-100%)" }, { transform: "translateX(0)" }], { duration: 460, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }, kids[0]);
+      go([{ transform: "translateX(100%)" }, { transform: "translateX(0)" }], { duration: 460, easing: "cubic-bezier(.5,0,.3,1)", fill: "forwards" }, kids[1]);
+      covered = 460;
+    } else {
+      go([{ "--iris": "150vmax" }, { "--iris": "0vmax" }], { duration: 470, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+      covered = 470;
+    }
+    if (pawEl) pawEl.animate([{ transform: "translate(-50%,-50%) scale(0) rotate(-30deg)" }, { transform: "translate(-50%,-50%) scale(1) rotate(0)" }], { duration: 380, delay: covered - 260, easing: "cubic-bezier(.34,1.7,.5,1)", fill: "both" });
+    setTimeout(function () {
+      try { apply(); } catch (e) {}
+      setTimeout(function () {
+        var D = 0;
+        if (kind === "blob") {
+          kids.forEach(function (k, n) { k.animate([{ transform: "scale(1)" }, { transform: "scale(0)" }], { duration: 420, delay: (2 - n) * 90, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" }); });
+          D = 420 + 180;
+        } else if (kind === "curtain") {
+          kids[0].animate([{ transform: "translateX(0)" }, { transform: "translateX(-100%)" }], { duration: 520, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+          kids[1].animate([{ transform: "translateX(0)" }, { transform: "translateX(100%)" }], { duration: 520, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+          D = 520;
+        } else {
+          el.animate([{ "--iris": "0vmax" }, { "--iris": "150vmax" }], { duration: 520, easing: "cubic-bezier(.6,0,.4,1)", fill: "forwards" });
+          D = 520;
+        }
+        if (pawEl) pawEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+        setTimeout(function () { el.remove(); wiping = false; }, D + 40);
+      }, 140);
+    }, covered + 20);
   };
 
   themeBtn.addEventListener("click", function () {

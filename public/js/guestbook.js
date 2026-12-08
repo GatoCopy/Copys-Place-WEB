@@ -30,6 +30,12 @@
     : "Por ahora los mensajes se guardan solo en este navegador: yo no los recibo.";
   $("#gb-title").textContent = endpoint ? "Lo que has enviado desde aquí" : "Mensajes en este navegador";
 
+  /* Comparte los mensajes con el resto de la pagina (mensajes flotando del inicio) */
+  function publish(items) {
+    CP.msgs = (items || []).map(function (m) { return { name: m.name, text: m.text }; });
+    document.dispatchEvent(new CustomEvent("cp:msgs", { detail: CP.msgs }));
+  }
+
   /* ---------- Modo servidor (Cloudflare) ---------- */
   function serverItem(m) {
     return '<div class="msg-item"><div class="msg-avatar" aria-hidden="true">' + esc((m.name || "?").charAt(0).toUpperCase()) + "</div>" +
@@ -37,7 +43,13 @@
       '<p class="msg-text">' + esc(m.text) + "</p></div></div>";
   }
   function renderServer(items) {
-    list.innerHTML = items.length ? items.map(serverItem).join("") : emptyHTML();
+    publish(items);
+    if (!items.length) { list.innerHTML = emptyHTML(); return; }
+    /* Tablon en bucle: la lista se duplica y se desliza sin fin (se detiene al tocarla) */
+    var h = items.map(serverItem).join("");
+    list.classList.toggle("loop", items.length > 2);
+    list.style.setProperty("--dur", Math.max(14, items.length * 6) + "s");
+    list.innerHTML = items.length > 2 ? '<div class="msg-track">' + h + h + "</div>" : h;
   }
   function loadTurnstile() {
     var key = cfg.turnstileSiteKey;
@@ -92,6 +104,7 @@
   }
   function render() {
     var arr = load();
+    publish(arr.slice().reverse());
     list.innerHTML = arr.length ? arr.slice().reverse().map(itemHTML).join("") : emptyHTML();
   }
   render();

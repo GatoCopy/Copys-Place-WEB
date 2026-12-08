@@ -17,14 +17,14 @@ window.SITE = {
   alias: "CopyCat",
   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
   // De dónde sale cada dato: "repo" = este archivo; "d1" (por defecto) = base de datos de Cloudflare.
-  // Durante el desarrollo de la 3.7 las novedades, la ruta y el estado se mantienen aquí.
+  // Durante el desarrollo de la V4 las novedades, la ruta y el estado se mantienen aquí.
   fuentes: { novedades: "mezcla", avances: "mezcla", galeria: "mezcla", libros: "mezcla", ruta: "repo", estado: "repo" },
 
   // Correo para mensajes importantes (los mensajes normales siguen en el buzón de la página).
   // Déjalo vacío para ocultar la opción hasta decidir cómo recibirlo.
   contact: { email: "", subject: "Mensaje desde Copy's Place" },
 
-  status: { text: "Preparando la versión 3.8 de la página", icon: "code" },
+  status: { text: "Terminando la versión 4 de la página", icon: "code" },
   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
 
   /* ==========================================================
@@ -52,16 +52,18 @@ window.SITE = {
      now / next: { t: texto, p: 0-100 }.  done: lista de textos.
      versions: una «isla» por versión del sitio (la primera es la actual). */
   ruta: {
-    now:  [{ t: "Versión 3.8 (pre-lanzamiento): rediseño cartoon y Minecraft", p: 80 }, { t: "Niveles nuevos para Nueve Vidas", p: 20 }],
-    next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, { t: "La versión 4: lavado de cara completo", p: 0 }],
-    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Secciones compactas y tipografía serif", "Dock flotante y paletas Material", "Nueve Vidas", "Lanzamiento público de la V3"],
+    now:  [{ t: "Versión 4: rediseño total y adecuación de la interfaz", p: 85 }, { t: "Pulido final de rendimiento en escritorio y móvil", p: 30 }],
+    next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, { t: "El juego web como proyecto principal", p: 0 }],
+    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Dock flotante y secciones compactas", "Nueve Vidas", "Panel de administración", "Lanzamiento público de la V3"],
     versions: [
-      { v: "V3", name: "Cloudflare · lanzamiento público", when: "2026", now: true, items: [
-        ["v3.8 pre", "Estilo cartoon 2D, estilo Minecraft, gato siamés, cielo y panel /admin"], ["v3.7 pre", "Tema animado, color libre, intensidad de temporadas y Nueve Vidas renovado"], ["v3.6", "Secciones compactas, destello en claro y tipografía serif"], ["v3.5", "Menú ordenado, modo ligero y contenido en Cloudflare"], ["v3.4", "Lanzamiento público: más temporadas y archivo de novedades"], ["v3.3", "Panel, juego, ruta y mejor navegación"], ["v3.2", "Dock, paletas y secciones con color"], ["v3.1", "Inicio rediseñado y gato más vivo"], ["v3.0", "Rediseño Material y mudanza a Cloudflare"] ] },
+      { v: "V4", name: "Rediseño total y adecuación de la interfaz", when: "2026", now: true, items: [
+        ["V4", "Dos estilos de dibujos animados (moderno y retro de los años 20), inicio nuevo, buzón en bucle y menús por todas partes"] ] },
+      { v: "V3", name: "La versión moderna de la página", when: "2026", items: [
+        ["V3", "Material Design en Cloudflare, con temporadas, panel de administración, ruta y Nueve Vidas"] ] },
       { v: "V2", name: "La que actualicé antes de Cloudflare", when: "2025", items: [
-        ["v2", "Página renovada, con más secciones y contenido"] ] },
+        ["V2", "Página renovada, con más secciones y contenido"] ] },
       { v: "V1", name: "La clásica en pixel art", when: "2025", items: [
-        ["v1", "Donde todo empezó, en Neocities (hoy es la versión clásica oculta)"] ] }
+        ["V1", "Donde todo empezó, en Neocities"] ] }
     ]
   },
   sections: [
@@ -85,9 +87,6 @@ window.SITE = {
 
     { id: "ruta", type: "ruta", nav: "Ruta", icon: "flag", band: true,
       overline: "Ruta", title: "Ahora mismo y lo que viene" },
-
-    { id: "acerca", type: "about", nav: "Acerca", icon: "person",
-      overline: "Acerca de mí", title: "Hola, soy CopyCat" },
 
     { id: "buzon", type: "mailbox", nav: "Buzón", icon: "forum", band: true,
       overline: "Buzón", title: "Déjame un mensaje",
@@ -120,8 +119,8 @@ window.SITE = {
     { name: "YouTube",   url: "https://www.youtube.com/@gatocopy/",          icon: "smart_display" },
     { name: "TikTok",    url: "https://www.tiktok.com/@gatocopy/",           icon: "music_note" },
     { name: "Instagram", url: "https://www.instagram.com/alexander_jerrard/", icon: "photo_camera" },
+    { name: "Threads",   url: "https://www.threads.com/@alexander_jerrard",   icon: "alternate_email" },
     { name: "Facebook",  url: "https://www.facebook.com/GatoCopy/",          icon: "groups" },
-    { name: "X",         url: "https://x.com/_copygato/",                    icon: "alternate_email" },
     { name: "Steam",     url: "https://steamcommunity.com/id/gatocopy/",     icon: "sports_esports" }
   ],
 
@@ -132,8 +131,8 @@ window.SITE = {
   updates: {
     "diciembre-2026": [
       {
-        title: "Versión 3.8 (pre-lanzamiento): rediseño visual",
-        description: "La versión moderna ahora tiene un estilo cartoon 2D de videojuego (contornos gruesos, sombras duras, botones que rebotan) con un gato siamés como mascota. La clásica pasa a un estilo Minecraft y Terraria, con su gato naranja de bloques. El cielo cambia de día a noche con sol, luna y estrellas.",
+        title: "Versión 4 (pre-lanzamiento): rediseño total",
+        description: "La misma página con la cara lavada: tres temas con fondo, colores y detalles propios (Original, Steampunk y uno secreto de los años 20), mascota siamesa con trucos y menú propio, widget de fecha y eventos con calendario, y un menú de bienvenida para dejarla a tu gusto.",
         category: "Sitio",
         icon: "rocket_launch"
       },
@@ -346,8 +345,8 @@ window.SITE = {
       icon: "pets",
       category: "Código",
       description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare. Mi proyecto principal ahora mismo.",
-      longDescription: "El desarrollo de esta web: una versión moderna (Material Design, temporadas, paletas y mascota) y una clásica en pixel art que nació en Neocities. Es una app instalable (PWA), con juego incluido. Estoy en la 3.7 (pre-lanzamiento) y la versión 4 traerá un lavado de cara completo. El código es abierto y está en GitHub.",
-      tags: ["Web", "PWA", "Cloudflare", "Material Design", "Pixel art"],
+      longDescription: "El desarrollo de esta web: tres temas (Original, Steampunk y uno secreto de los años 20), temporadas, mascota y un juego incluido. Es una app instalable (PWA). Estoy cerrando la versión 4, un rediseño total. El código es abierto y está en GitHub.",
+      tags: ["Web", "PWA", "Cloudflare", "Material Design", "Temas"],
       status: "Proyecto principal",
       lastUpdated: "Diciembre 2026",
       links: [
@@ -444,7 +443,7 @@ window.SITE = {
 
   /* ---------- Versión clásica (easter egg) ----------
      secret: true  → el switch aparece solo después de descubrirlo
-                     (código Konami, 5 toques rápidos al gato grande del inicio, o añadiendo ?classic a la dirección).
+                     (código Konami, 5 toques rápidos a la mascota, o añadiendo ?classic a la dirección).
      secret: false → el switch se ve siempre en el pie de página. */
   classic: {
     secret: true

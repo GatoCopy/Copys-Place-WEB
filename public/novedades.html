@@ -3,17 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Todas las novedades · Copy's Place V3</title>
+  <title>Todas las novedades · Copy's Place V4</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
   <link rel="stylesheet" href="/css/theme.css">
-  <link rel="stylesheet" href="/css/palettes.css">
   <script>
     (function () {
-      var r = document.documentElement, t = null, m = null, s = null;
-      try { t = localStorage.getItem('cp-theme'); m = localStorage.getItem('cp-mpal'); s = localStorage.getItem('cp-skin'); } catch (e) {}
+      var r = document.documentElement, t = null;
+      try { t = localStorage.getItem('cp-theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
-      r.dataset.theme = t; r.dataset.skin = s === 'classic' ? 'classic' : 'modern';
-      if (/^(naranja|violeta|menta|rosa|cielo)$/.test(m || '')) r.dataset.mpal = m;
+      r.dataset.theme = t;
     })();
   </script>
   <style>
@@ -31,7 +29,6 @@
     article p { margin: 0; color: var(--on-surface-variant); }
     .cat { display: inline-block; margin-bottom: 8px; padding: 2px 10px; border-radius: 999px; background: var(--primary-container); color: var(--on-primary-container); font-size: .78rem; font-weight: 500; }
     .none { color: var(--on-surface-variant); }
-    html[data-skin="classic"] article, html[data-skin="classic"] .back, html[data-skin="classic"] #q, html[data-skin="classic"] .cat { border-radius: 0; border: 3px solid var(--px-line, #2a1a38); }
   </style>
 </head>
 <body>

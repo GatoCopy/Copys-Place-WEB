@@ -13,7 +13,7 @@
   if (!drawer || !menuBtn) return;
   function get(k) { return CP.store.get(k); }
   function set(k, v) { CP.store.set(k, v); }
-  function classic() { return root.dataset.skin === "classic"; }
+  function classic() { return root.dataset.tema === "retro"; }
 
   /* ---------- Datos ---------- */
   var sections = S.sections || [];
@@ -45,13 +45,13 @@
      Logros
      ========================================================== */
   var ACH = [
-    { id: "pet1", ic: "favorite", t: "Primera caricia", d: "Acaricia a la mascota o al gato grande" },
+    { id: "pet1", ic: "favorite", t: "Primera caricia", d: "Acaricia a la mascota" },
     { id: "pet50", ic: "pets", t: "Cariñoso", d: "Llega a 50 caricias" },
     { id: "pet200", ic: "stars", t: "Dueño de gato", d: "Llega a 200 caricias" },
-    { id: "sleep", ic: "nightlight", t: "Dulces sueños", d: "Quédate quieto hasta que el gato grande se duerma" },
-    { id: "palette", ic: "palette", t: "Pintor", d: "Cambia la paleta de colores" },
+    { id: "sleep", ic: "nightlight", t: "Dulces sueños", d: "Deja tranquila a la mascota hasta que se duerma" },
+    { id: "palette", ic: "palette", t: "Pintor", d: "Cambia el tema de la página" },
     { id: "explorer", ic: "hub", t: "Explorador", d: "Visita todas las secciones" },
-    { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre la versión clásica" },
+    { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre el tema clásico" },
     { id: "owl", ic: "dark_mode", t: "Búho nocturno", d: "Visita la página de madrugada" },
     { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" },
     { id: "run100", ic: "bolt", t: "Corredor", d: "100 puntos en Nueve Vidas" },
@@ -89,9 +89,7 @@
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 5) setTimeout(function () { CP.ach.unlock("owl"); }, 2500);
   if (classic()) CP.ach.unlock("classic");
-  new MutationObserver(function () { if (classic()) CP.ach.unlock("classic"); }).observe(root, { attributes: true, attributeFilter: ["data-skin"] });
-  var heroArt = $("#hero-art");
-  if (heroArt) new MutationObserver(function () { if (heroArt.classList.contains("is-sleep")) CP.ach.unlock("sleep"); }).observe(heroArt, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(function () { if (classic()) CP.ach.unlock("classic"); }).observe(root, { attributes: true, attributeFilter: ["data-tema"] });
 
   /* Secciones visitadas */
   var visited = [];
@@ -148,7 +146,7 @@
   var FS_NAME = { "0": "normal", "1": "grande", "2": "enorme" };
   function summary() {
     var a = $("#pn-apariencia-s"), r = $("#pn-rend-s");
-    if (a) a.textContent = (root.dataset.theme === "dark" ? "Oscuro" : "Claro") + " · texto " + (FS_NAME[root.dataset.fs || "0"] || "normal");
+    if (a) a.textContent = (root.dataset.tema === "retro" ? "Años 20" : "Moderno") + " · " + (root.dataset.theme === "dark" ? "oscuro" : "claro") + " · texto " + (FS_NAME[root.dataset.fs || "0"] || "normal");
     if (r) r.textContent = root.classList.contains("lite") ? "Modo ligero" : root.classList.contains("calm") ? "Animaciones reducidas" : "Efectos completos";
   }
 
@@ -209,27 +207,7 @@
   $("#pn-fs").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) setFs(b.dataset.fs); });
   setFs(root.dataset.fs || "0");
 
-  /* Paleta: puntos Material en la moderna, cuadritos en la clásica */
-  var pn = $("#pn-pal");
-  if (pn && CP.pal) {
-    var hasSeason = root.hasAttribute("data-season-auto");
-    pn.innerHTML =
-      '<div class="modern-only"><div class="mp-dots" role="group" aria-label="Paleta de colores de la versión moderna">' +
-      (hasSeason ? '<button class="mp-dot auto" type="button" data-p="auto" aria-pressed="false" aria-label="Automática (la de la temporada)" title="Automática (la de la temporada)"></button>' : "") +
-      CP.pal.M.map(function (p) { return '<button class="mp-dot" type="button" data-p="' + p.id + '" style="--c:' + p.c + '" aria-pressed="false" aria-label="' + p.name + '" title="' + p.name + '"></button>'; }).join("") +
-      '</div></div><div class="classic-only"><div class="swatches" role="group" aria-label="Paleta de colores de la versión clásica">' +
-      CP.pal.C.map(function (p) { return '<button class="swatch" type="button" data-pal="' + p.id + '" style="--c:' + p.c + '" aria-pressed="false" aria-label="' + p.name + '" title="' + p.name + '"></button>'; }).join("") +
-      "</div></div>";
-    pn.addEventListener("click", function (e) {
-      var m = e.target.closest(".mp-dot"), c = e.target.closest(".swatch");
-      if (m) CP.pal.setM(m.dataset.p); else if (c) CP.pal.setC(c.dataset.pal);
-    });
-    CP.pal.paintM();
-    var sp = get("cp-pal") || "naranja";
-    $$(".swatch").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.pal === sp)); });
-  }
-
-  /* ==========================================================
+  /* =========================================================
      Explorar: buscador
      ========================================================== */
   function norm(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
@@ -242,7 +220,7 @@
     index.push({ t: p.title, d: (p.description || "") + " " + (p.category || ""), ic: p.icon || "apps", tag: "Proyecto", go: function () { closePanel(); setTimeout(function () { if (CP.openProject) CP.openProject(p.id); }, 380); } });
   });
   (S.books || []).forEach(function (b) { index.push({ t: b.title, d: b.subtitle || b.description || "", ic: "auto_stories", tag: "Libro", go: function () { CP.jump("libros"); } }); });
-  (S.skills || []).forEach(function (k) { index.push({ t: k, d: "habilidad", ic: "star", tag: "Habilidad", go: function () { CP.jump("acerca"); } }); });
+  (S.skills || []).forEach(function (k) { index.push({ t: k, d: "habilidad", ic: "star", tag: "Habilidad", go: function () { if (CP.openBio) CP.openBio(); } }); });
   (S.social || []).forEach(function (r) { if (r.url && r.url !== "#") index.push({ t: r.name, d: (r.note || "") + " red social", ic: r.icon || "link", tag: "Enlace externo", go: function () { window.open(r.url, "_blank", "noopener"); } }); });
   [
     { t: "Cambiar tema claro / oscuro", d: "modo oscuro claro noche día", ic: "dark_mode", tag: "Acción", go: function () { closePanel(); $("#theme-btn").click(); } },

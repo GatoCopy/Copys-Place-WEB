@@ -326,13 +326,6 @@
     }
   }
 
-  /* ---------- Clic en el gato el día del cumpleaños: ¡confeti! ---------- */
-  var art = $("#hero-art");
-  if (art) art.addEventListener("click", function (e) {
-    var cur = root.getAttribute("data-season");
-    if (cur === "birthday" || (cur && C.copy[cur] && C.copy[cur].clickConfetti)) CP.confetti(e.clientX, e.clientY, 70, 2);
-  });
-
   /* ---------- Switch para apagar la decoración ---------- */
   var sw = $("#season-switch"), tog = $("#season-toggle"), lbl = $("#season-label");
   function showing() { return !!root.getAttribute("data-season"); }
