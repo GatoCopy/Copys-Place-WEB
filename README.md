@@ -1,7 +1,7 @@
 # Copy's Place
 
 Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
-Tiene dos versiones del mismo sitio: **moderna** (Material Design) y **clásica** (pixel art naranja/violeta de 2025, cuando la página nació en Neocities), ambas con modo claro y oscuro.
+Tiene dos estilos del mismo sitio: **Moderno** (dibujo animado de los 2010, violeta y naranja pastel) y un **Retro años 20** secreto (tinta y sepia), ambos con modo claro y oscuro.
 
 ## Estructura
 
@@ -13,7 +13,7 @@ public/                  ← lo que se publica
   manifest.webmanifest · sw.js · robots.txt
   data/calendar.js       ← fechas y textos de las temporadas (se carga en el <head>)
   data/content.js        ← ★ AQUÍ EDITAS TODO: secciones, textos, novedades, redes, libros, avances...
-  css/                   ← theme (colores), style (componentes), classic (pixel art), seasons, palettes (paletas Material), pet, hero (inicio y gato), dock
+  css/                   ← theme (colores), style (componentes), original, cartoon (moderno) y retro, seasons, pet, hero (inicio y gato), dock
   js/                    ← core, cat, hero, dock, carousel, sections, library, boot, guestbook, skin, seasons, pet, extras
   assets/                ← fuentes, iconos, fondos pixel art; tú creas books/, gallery/, avances/
 functions/               ← Pages Functions (servidor): api/guestbook, api/pet, api/admin/guestbook
@@ -39,12 +39,11 @@ Todo en `public/data/content.js`:
 Tipos de sección: `updates`, `feed`, `projects`, `books`, `gallery`, `about`, `mailbox`, `cards`.
 ¿Necesitas algo distinto? Crea un tipo con `CP.registerType("mi-tipo", function (sec, body) { ... })` en un script nuevo.
 
-## Versión clásica (easter egg)
+## Tema Clásico años 20 (easter egg)
 
-Se descubre con el código Konami (↑ ↑ ↓ ↓ ← → ← → B A), con 5 toques rápidos al gato grande del inicio, o añadiendo `?classic` a la dirección. Al descubrirla aparece un switch en el pie de página (se recuerda en el navegador).
-Si prefieres que el switch se vea siempre, pon `classic: { secret: false }` en `content.js`.
+Se descubre con el código Konami (↑ ↑ ↓ ↓ ← → ← → B A), con 5 toques rápidos a la mascota, o añadiendo `?retro` a la dirección. Al descubrirlo aparece como tercer tema en Apariencia.
 
-## Temporadas (solo versión moderna)
+## Temporadas (solo tema Original)
 
 | Temporada | Cuándo |
 |---|---|
@@ -59,7 +58,7 @@ Si prefieres que el switch se vea siempre, pon `classic: { secret: false }` en `
 
 - Se decide por la **fecha local del visitante**, antes de pintar la página (`public/data/calendar.js`).
 - Cada una cambia la paleta, pone un gorrito al gato y añade efectos (murciélagos, nieve y lucecitas, globos y confeti) y un aviso.
-- La versión clásica nunca se disfraza.
+- Solo el tema Original lleva decoraciones de temporada.
 - Quien visita puede apagarla con el interruptor del pie de página (se recuerda en su navegador).
 - Para probar: `?season=` con `halloween`, `birthday`, `xmas`, `valentine`, `pride`, `newyear`, `catday` o `none`.
 - Para añadir otra: regla en `seasons` y textos en `copy` de `public/data/calendar.js`, paleta en `public/css/seasons.css` y efectos en `public/js/seasons.js`.
@@ -112,7 +111,7 @@ En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"`
 - El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
 - **Modo ligero:** automático en pantallas estrechas, con ahorro de datos o poco hardware; se cambia en *Animaciones y rendimiento*. Reduce partículas y efectos.
 - **Reducir animaciones:** se activa solo si el sistema lo pide.
-- La versión clásica, las temporadas y el juego se cargan solo al usarse.
+- El estilo Retro, las temporadas y el juego se cargan solo al usarse.
 
 ## Buzón real y caricias globales (funciones + D1)
 

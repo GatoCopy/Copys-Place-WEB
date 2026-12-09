@@ -1,15 +1,30 @@
 # Historial de cambios — Copy's Place
 
-## v3.8.0 (pre-lanzamiento)
-Rediseño visual total de ambas versiones, el juego en su propia página y un panel /admin mucho más completo.
-- **Versión moderna, estilo cartoon 2D** (inspirado en videojuegos como Speedrunners o Hi-Fi Rush): contornos gruesos, colores planos con sombra dura, tramas de puntos, títulos inclinados, botones que se hunden y rebotan, onomatopeyas al pasar el puntero, pulso rítmico y destellos. Mantiene la base Material y sigue las paletas y temporadas.
-- **Mascota moderna: gato siamés** (el grande del inicio, el chiquito que pasea y el logo), con ojos azules de pupila rendija que se dilatan al acercarte.
-- **Versión clásica, estilo Minecraft / Terraria:** paneles de piedra biselados, botones de bloque, barras de título de pasto y tierra, dock como barra rápida, barra de experiencia, tooltips morados, paisaje de bloques (día y noche) y **gato naranja de bloques**, con logo y favicon propios.
-- **Cielo como escenografía:** de día, sol con rayos y nubes; de noche, luna con ondas y estrellas. Se mezcla con las temporadas. Más sobrio y recoloreado por la paleta.
-- **Nueve Vidas:** el antiguo Cat Runner ahora es un plataformero retro de 8 bits con su propia subpágina (`/juego/`), menús, selector de niveles y 3 niveles. Guía para crear niveles en `public/juego/LEEME.md`.
-- **Panel /admin renovado:** Resumen, Novedades, Avances, Galería, Libros, Ruta, Ajustes, Buzón y Archivos. Subida de imágenes (R2 opcional, o D1), reordenar, publicar/ocultar, importar desde `content.js`, y ajustes de estado, frase de portada, biografía y habilidades, aviso temporal y correo de contacto. Cada lista puede salir del repositorio, de D1 o mezclada.
-- **Aviso temporal** cerrable arriba del sitio (se edita en /admin > Ajustes).
-- Caché de la PWA `cp-v12`.
+## v4.0.0
+Lanzamiento oficial de la Versión 4: rediseño total de la misma página con dos estilos.
+- **Paleta violeta y naranja en tonos pastel** (como Steven Universe, Hora de Aventura y Gravity Falls): claro = domina el naranja cálido; oscuro = domina el violeta. Logo y nombre mezclan ambos colores.
+- **Tipografía cartoon** (Londrina Solid) en títulos, botones y menús; Fredoka en el texto.
+- **Fondos con vida:** cielo plano con sol, luna con cráteres, estrellas, nubes y aves de trazo simple (moderno) o ilustradas al estilo años 20 (retro). Colinas sin bordes superpuestos.
+- **Interruptor claro/oscuro nuevo:** cielo de dibujos animados con un gatito (sol y luna con orejas); en retro, lente de proyector con carita.
+- **Reacciones** bajo cada mensaje del buzón (se guardan en este navegador), con chispas al pulsar.
+- **Temporadas con más impacto:** escenografía propia al pie (nieve y pinos, cementerio y calabazas, ciudad de Año Nuevo, regalos, corazones, arcoíris, gatos, casita de perro, vela), cielo propio, nieve, baba, confeti o arcoíris sobre las tarjetas y banderines.
+- **Ruta se retira como sección:** las versiones (V1 a V4) pasan a un botón arriba de Avances.
+- **Retro:** alfileres en las tarjetas, notas clavadas, sol y luna con cara, nubes y aves de los años 20.
+- **Panel de administración** rediseñado con la interfaz V4.
+- **Sin transparencias** en barras y tarjetas.
+
+- **Moderno:** dibujo animado plano de los 2010 (Steven Universe, Hora de Aventura, Gravity Falls): colores suaves, buen contraste, casi sin bordes, formas redondeadas, subrayados ondulados y sombras de "repisa". Con temporadas y decoración.
+- **Retro años 20 (secreto):** Mickey Mouse temprano, Betty Boop y un toque de la Pantera Rosa, con la paleta y el aire de Bendy and the Ink Machine / MOUSE: P.I. For Hire: papel sepia, tinta, un rojo, línea que "hierve", goteo de tinta, cartelas de título, claqueta en el widget y grano de película. Se desbloquea con 5 toques a la mascota o el código Konami y entonces aparece el interruptor Moderno/Retro. Sin temporadas.
+- **Transiciones de cortinilla:** gota/mancha (moderno), iris (retro) y telón entre estilos.
+- **Inicio:** título con animación de entrada, widget Hoy rediseñado, mensajes recientes flotando semitransparentes; se quitó la presentación (queda "Conóceme").
+- **Buzón:** solo nombre y mensaje; los mensajes recientes en bucle con animación según el estilo.
+- **Ruta:** un único botón de versiones (V1 a V4) con menú desplegable.
+- **Redes:** X se reemplaza por Threads (@alexander_jerrard).
+- **Se quitaron** todos los destellos (lens flare), temas personalizados, paletas y la versión pixel art.
+- **Mascota:** gato siamés pequeño con más trucos y menú propio.
+- **Menú de bienvenida** en la primera visita (decoración, claro/oscuro, animaciones, tamaño).
+- **Rendimiento (base Firefox móvil):** sin blur/backdrop-filter, animaciones solo de transform/opacity, CSS del estilo retro cargado solo si se usa, `content-visibility` en secciones; caché `cp-v13`.
+- Pendiente a futuro: el juego web será el proyecto principal; posible cambio de nombre a "Copy's Treasure".
 
 ## v3.7.0 (pre-lanzamiento)
 Paquete grande para probar y corregir antes de la versión 4 (lavado de cara completo).
@@ -100,7 +115,7 @@ Paquete grande para probar y corregir antes de la versión 4 (lavado de cara com
 - **Enlaces cortos** (`public/_redirects`): `/discord`, `/github`, `/youtube`, `/tiktok`, `/instagram`, `/facebook`, `/x`, `/steam`; y una página `/links` con todas las redes.
 - **App instalable** (`manifest.webmanifest`, `sw.js`, iconos): se puede instalar en el móvil o el escritorio y abre sin conexión.
 - **Analítica opcional** de Cloudflare sin cookies (`analyticsToken` en `data/content.js`).
-- **Redes actualizadas:** Discord (servidor «Copy's Place», perfil `_copygato`), GitHub, YouTube, TikTok, Instagram, Facebook, X y Steam. Se retiran Stoat y WhatsApp.
+- **Redes actualizadas:** Discord (servidor «Copy's Place», perfil `_copygato`), GitHub, YouTube, TikTok, Instagram, Facebook, Threads (antes X) y Steam. Se retiran Stoat y WhatsApp.
 - **KAT Bot** pasa a Discord (el repositorio sigue siendo el mismo).
 - **Rendimiento de la versión clásica:** las animaciones se pausan cuando no se ven, las secciones fuera de pantalla no se dibujan hasta acercarse, el gato dejó de consultar su posición cada 0,4 s y las decoraciones pesadas se simplifican.
 - La versión clásica recuerda que la página nació en **Neocities** (nota en el pie de página, solo en la clásica).

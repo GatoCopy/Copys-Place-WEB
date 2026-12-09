@@ -140,6 +140,35 @@
     }
   }
 
+
+  /* ---------- Escenografia de temporada: siluetas planas, estaticas (no cuestan nada) ---------- */
+  var HB = '<path class="a" d="M0 150Q200 86 430 138T830 118T1200 140V220H0Z"/><path class="b" d="M0 192Q300 140 610 186T1200 168V220H0Z"/>';
+  function gift(x, y, w, c, r) { return '<g transform="translate(' + x + ' ' + y + ')"><rect width="' + w + '" height="' + w + '" rx="4" fill="' + c + '"/><rect x="' + (w / 2 - 4) + '" width="8" height="' + w + '" fill="' + r + '"/><rect y="' + (w / 2 - 4) + '" width="' + w + '" height="8" fill="' + r + '"/></g>'; }
+  function tree(x, y, h, c) { return '<g transform="translate(' + x + ' ' + y + ')" fill="' + c + '"><path d="M0 -' + h + 'L' + h * 0.34 + ' -' + h * 0.5 + 'H-' + h * 0.34 + 'Z"/><path d="M0 -' + h * 0.72 + 'L' + h * 0.44 + ' -' + h * 0.18 + 'H-' + h * 0.44 + 'Z"/><rect x="-5" y="-' + h * 0.18 + '" width="10" height="' + h * 0.18 + '" fill="#6b3f22"/></g>'; }
+  function heart(x, y, s, c) { return '<path transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="' + c + '" d="M0 8C-14-4-6-16 0-8 6-16 14-4 0 8Z"/>'; }
+  function cat(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#2a1a3a"><ellipse cx="0" cy="-14" rx="16" ry="14"/><circle cx="0" cy="-36" r="11"/><path d="M-10 -42L-8 -54L-1 -45ZM10 -42L8 -54L1 -45Z"/><path d="M14 -10Q40 -12 34 -34" fill="none" stroke="#2a1a3a" stroke-width="5" stroke-linecap="round"/></g>'; }
+  var SCENE = {
+    xmas: function () { return HB + tree(150, 190, 90, "#1f6b4a") + tree(235, 196, 60, "#2a8159") + tree(1010, 188, 100, "#1f6b4a") + tree(1100, 196, 64, "#2a8159") +
+      '<g transform="translate(860 176)"><circle cy="-8" r="22" fill="#fff"/><circle cy="-38" r="15" fill="#fff"/><circle cx="-5" cy="-41" r="2" fill="#222"/><circle cx="5" cy="-41" r="2" fill="#222"/><path d="M0 -37L14 -34L0 -32Z" fill="#ff8a2a"/><rect x="-16" y="-27" width="32" height="5" fill="#d8283e"/><path d="M-12 -51h24l-4 -12h-16Z" fill="#35254a"/></g>' + gift(420, 176, 26, "#d8283e", "#ffd24a") + gift(452, 184, 18, "#2a8159", "#fff"); },
+    halloween: function () { return HB + '<g fill="#2a1646"><path d="M1040 200V120l-10 -30 14 14 4 -34 6 32 16 -22 -8 28 22 -8 -22 20v80Z"/></g>' +
+      '<g fill="#8c86ad"><path d="M170 200v-46q0-16 16-16t16 16v46Z"/><path d="M270 204v-36q0-14 14-14t14 14v36Z"/><path d="M700 204v-40q0-14 14-14t14 14v40Z"/></g>' +
+      '<g fill="#ff8a1f"><ellipse cx="450" cy="188" rx="26" ry="22"/><ellipse cx="860" cy="192" rx="20" ry="17"/></g><g fill="#4a7a2a"><rect x="447" y="162" width="6" height="8"/><rect x="858" y="171" width="5" height="7"/></g><g fill="#2a1646"><path d="M440 184l5 -7 5 7ZM455 184l5 -7 5 7Z" transform="translate(-6 0)"/></g>'; },
+    newyear: function () { var b = "", i, x = 0, hs = [80, 130, 60, 150, 100, 70, 140, 90, 120, 60, 110, 150, 80, 100]; for (i = 0; i < hs.length; i++) { var w = 70 + (i * 13) % 40; b += '<rect x="' + x + '" y="' + (220 - hs[i]) + '" width="' + w + '" height="' + hs[i] + '" fill="' + (i % 2 ? "#1d2257" : "#141a46") + '"/>'; for (var k = 0; k < 4; k++) b += '<rect x="' + (x + 10 + (k % 2) * 24) + '" y="' + (220 - hs[i] + 14 + Math.floor(k / 2) * 26) + '" width="8" height="12" fill="#ffd24a" opacity="' + (k % 3 ? 0.9 : 0.35) + '"/>'; x += w + 6; } return b; },
+    birthday: function () { return HB + gift(120, 170, 40, "#e5334f", "#ffd24a") + gift(172, 182, 28, "#12a38e", "#fff") + gift(930, 168, 44, "#ffa800", "#e5334f") + gift(990, 184, 26, "#7a5cff", "#ffe9a3") +
+      '<g transform="translate(640 168)"><rect x="-34" y="0" width="68" height="30" rx="6" fill="#ffd3d6"/><rect x="-34" y="-8" width="68" height="14" rx="6" fill="#e5334f"/><rect x="-3" y="-30" width="6" height="22" fill="#12a38e"/><path d="M0 -42q-7 8 0 12q7 -4 0 -12Z" fill="#ffa800"/></g>'; },
+    valentine: function () { return HB + heart(160, 188, 2.2, "#e5334f") + heart(250, 196, 1.4, "#ff8da1") + heart(560, 190, 1.8, "#ff8da1") + heart(930, 186, 2.6, "#e5334f") + heart(1040, 196, 1.5, "#ffd3d6"); },
+    pride: function () { var cs = ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"], r = "", i; for (i = 0; i < 6; i++) r += '<circle cx="880" cy="250" r="' + (230 - i * 20) + '" fill="none" stroke="' + cs[i] + '" stroke-width="20"/>'; return r + HB; },
+    catday: function () { return HB + cat(180, 180, 1) + cat(930, 186, 0.8) + '<path transform="translate(560 196) scale(1.2)" fill="#ff8a2a" d="M0 0q16 -16 34 0q-16 14 -34 0ZM34 0l10 -9v18Z"/>'; },
+    dogday: function () { return HB + '<g transform="translate(900 190)"><rect x="-46" y="-50" width="92" height="52" fill="#c9783a"/><path d="M-56 -48L0 -92L56 -48Z" fill="#9c4f22"/><path d="M-16 2v-30q0 -16 16 -16t16 16v30Z" fill="#2a1a3a"/></g><g transform="translate(240 192) rotate(-14)" fill="#fff3d0"><rect x="-24" y="-5" width="48" height="10" rx="4"/><circle cx="-26" cy="-6" r="7"/><circle cx="-26" cy="6" r="7"/><circle cx="26" cy="-6" r="7"/><circle cx="26" cy="6" r="7"/></g>'; },
+    memorial: function () { return HB + '<g transform="translate(600 196)"><rect x="-12" y="-40" width="24" height="40" rx="3" fill="#e9e3d0"/><path d="M0 -76q-12 16 0 28q12 -12 0 -28Z" fill="#ffd36a"/></g>' + '<circle cx="600" cy="-148" r="0"/>'; }
+  };
+  SCENE.anniversary = SCENE.birthday; SCENE.launch = SCENE.birthday;
+  function buildScene() {
+    var f = SCENE[season]; if (!f || root.getAttribute("data-tema") === "retro") return;
+    var d = el("div", "", '<svg viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" focusable="false">' + f() + "</svg>");
+    d.id = "season-scene"; d.setAttribute("aria-hidden", "true"); var sk = document.getElementById("sky"); if (sk) sk.after(d); else document.body.prepend(d); built.push(d);
+  }
+
   function build() {
     if (built) return;
     built = [];
@@ -256,6 +285,7 @@
       }
     }
 
+    buildScene();
     buildHero(built);
     showBanner();
   }
@@ -325,13 +355,6 @@
       }, 1500);
     }
   }
-
-  /* ---------- Clic en el gato el día del cumpleaños: ¡confeti! ---------- */
-  var art = $("#hero-art");
-  if (art) art.addEventListener("click", function (e) {
-    var cur = root.getAttribute("data-season");
-    if (cur === "birthday" || (cur && C.copy[cur] && C.copy[cur].clickConfetti)) CP.confetti(e.clientX, e.clientY, 70, 2);
-  });
 
   /* ---------- Switch para apagar la decoración ---------- */
   var sw = $("#season-switch"), tog = $("#season-toggle"), lbl = $("#season-label");

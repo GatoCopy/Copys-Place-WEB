@@ -30,14 +30,67 @@
     : "Por ahora los mensajes se guardan solo en este navegador: yo no los recibo.";
   $("#gb-title").textContent = endpoint ? "Lo que has enviado desde aquí" : "Mensajes en este navegador";
 
+  /* Comparte los mensajes con el resto de la pagina (mensajes flotando del inicio) */
+  function publish(items) {
+    CP.msgs = (items || []).map(function (m) { return { name: m.name, text: m.text }; });
+    document.dispatchEvent(new CustomEvent("cp:msgs", { detail: CP.msgs }));
+  }
+
+  /* ---------- Reacciones: botonera bajo cada mensaje (se guardan en este navegador) ---------- */
+  var RX = [["s-heart", "Me encanta"], ["i-pets", "Miau"], ["i-star", "Genial"], ["s-sparkle", "Brilla"]];
+  var rxKey = "cp-reacts", rxMap = {};
+  try { rxMap = JSON.parse(localStorage.getItem(rxKey) || "{}") || {}; } catch (e) { rxMap = {}; }
+  function rxId(m) { return String(m.name || "") + "|" + String(m.text || "").slice(0, 48); }
+  function rxBar(m) {
+    var id = rxId(m), mine = rxMap[id] || [];
+    return '<div class="rx" role="group" aria-label="Reacciones" data-rx="' + esc(id) + '">' + RX.map(function (r, i) {
+      var on = mine.indexOf(i) > -1;
+      return '<button class="rx-b' + (on ? " on" : "") + '" type="button" data-i="' + i + '" aria-pressed="' + on + '" title="' + r[1] + '" aria-label="' + r[1] + '">' +
+        '<svg class="icon" aria-hidden="true"><use href="#' + r[0] + '"/></svg><b>' + (on ? 1 : "") + "</b></button>";
+    }).join("") + "</div>";
+  }
+  CP.reactFx = function (b) {
+    if (CP.reduceMotion || !b.animate) return;
+    var r = b.getBoundingClientRect(), n = CP.lite ? 3 : 6, i;
+    for (i = 0; i < n; i++) {
+      var d = document.createElement("i"); d.setAttribute("aria-hidden", "true"); d.className = "rx-fx";
+      d.style.cssText = "left:" + (r.left + r.width / 2) + "px;top:" + (r.top + r.height / 2) + "px";
+      document.body.appendChild(d);
+      var a = (i / n) * Math.PI * 2 + Math.random(), k = 22 + Math.random() * 18;
+      d.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: "translate(" + Math.cos(a) * k + "px," + (Math.sin(a) * k - 10) + "px) scale(1)", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = (function (x) { return function () { x.remove(); }; })(d);
+    }
+  };
+  list.addEventListener("click", function (e) {
+    var b = e.target.closest(".rx-b"); if (!b) return;
+    var bar = b.closest(".rx"), id = bar.getAttribute("data-rx"), i = +b.dataset.i;
+    var cur = rxMap[id] || [], at = cur.indexOf(i);
+    if (at > -1) cur.splice(at, 1); else cur.push(i);
+    rxMap[id] = cur;
+    try { localStorage.setItem(rxKey, JSON.stringify(rxMap)); } catch (er) {}
+    var on = cur.indexOf(i) > -1;
+    Array.prototype.forEach.call(list.querySelectorAll(".rx"), function (r) {
+      if (r.getAttribute("data-rx") !== id) return;
+      var x = r.querySelector('.rx-b[data-i="' + i + '"]');
+      x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); x.lastChild.textContent = on ? 1 : "";
+      if (on) { x.classList.remove("pop"); void x.offsetWidth; x.classList.add("pop"); }
+    });
+    if (on && CP.reactFx) CP.reactFx(b);
+  });
+
   /* ---------- Modo servidor (Cloudflare) ---------- */
   function serverItem(m) {
     return '<div class="msg-item"><div class="msg-avatar" aria-hidden="true">' + esc((m.name || "?").charAt(0).toUpperCase()) + "</div>" +
       '<div><div class="msg-meta"><b>' + esc(m.name) + "</b><time>" + esc(ago(m.t)) + "</time></div>" +
-      '<p class="msg-text">' + esc(m.text) + "</p></div></div>";
+      '<p class="msg-text">' + esc(m.text) + "</p>" + rxBar(m) + "</div></div>";
   }
   function renderServer(items) {
-    list.innerHTML = items.length ? items.map(serverItem).join("") : emptyHTML();
+    publish(items);
+    if (!items.length) { list.innerHTML = emptyHTML(); return; }
+    /* Tablon en bucle: la lista se duplica y se desliza sin fin (se detiene al tocarla) */
+    var h = items.map(serverItem).join("");
+    list.classList.toggle("loop", items.length > 2);
+    list.style.setProperty("--dur", Math.max(14, items.length * 6) + "s");
+    list.innerHTML = items.length > 2 ? '<div class="msg-track">' + h + h + "</div>" : h;
   }
   function loadTurnstile() {
     var key = cfg.turnstileSiteKey;
@@ -84,7 +137,7 @@
     return '<div class="msg-item" data-id="' + m.id + '">' +
       '<div class="msg-avatar" aria-hidden="true">' + esc((m.name || "?").charAt(0).toUpperCase()) + "</div>" +
       '<div><div class="msg-meta"><b>' + esc(m.name) + "</b><time>" + esc(ago(m.t)) + "</time></div>" +
-      '<p class="msg-text">' + esc(m.text) + "</p></div>" +
+      '<p class="msg-text">' + esc(m.text) + "</p>" + rxBar(m) + "</div>" +
       '<button class="icon-btn rip" type="button" data-del aria-label="Borrar este mensaje">' + CP.icon("delete") + "</button></div>";
   }
   function emptyHTML() {
@@ -92,6 +145,7 @@
   }
   function render() {
     var arr = load();
+    publish(arr.slice().reverse());
     list.innerHTML = arr.length ? arr.slice().reverse().map(itemHTML).join("") : emptyHTML();
   }
   render();

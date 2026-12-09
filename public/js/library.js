@@ -81,6 +81,7 @@
   CP.registerType("feed", function (sec, body) {
     var items = CP.dataOf(sec);
     if (!items.length) {
+      if (CP.versionsPop) CP.versionsPop(body);
       body.appendChild(CP.empty("Aún no hay avances", "Cuando tenga algo que enseñar (un boceto, un fragmento, una idea), aparecerá aquí."));
       return;
     }
@@ -101,6 +102,7 @@
     }).join("") + "</ol>" +
       (items.length > VISIBLE ? '<div class="more-row"><button class="btn btn-tonal rip" type="button" id="feed-more">Mostrar anteriores' + icon("keyboard_arrow_down") + "</button></div>" : "");
 
+    if (CP.versionsPop) CP.versionsPop(body);
     body.addEventListener("click", function (e) {
       var p = e.target.closest("[data-project]");
       if (p) { CP.openProject(p.dataset.project); return; }

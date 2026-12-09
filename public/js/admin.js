@@ -111,7 +111,7 @@
       boot().then(function (okk) { go.classList.remove("is-busy"); if (!okk && !st.textContent) st.textContent = "No se pudo entrar."; });
     } },
       h("div", { class: "logo" }, ic("pet", "lg")),
-      h("h1", { text: "Panel de Copy's Place" }),
+      h("h1", {}, "Panel de ", h("span", { class: "w1", text: "Copy's" }), " ", h("span", { class: "w2", text: "Place" })),
       h("p", { class: "muted", text: "Escribe la contraseña del panel para editar el contenido del sitio." }),
       h("div", { class: "field" }, h("label", { for: "tok", text: "Contraseña" }), inp),
       h("label", { class: "check" }, keep, "Mantener la sesión en este dispositivo"),
@@ -309,7 +309,7 @@
       tabs.appendChild(h("button", { class: "tab", type: "button", role: "tab", id: "tab-" + t[0], "data-v": t[0], "aria-selected": "false", onclick: function () { go(t[0]); } }, ic(t[2]), h("span", { text: t[1] }), h("span", { class: "badge", hidden: true, id: "bd-" + t[0] })));
     });
     var side = h("nav", { class: "side", "aria-label": "Panel" },
-      h("div", { class: "brand" }, h("div", { class: "logo" }, ic("pet")), h("div", {}, "Copy's Place", h("small", { text: "Panel de control" }))),
+      h("div", { class: "brand" }, h("div", { class: "logo" }, ic("pet")), h("div", {}, h("span", { class: "w1", text: "Copy's" }), " ", h("span", { class: "w2", text: "Place" }), h("small", { text: "Panel de control" }))),
       tabs, h("div", { class: "sp" }),
       h("div", { class: "foot" }, btn("Ver el sitio", { cls: "outline sm", icon: "open_in_new", on: function () { window.open("/", "_blank", "noopener"); } }), btn("Cambiar tema", { cls: "ghost sm", icon: "visibility", on: setTheme }), btn("Salir", { cls: "ghost sm", icon: "logout", on: function () { logout(); } })));
     var top = h("header", { class: "top" }, h("h1", { id: "ttl", tabindex: "-1" }), h("span", { class: "grow" }),

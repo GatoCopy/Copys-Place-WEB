@@ -2,7 +2,7 @@
    Copy's Place — CALENDARIO DE TEMPORADAS
    Se ejecuta ANTES de que la página se pinte (por eso va en el <head>)
    y decide qué temporada está activa según la fecha de HOY del visitante.
-   Solo afecta a la versión MODERNA: la clásica nunca se disfraza.
+   Solo afecta al estilo moderno: el retro (anos 20) nunca se disfraza.
 
    Cómo editarlo:
    - "seasons": reglas por orden de prioridad (gana la primera que coincida).
@@ -219,6 +219,7 @@
   C.preview = preview;
   if (id) {
     root.setAttribute("data-season-auto", id);                  // la que corresponde por fecha
-    if (!off || preview) root.setAttribute("data-season", id);  // la que se está mostrando
+    /* Las temporadas son solo del estilo moderno */
+    if ((!off || preview) && root.dataset.tema !== "retro") root.setAttribute("data-season", id);
   }
 })();

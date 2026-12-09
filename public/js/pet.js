@@ -202,69 +202,21 @@
     return svg;
   }
 
-  /* ---------- 3. Dibujo pixel art (versión clásica) ---------- */
-  function segDist(px, py, a, b) {
-    var dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
-    var t = l2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / l2)) : 0;
-    return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
-  }
-  function inTri(px, py, p) {
-    function sg(a, b, c) { return (a[0] - c[0]) * (b[1] - c[1]) - (b[0] - c[0]) * (a[1] - c[1]); }
-    var q = [px, py], d1 = sg(q, p[0], p[1]), d2 = sg(q, p[1], p[2]), d3 = sg(q, p[2], p[0]);
-    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
-  }
-  function hit(s, x, y, frame) {
-    if (s.t === "e") { var dx = (x - s.cx) / s.rx, dy = (y - s.cy) / s.ry; return dx * dx + dy * dy <= 1; }
-    if (s.t === "t") return inTri(x, y, s.p);
-    if (s.t === "l") return segDist(x, y, s.a, s.b) <= s.w / 2;
-    var ang = (frame ? (s.ph ? 1 : -1) : (s.ph ? -1 : 1)) * 0.48;      // pata: dos fotogramas
-    var end = [s.hip[0] + Math.sin(ang) * s.len, s.hip[1] + Math.cos(ang) * s.len];
-    return segDist(x, y, s.hip, end) <= s.r;
-  }
-  function pixelGroup(cls, shapes, frame) {
-    var g = svgEl("g", { "class": cls }), cols = Math.round(VW / CELL), rows = Math.round(VH / CELL);
-    for (var cy = 0; cy < rows; cy++) {
-      var run = null;
-      for (var cx = 0; cx <= cols; cx++) {
-        var c = null;
-        if (cx < cols) {
-          var x = cx * CELL + CELL / 2, y = cy * CELL + CELL / 2;
-          for (var i = shapes.length - 1; i >= 0; i--) {
-            var s = shapes[i];
-            if (hit(s, x, y, frame)) { c = s.c; break; }
-          }
-        }
-        if (run && run.c !== c) {
-          g.appendChild(svgEl("rect", { "class": run.c, x: run.x * CELL, y: cy * CELL, width: (cx - run.x) * CELL, height: CELL }));
-          run = null;
-        }
-        if (c && !run) run = { c: c, x: cx };
-      }
-    }
-    return g;
-  }
-  function buildPixel() {
-    var svg = svgEl("svg", { "class": "px", viewBox: "0 0 " + VW + " " + VH, "shape-rendering": "crispEdges", "aria-hidden": "true" });
-    svg.appendChild(pixelGroup("v-sit", POSES.sit.shapes, 0));
-    svg.appendChild(pixelGroup("v-walk wa", POSES.walk.shapes, 0));
-    svg.appendChild(pixelGroup("v-walk wb", POSES.walk.shapes, 1));
-    svg.appendChild(pixelGroup("v-sleep", POSES.sleep.shapes, 0));
-    return svg;
-  }
-
-  /* ---------- 4. Elemento de la mascota ---------- */
+  /* ---------- 3. Elemento de la mascota ---------- */
   var el = null, flip = null, bubble = null, bubbleTimer = 0;
   var x = 0, y = 0, vy = 0, face = 1, state = "sit";
   var target = 0, last = 0, raf = 0, idleTimer = 0, lastTouch = 0, mouseX = -1, lookAt = 0;
   var drag = null, count = parseInt(CP.store.get("cp-pet-count"), 10) || 0, purrTimer = 0;
   var still = CP.reduceMotion;
+  var sw = CP.$("#pet-switch"), tog = CP.$("#pet-toggle"), enabled = true;
+  var combo = 0, lastTap = 0, trickT = 0, holdT = 0, menuT = 0, holding = false, menu = null;
 
   function W() { return innerWidth <= 640 ? 72 : 108; }
   function H() { return W() * VH / VW; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   function place() { el.style.transform = "translate3d(" + x.toFixed(1) + "px," + (-y).toFixed(1) + "px,0)"; }
-  function setState(s) { state = s; el.setAttribute("data-s", s); }
+  function setState(s) { state = s; el.setAttribute("data-s", s); if (s === "sleep" && CP.ach && CP.ach.unlock) CP.ach.unlock("sleep"); }
   function setFace(f) { face = f; flip.style.transform = f < 0 ? "scaleX(-1)" : ""; }
   function clampX(v) { return Math.max(4, Math.min(innerWidth - W() - 4, v)); }
 
@@ -340,6 +292,8 @@
     CP.store.set("cp-pet-count", String(count)); if (CP.ach) CP.ach.check();
     el.title = "Tus caricias: " + count + (globalTotal != null ? " · Del mundo: " + globalTotal : "");
     queue();
+    document.dispatchEvent(new CustomEvent("cp:pet", { detail: { el: el, count: count } }));
+    var nowT = performance.now(); combo = nowT - lastTap < 520 ? combo + 1 : 1; lastTap = nowT;
     var msg;
     if (quiet()) { setState("sit"); msg = QUIET[Math.floor(Math.random() * QUIET.length)]; }
     else if (state === "sleep") { setState("sit"); msg = "¡Mrrp! Estaba soñando…"; }
@@ -348,6 +302,7 @@
     else if (count % 25 === 0) msg = "¡" + count + " caricias! Eres mi favorito.";
     else msg = PURRS[Math.floor(Math.random() * PURRS.length)];
     say(msg);
+    if (!quiet() && state !== "sleep") { if (combo === 2) trick("hop"); else if (combo === 4) trick("spin"); else if (combo >= 6) trick("roll"); }
     hearts(quiet() ? 2 : state === "walk" ? 2 : 4);
     el.classList.add("purr");
     clearTimeout(purrTimer);
@@ -360,6 +315,60 @@
     }
     if (state === "walk") { stopMotion(); setState("sit"); }
     scheduleIdle(quiet() ? 7000 : 2500);
+  }
+
+  /* ---------- Trucos y reacciones ---------- */
+  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf"];
+  var TMS = { hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
+  var TSAY = { hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
+  var TSAY_DOG = { hop: ["¡Guau!", "¡Boing!"], spin: ["¡Me persigo la cola!"], wiggle: ["*mueve la cola*"], stretch: ["*se estira*"], groom: ["*se rasca*"], shock: ["¡Guau!"], roll: ["*rueda*"], wave: ["¡Hola!"], loaf: ["*se echa*"] };
+  function trick(name, quietly) {
+    if (!el || still || state === "held" || state === "fall" || state === "walk" || quiet()) return false;
+    if (state === "sleep") return false;
+    TRICKS.forEach(function (t) { el.classList.remove("t-" + t); });
+    void el.offsetWidth;
+    el.classList.add("t-" + name);
+    if (!quietly) { var L = (DOGM ? TSAY_DOG : TSAY)[name] || []; if (L.length && Math.random() < 0.7) say(L[Math.floor(Math.random() * L.length)], 1500); }
+    clearTimeout(trickT);
+    trickT = setTimeout(function () { el && el.classList.remove("t-" + name); }, TMS[name] || 900);
+    return true;
+  }
+
+  /* Menu pequeno de la mascota: aparece con un clic derecho o manteniendo pulsado */
+  function closeMenu() { if (menu) { menu.remove(); menu = null; } document.removeEventListener("pointerdown", outside, true); document.removeEventListener("keydown", menuKey, true); }
+  function outside(e) { if (menu && !menu.contains(e.target) && !el.contains(e.target)) closeMenu(); }
+  function menuKey(e) { if (e.key === "Escape") { closeMenu(); if (el) el.focus(); } }
+  function setEnabled(v) {
+    enabled = v;
+    if (tog) tog.setAttribute("aria-checked", String(v));
+    CP.store.set("cp-pet-off", v ? "0" : "1");
+    if (v) create(); else destroy();
+  }
+  function openMenu() {
+    if (!el) return;
+    closeMenu();
+    menu = document.createElement("div");
+    menu.className = "pet-menu"; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", "Opciones de la mascota");
+    var items = [
+      ["Hacer un truco", "star", function () { trick(TRICKS[Math.floor(Math.random() * 6)]); }],
+      [state === "sleep" ? "Despertar" : "Dormir", "bedtime", function () { if (state === "sleep") { setState("sit"); say("¡Mrrp! Ya desperté.", 1500); } else { stopMotion(); setState("sleep"); scheduleIdle(12000); } }],
+      ["Jugar Nueve Vidas", "sports_esports", function () { location.href = "/juego/"; }],
+      ["Ocultar mascota", "visibility_off", function () { setEnabled(false); if (CP.toast) CP.toast("Mascota oculta. Puedes volver a activarla en el menú, en Apariencia.", 4200); }]
+    ];
+    items.forEach(function (it) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "menuitem");
+      b.innerHTML = (CP.icon ? CP.icon(it[1]) : "") + "<span>" + it[0] + "</span>";
+      b.addEventListener("click", function () { closeMenu(); it[2](); });
+      menu.appendChild(b);
+    });
+    document.body.appendChild(menu);
+    var r = el.getBoundingClientRect(), mw = menu.offsetWidth, mh = menu.offsetHeight;
+    var left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2));
+    var top = r.top - mh - 8; if (top < 8) top = r.bottom + 8;
+    menu.style.left = left + "px"; menu.style.top = top + "px";
+    var f = menu.querySelector("button"); if (f) f.focus({ preventScroll: true });
+    setTimeout(function () { document.addEventListener("pointerdown", outside, true); document.addEventListener("keydown", menuKey, true); }, 0);
   }
 
   /* ---------- Movimiento ---------- */
@@ -420,8 +429,9 @@
       scheduleIdle(9000);
       return;
     }
-    if (!still && r < 0.62) { if (walkTo(rnd(8, innerWidth - W() - 8))) return; }
-    else if (r < 0.8) setFace(-face);
+    if (!still && r < 0.5) { if (walkTo(rnd(8, innerWidth - W() - 8))) return; }
+    else if (r < 0.7) { trick(["stretch", "groom", "wiggle", "loaf", "wave"][Math.floor(Math.random() * 5)]); scheduleIdle(rnd(3200, 6000)); return; }
+    else if (r < 0.82) setFace(-face);
     scheduleIdle();
   }
 
@@ -441,14 +451,24 @@
   /* ---------- Arrastrar y soltar ---------- */
   function onDown(e) {
     if (e.button > 0) return;
-    drag = { sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
+    drag = { sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId, menu: false };
     try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    closeMenu();
+    clearTimeout(holdT); clearTimeout(menuT);
+    holdT = setTimeout(function () {
+      if (!drag || drag.moved || !el) return;
+      holding = true; lastTouch = performance.now(); el.classList.add("purr-hold");
+      if (state === "sleep") setState("sit");
+      say(DOGM ? "¡Guau!" : "Prrrrr…", 1400); hearts(2);
+    }, 380);
+    menuT = setTimeout(function () { if (drag && !drag.moved) { drag.menu = true; el.classList.remove("purr-hold"); holding = false; openMenu(); } }, 1200);
   }
   function onMove(e) {
     if (!drag) return;
     if (!drag.moved) {
       if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 7) return;
       drag.moved = true;
+      clearTimeout(holdT); clearTimeout(menuT); holding = false; el.classList.remove("purr-hold");
       stopMotion();
       clearTimeout(idleTimer);
       setState("held");
@@ -461,17 +481,20 @@
   }
   function onUp(e) {
     if (!drag) return;
-    var moved = drag.moved;
+    var moved = drag.moved, wasMenu = drag.menu, wasHold = holding;
+    clearTimeout(holdT); clearTimeout(menuT); holding = false; el.classList.remove("purr-hold");
     try { el.releasePointerCapture(drag.id); } catch (err) {}
     drag = null;
     el.classList.remove("dragging");
     lastTouch = performance.now();
-    if (!moved) { petIt(); return; }
+    if (wasMenu) return;
+    if (!moved) { petIt(); if (wasHold) hearts(3); return; }
     if (still || y < 1) { y = 0; setState("sit"); place(); scheduleIdle(1500); return; }
     vy = 0; setState("fall"); startLoop();
   }
   function onKey(e) {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); petIt(); }
+    if (e.key === "Enter" && e.shiftKey || e.key === "ContextMenu" || e.key === "F10" && e.shiftKey) { e.preventDefault(); openMenu(); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); petIt(); }
   }
 
   /* ---------- Crear / quitar ---------- */
@@ -484,7 +507,7 @@
     el.title = count ? "Tus caricias: " + count : "Acarícialo";
     pets("GET").then(setTotal);
     flip = document.createElement("div"); flip.className = "flip";
-    flip.appendChild(buildVector()); flip.appendChild(buildPixel());
+    flip.appendChild(buildVector());
     bubble = document.createElement("div"); bubble.className = "pet-bubble";
     bubble.setAttribute("aria-live", "polite");
     var z = document.createElement("div"); z.className = "pet-zzz";
@@ -496,6 +519,7 @@
     el.addEventListener("pointerup", onUp);
     el.addEventListener("pointercancel", onUp);
     el.addEventListener("keydown", onKey);
+    el.addEventListener("contextmenu", function (e) { e.preventDefault(); openMenu(); });
     el.addEventListener("dragstart", function (e) { e.preventDefault(); });
 
     lastTouch = performance.now();
@@ -510,6 +534,7 @@
   function destroy() {
     clearTimeout(idleTimer); clearTimeout(bubbleTimer); stopMotion();
     if (el) el.remove();
+    closeMenu(); clearTimeout(trickT); clearTimeout(holdT); clearTimeout(menuT);
     el = flip = bubble = null; drag = null;
   }
 
@@ -520,21 +545,41 @@
     place();
   });
 
+
+  /* ---------- Reacciones al entorno ---------- */
+  if ("MutationObserver" in window) {
+    new MutationObserver(function () {
+      if (!el || state === "held" || state === "fall") return;
+      var dark = root.getAttribute("data-theme") === "dark";
+      if (state === "sleep") return;
+      trick("shock", true);
+      say(DOGM ? "¡Guau!" : (dark ? "Ya es de noche… mrrp." : "¡Qué luz! Mis ojos."), 1900);
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+  /* A veces le da curiosidad lo que tocas en la pagina */
+  document.addEventListener("click", function (e) {
+    if (!el || still || quiet() || state !== "sit" || el.contains(e.target) || (menu && menu.contains(e.target))) return;
+    if (Math.random() < 0.14 && walkTo(e.clientX - W() / 2)) say(DOGM ? "¿Qué es eso?" : "¿Qué hay ahí?", 1500);
+  }, { passive: true });
+  /* Saludo segun la hora al aparecer */
+  function greet() {
+    if (!el || quiet() || state === "sleep") return;
+    var h = new Date().getHours();
+    var m = h < 6 ? "¿Despierto a esta hora? Mrrp." : h < 12 ? "¡Buenos días!" : h < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
+    if (DOGM) m = "¡Guau! ¡Hola!";
+    setTimeout(function () { if (el && state !== "held") say(m, 2200); }, 3200);
+  }
+
   /* ---------- Interruptor del pie de página ---------- */
-  var sw = CP.$("#pet-switch"), tog = CP.$("#pet-toggle");
-  var enabled = CP.store.get("cp-pet-off") !== "1";
+  /* (sw y tog se declaran arriba) */
+  enabled = CP.store.get("cp-pet-off") !== "1";
   if (sw && tog) {
     sw.hidden = false;
     tog.setAttribute("aria-checked", String(enabled));
-    tog.addEventListener("click", function () {
-      enabled = !enabled;
-      tog.setAttribute("aria-checked", String(enabled));
-      CP.store.set("cp-pet-off", enabled ? "0" : "1");
-      if (enabled) create(); else destroy();
-    });
+    tog.addEventListener("click", function () { setEnabled(!enabled); });
   }
   CP.pet = {
-    say: say, pet: petIt, walkTo: walkTo,
+    say: say, pet: petIt, walkTo: walkTo, trick: trick, menu: openMenu, enable: setEnabled,
     /* El gato grande del inicio también cuenta: suma a tus caricias y al contador global */
     tick: function () {
       count++;
@@ -543,5 +588,5 @@
     },
     total: function () { return globalTotal; }
   };       // por si quieres controlarlo desde otro script
-  if (enabled) create();
+  if (enabled) { create(); greet(); }
 })();

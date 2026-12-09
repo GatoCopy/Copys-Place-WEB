@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE; if (!CP || !S) return;
-  var $ = CP.$, $$ = CP.$$, base = "Copy's Place V3", secs = S.sections || [];
+  var $ = CP.$, $$ = CP.$$, base = "Copy's Place V4", secs = S.sections || [];
   var body = document.body, cur = "";
 
   /* ---------- Sección actual → hash y título ---------- */

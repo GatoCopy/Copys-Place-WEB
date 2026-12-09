@@ -1,7 +1,7 @@
 /* ==========================================================
    Copy's Place — Secciones
    Registro de tipos de sección + los tipos básicos:
-   updates (slider), projects, gallery, about, mailbox.
+   updates (slider), projects, gallery, mailbox.
    Los tipos libros / avances / tarjetas están en library.js.
 
    Para inventar un tipo nuevo:
@@ -238,41 +238,6 @@
     });
   });
 
-  /* ---------- about: tarjeta compacta + mini ventana con la biografía ---------- */
-  CP.registerType("about", function (sec, body) {
-    var social = S.social || [], ab = $("#ab"), abBody = $("#ab-body");
-    var first = (S.bio || [])[0] || "";
-    body.innerHTML =
-      '<div class="about-mini card reveal">' +
-      '<div class="avatar"><svg aria-hidden="true"><use href="#cat-mark"/></svg></div>' +
-      '<div class="am-text"><h3 class="title-lg">' + esc(S.fullName) + '</h3><p class="muted">' + esc(S.role) + "</p></div>" +
-      '<div class="am-actions"><button class="btn btn-filled rip" type="button" id="ab-open" aria-haspopup="dialog">' + icon("person") + "Conóceme</button>" +
-      '<div class="am-social">' + social.slice(0, 5).filter(function (s) { return s.url && s.url !== "#"; }).map(function (s) {
-        return '<a class="icon-btn tonal rip" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + icon(s.icon || "link") + "</a>";
-      }).join("") + "</div></div></div>";
-
-    function open() {
-      abBody.innerHTML =
-        '<div class="dialog-head"><div class="avatar sm"><svg aria-hidden="true"><use href="#cat-mark"/></svg></div>' +
-        '<div><h3 id="ab-title">' + esc(S.fullName) + '</h3><p class="muted label" style="margin-top:4px">' + esc(S.role) + "</p></div>" +
-        '<button class="icon-btn rip" type="button" data-close aria-label="Cerrar">' + icon("close") + "</button></div>" +
-        '<div class="about-text">' + (S.bio || []).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</div>" +
-        '<div class="skills chip-row">' + (S.skills || []).map(function (t) { return '<span class="chip plain static">' + esc(t) + "</span>"; }).join("") + "</div>" +
-        '<h4 class="title-md" style="margin-top:4px">Encuéntrame</h4><div class="links">' +
-        social.map(function (s) {
-          var live = s.url && s.url !== "#";
-          var inner = '<span class="lead-ico">' + icon(s.icon || "link") + "</span><span>" + esc(s.name) + (s.note ? "<small>" + esc(s.note) + "</small>" : "") + "</span>";
-          return live
-            ? '<a class="tile rip" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + inner + icon("open_in_new", "tail") + "</a>"
-            : '<div class="tile" style="opacity:.6">' + inner + '<span class="chip static" style="margin-left:auto">Pronto</span></div>';
-        }).join("") + "</div>";
-      CP.openDialog(ab);
-    }
-    $("#ab-open").addEventListener("click", open);
-    ab.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) CP.closeDialog(ab); });
-    if (location.hash === "#acerca-bio") open();
-  });
-
   /* ---------- mailbox: buzón (la lógica está en guestbook.js) ---------- */
   CP.registerType("mailbox", function (sec, body) {
     body.innerHTML =
@@ -286,7 +251,7 @@
       '<div id="gb-ts" class="ts-box"></div>' +
       '<p class="note">' + icon("pets") + '<span id="gb-note"></span></p>' +
       '<button class="btn btn-filled btn-lg rip" type="submit" id="gb-send"><span class="btn-label">Enviar mensaje</span>' + icon("send") + "</button>" +
-      '</form></div><div class="card reveal" style="--d:1"><h3 class="title-md" id="gb-title">Mensajes en este navegador</h3>' +
+      '</form></div><div class="card reveal wall" style="--d:1"><h3 class="title-md" id="gb-title">Mensajes en este navegador</h3>' +
       '<div class="msgs" id="gb-list" aria-live="polite"></div></div></div>';
   });
 })();

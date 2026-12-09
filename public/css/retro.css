@@ -1,0 +1,193 @@
+/* ==========================================================
+   Copy's Place - Estilo retro (dibujos animados de los anos 20)
+   Parte de la misma base cartoon del estilo moderno (cartoon.css): conserva sus
+   contornos y sombras duras, pero con papel crema, tinta negra y un rojo
+   desvaido, marcos dobles, tipografia de cartel (Limelight), grano de pelicula
+   y animaciones "a saltos" (steps). Se carga solo cuando esta desbloqueado y activo.
+   ========================================================== */
+@font-face { font-family: "Limelight"; src: url("../assets/fonts/limelight-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+html[data-tema="retro"] {
+  --primary: #a3281c; --on-primary: #fbf1d8; --primary-container: #ecd9a8; --on-primary-container: #2a1a10;
+  --secondary: #3d3226; --on-secondary: #fbf1d8; --secondary-container: #dccfb0; --on-secondary-container: #17120e;
+  --tertiary: #5a6a4a; --on-tertiary: #fbf1d8; --tertiary-container: #d7d3a8; --on-tertiary-container: #1d2412;
+  --surface: #efe3c4; --on-surface: #17120e; --on-surface-variant: #4a3d2e;
+  --surface-container-lowest: #f8efd6; --surface-container-low: #eadcb8; --surface-container: #e4d4ab; --surface-container-high: #dccb9f; --surface-container-highest: #d3c093;
+  --outline: #5c4a36; --outline-variant: #bba982;
+  --shadow-1: 0 2px 0 rgba(23, 18, 14, 0.5); --shadow-2: 0 3px 0 rgba(23, 18, 14, 0.55); --shadow-3: 0 5px 0 rgba(23, 18, 14, 0.6);
+  --ink: #17120e; --ol: #17120e; --sh: #17120e; --olw: 3px; --shx: 4px;
+  --font-display: "Limelight", "Fraunces", Georgia, serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-body: "Fraunces", Georgia, serif;
+  --r-xs: 2px; --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 14px;
+}
+html[data-tema="retro"][data-theme="dark"] {
+  --primary: #e0a46a; --on-primary: #17120e; --primary-container: #4a3524; --on-primary-container: #efe3c4;
+  --secondary: #d8c9a8; --on-secondary: #17120e; --secondary-container: #3a2f24; --on-secondary-container: #efe3c4;
+  --tertiary: #a8b58a; --on-tertiary: #17120e; --tertiary-container: #333a24; --on-tertiary-container: #e6e3bc;
+  --surface: #17120e; --on-surface: #efe3c4; --on-surface-variant: #cdbf9f;
+  --surface-container-lowest: #100c09; --surface-container-low: #1e1812; --surface-container: #261e16; --surface-container-high: #30261c; --surface-container-highest: #3a2e22;
+  --outline: #9a8a6c; --outline-variant: #4a3d2e;
+  --shadow-1: 0 2px 0 #000; --shadow-2: 0 3px 0 #000; --shadow-3: 0 5px 0 #000;
+  --ink: #efe3c4; --ol: #efe3c4; --sh: #000;
+}
+@media (max-width: 700px) { html[data-tema="retro"] { --olw: 2px; --shx: 3px; } }
+
+/* ---------- Base: papel con grano suave y tipografia de cartel ---------- */
+html[data-tema="retro"] body { font-weight: 400; }
+html[data-tema="retro"] :is(h1, h2, h3, .display, .headline, .brand, .hm-t h2) { font-family: var(--font-display); font-weight: 400; letter-spacing: 0.01em; }
+html[data-tema="retro"] .hero-copy h1 { font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.02; text-shadow: 3px 3px 0 color-mix(in srgb, var(--primary) 55%, transparent); }
+html[data-tema="retro"] .hero-copy h1 em { font-style: normal; color: var(--primary); }
+html[data-tema="retro"] .overline { font-family: var(--font-body); font-style: italic; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.72rem; color: var(--primary); }
+html[data-tema="retro"] .overline::before { content: "\2605"; width: auto; height: auto; background: none; -webkit-mask: none; mask: none; opacity: 1; margin-right: 0.5em; vertical-align: baseline; }
+
+/* ---------- Marcos dobles de cartel en tarjetas ---------- */
+html[data-tema="retro"] :is(.card, .project, .tile, .strip-card, .hero-card, .rt-card, .rt-ver-card, .tl-card, .book, .msg-item, .slide, .pn-q, .pn-acc) {
+  border: var(--olw) solid var(--ol); border-radius: 6px; box-shadow: inset 0 0 0 3px var(--surface-container-low), inset 0 0 0 4.5px var(--ol), var(--shx) var(--shx) 0 var(--sh); }
+html[data-tema="retro"] .hero-card { --hc-bg: #17120e; --hc-fg: #efe3c4; --hc-acc: #e0a46a; box-shadow: inset 0 0 0 3px #17120e, inset 0 0 0 4.5px #efe3c4, var(--shx) var(--shx) 0 var(--sh); }
+html[data-tema="retro"][data-theme="dark"] .hero-card { --hc-bg: #efe3c4; --hc-fg: #17120e; --hc-acc: #a3281c; box-shadow: inset 0 0 0 3px #efe3c4, inset 0 0 0 4.5px #17120e, var(--shx) var(--shx) 0 var(--sh); }
+html[data-tema="retro"] .band { border-block: var(--olw) double var(--ol); border-block-width: 6px; }
+html[data-tema="retro"] .section-head h2 { display: inline-block; padding: 0 0.1em; background: none; border: 0; box-shadow: none; }
+html[data-tema="retro"] .section-head h2::after { content: ""; display: block; height: 6px; margin-top: 6px; background: linear-gradient(var(--ol), var(--ol)) 0 0 / 100% 2px no-repeat, linear-gradient(var(--ol), var(--ol)) 0 4px / 100% 2px no-repeat; width: 100%; }
+html[data-tema="retro"] .chip { border: 2px solid var(--ol); border-radius: 3px; font-variant: small-caps; letter-spacing: 0.06em; }
+html[data-tema="retro"] .avatar { border: var(--olw) solid var(--ol); box-shadow: 3px 3px 0 var(--sh); }
+
+/* ---------- Botones: rectangulos de imprenta que se hunden ---------- */
+html[data-tema="retro"] .btn { border: var(--olw) solid var(--ol); border-radius: 4px; font-family: var(--font-display); letter-spacing: 0.04em; box-shadow: 3px 3px 0 var(--sh); transition: transform 0.12s steps(2, end), box-shadow 0.12s steps(2, end); }
+html[data-tema="retro"] .btn-filled { background: var(--primary); color: var(--on-primary); }
+html[data-tema="retro"] .btn-tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+html[data-tema="retro"] .btn-text { border-color: transparent; box-shadow: none; }
+html[data-tema="retro"] .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--sh); }
+html[data-tema="retro"] .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--sh); }
+html[data-tema="retro"] .btn-text:hover { background: var(--primary-container); border-color: var(--ol); }
+html[data-tema="retro"] .icon-btn { border: 2px solid var(--ol); border-radius: 50%; box-shadow: 2px 2px 0 var(--sh); }
+html[data-tema="retro"] .fab { border: var(--olw) solid var(--ol); border-radius: 50%; box-shadow: 3px 3px 0 var(--sh); }
+@media (hover: hover) {
+  html[data-tema="retro"] :is(.card.lift, .project, .tile, .strip-card, .book, .rt-card, .slide) { transition: transform 0.14s steps(2, end); }
+  html[data-tema="retro"] :is(.card.lift, .project, .tile, .strip-card, .book, .rt-card, .slide):hover { transform: translate(-2px, -2px); }
+}
+
+/* ---------- Barra, dock, panel, formularios ---------- */
+html[data-tema="retro"] .appbar { border-bottom: 4px double var(--ol); background: color-mix(in srgb, var(--surface) 92%, transparent); }
+html[data-tema="retro"] .brand { font-size: 1.15rem; }
+html[data-tema="retro"] :is(.nav a, .nav-pill, .dock-item) { font-family: var(--font-display); letter-spacing: 0.03em; }
+html[data-tema="retro"] :is(.nav a[aria-current="page"], .nav a.active, .nav-pill) { border: 2px solid var(--ol); border-radius: 3px; background: var(--primary); color: var(--on-primary); }
+html[data-tema="retro"] .dock { border: var(--olw) solid var(--ol); border-radius: 8px; box-shadow: 0 4px 0 var(--sh); }
+html[data-tema="retro"] .dock-item[aria-current="true"] { background: var(--primary); color: var(--on-primary); border-radius: 4px; }
+html[data-tema="retro"] .dialog { border: var(--olw) solid var(--ol); border-radius: 8px; box-shadow: 6px 6px 0 var(--sh), inset 0 0 0 4px var(--surface), inset 0 0 0 5.5px var(--ol); }
+html[data-tema="retro"] .drawer { border-right: var(--olw) solid var(--ol); }
+html[data-tema="retro"] .snackbar { border: var(--olw) solid var(--ol); border-radius: 4px; box-shadow: 4px 4px 0 var(--sh); }
+html[data-tema="retro"] .field input, html[data-tema="retro"] .field textarea { border: var(--olw) solid var(--ol); border-radius: 4px; background: var(--surface-container-lowest); }
+html[data-tema="retro"] .field input:focus, html[data-tema="retro"] .field textarea:focus { outline: none; box-shadow: 3px 3px 0 var(--primary); }
+html[data-tema="retro"] .aviso { background: var(--ink); color: var(--surface); border-bottom: 4px double var(--surface); font-style: italic; }
+html[data-tema="retro"] .tp { border: 2px solid var(--ol); border-radius: 999px; }
+
+/* ---------- Inicio y entradas a saltos ---------- */
+html[data-tema="retro"] .hero::before, html[data-tema="retro"] .hero::after { display: none; }
+html[data-tema="retro"].js .reveal { transform: translateY(14px); transition: opacity 0.3s steps(3, end), transform 0.3s steps(3, end); }
+html[data-tema="retro"].js .reveal.in { transform: none; }
+@keyframes cpRetroBounce { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-4px) scaleY(1.04); } }
+html[data-tema="retro"]:not(.calm):not(.lite) .brand-mark { animation: cpRetroBounce 0.9s steps(2, end) infinite; }
+@media (prefers-reduced-motion: reduce) { html[data-tema="retro"] .brand-mark { animation: none; } html[data-tema="retro"] .btn, html[data-tema="retro"] .reveal { transition-duration: 0.01ms; } }
+
+/* Onomatopeyas en cartela de pelicula muda al pasar el puntero */
+@media (hover: hover) and (pointer: fine) {
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card) { position: relative; }
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card)::after { content: "Miau!"; position: absolute; right: 10px; top: 10px; z-index: 3; padding: 3px 10px; font: 400 0.8rem/1.2 var(--font-display); color: var(--ink); background: var(--surface-container-lowest); border: 2px solid var(--ol); box-shadow: 2px 2px 0 var(--sh); transform: rotate(4deg); opacity: 0; transition: opacity 0.12s steps(2, end); pointer-events: none; }
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card):hover::after { opacity: 1; }
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card):nth-child(3n + 2)::after { content: "Prrr..."; }
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card):nth-child(3n)::after { content: "Mrrp!"; }
+}
+
+/* ---------- La mascota en blanco y negro, como dibujo de la epoca ---------- */
+html[data-tema="retro"] .pet { filter: grayscale(1) contrast(1.15); }
+html[data-tema="retro"] { --cat-iris: #f4f4f4; }
+html[data-tema="retro"] .brand-mark, html[data-tema="retro"] .hm-av svg, html[data-tema="retro"] .pn-av svg { filter: grayscale(1) contrast(1.1); }
+
+
+/* ---------- Ajustes sobre la base cartoon: sin inclinaciones, mas "impreso" ---------- */
+html[data-tema="retro"] body { background-image: radial-gradient(var(--dots) 1px, transparent 1.3px); background-size: 6px 6px; --dots: color-mix(in srgb, var(--on-surface) 6%, transparent); }
+html[data-tema="retro"] .hero-copy h1 { transform: none; -webkit-text-stroke: 0; }
+html[data-tema="retro"] .section-head h2 { transform: none; border-radius: 0; padding: 0 0.1em; }
+html[data-tema="retro"] .chip { transform: none; box-shadow: none; }
+html[data-tema="retro"] .hero-card { transform: none; }
+html[data-tema="retro"] .btn:hover { transform: translate(-1px, -1px); }
+html[data-tema="retro"] .overline { background: none; color: var(--primary); border-radius: 0; padding: 0; }
+html[data-tema="retro"] .hero-card::before, html[data-tema="retro"] .hero-card::after { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  html[data-tema="retro"]:not(.lite):not(.calm) :is(.project, .tile, .strip-card, .book, .rt-card)::after { clip-path: none; border-radius: 0; }
+}
+
+/* ==========================================================
+   Dibujos animados de los anos 20: tinta, linea que "hierve", goteo,
+   cartela de titulo y movimiento a saltos
+   ========================================================== */
+html[data-tema="retro"] { --boil: 0.55s; }
+/* Goteo de tinta bajo la barra superior */
+html[data-tema="retro"] .appbar { position: sticky; }
+html[data-tema="retro"] .appbar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 30px; pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(ellipse 9px 22px at 30px 0, var(--ink) 62%, transparent 66%) 0 0 / 190px 100% repeat-x,
+    radial-gradient(ellipse 6px 14px at 120px 0, var(--ink) 62%, transparent 66%) 0 0 / 230px 100% repeat-x,
+    radial-gradient(ellipse 11px 9px at 70px 0, var(--ink) 62%, transparent 66%) 0 0 / 130px 100% repeat-x; }
+html[data-tema="retro"].lite .appbar::after { height: 16px; }
+/* La linea "hierve": titulos y marca se mueven apenas, a saltos (como fotograma a fotograma) */
+@keyframes retroBoil { 0% { transform: rotate(-0.5deg) translateY(0); } 50% { transform: rotate(0.5deg) translateY(-1px); } 100% { transform: rotate(-0.3deg) translateY(1px); } }
+html[data-tema="retro"]:not(.calm):not(.lite) :is(.hero-copy h1, .brand-mark, .hero-card, .overline) { animation: retroBoil var(--boil) steps(1, end) infinite alternate; }
+html[data-tema="retro"]:not(.calm):not(.lite) .hero-card { animation-duration: 0.8s; }
+html[data-tema="retro"] .brand-mark { animation-name: retroBoil; }
+/* Rayos de proyector detras del titulo */
+html[data-tema="retro"] .hero::before { display: block; inset: 0; width: auto; height: auto; left: 0; top: 0; right: auto; bottom: auto; border-radius: 0; opacity: 1; background: repeating-conic-gradient(from 0deg at 28% 42%, color-mix(in srgb, var(--ink) 7%, transparent) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(60% 80% at 28% 42%, #000 20%, transparent 80%); mask: radial-gradient(60% 80% at 28% 42%, #000 20%, transparent 80%); }
+html[data-tema="retro"] .hero::after { display: none; }
+html[data-tema="retro"].lite .hero::before { display: none; }
+/* Tarjeta Hoy como claqueta de cine */
+html[data-tema="retro"] .hero-card { overflow: visible; padding-top: 44px; }
+html[data-tema="retro"] .hero-card::before { content: ""; position: absolute; left: -3px; right: -3px; top: -3px; height: 26px; border: var(--olw) solid var(--ol); border-radius: 6px 6px 0 0; background: repeating-linear-gradient(115deg, var(--ink) 0 16px, var(--surface) 16px 32px); display: block; clip-path: none; transform: none; }
+html[data-tema="retro"] .hero-card::after { display: none; }
+/* Cartela de titulo en cada seccion */
+html[data-tema="retro"] .section-head h2 { display: inline-block; padding: 0.15em 0.9em 0.2em; margin-inline: 14px; background: var(--ink); color: var(--surface); border: 0; position: relative; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%); box-shadow: none; font-size: clamp(1.5rem, 4vw, 2.2rem); letter-spacing: 0.03em; }
+html[data-tema="retro"] .section-head h2::after { display: none; }
+/* Tinta en las tarjetas: bordes algo irregulares, como dibujados a pluma */
+html[data-tema="retro"] :is(.card, .project, .tile, .strip-card, .rt-card, .book, .msg-item, .slide, .pop) { border-radius: 14px 6px 16px 6px / 6px 16px 6px 14px; }
+html[data-tema="retro"] .strip-card { border: var(--olw) solid var(--ol); box-shadow: var(--shx) var(--shx) 0 var(--sh); }
+@media (hover: hover) {
+  html[data-tema="retro"] :is(.card.lift, .project, .tile, .strip-card, .book, .rt-card, .slide):hover { animation: retroSquash 0.45s steps(4, end) 1; transform: translate(-2px, -2px); }
+}
+@keyframes retroSquash { 0% { transform: scale(1, 1); } 25% { transform: scale(1.04, 0.94) translate(-2px, 0); } 50% { transform: scale(0.97, 1.05) translate(-2px, -3px); } 100% { transform: translate(-2px, -2px); } }
+/* Banda como tira de pelicula */
+html[data-tema="retro"] .band { border-block: 0; background-image: repeating-linear-gradient(90deg, var(--ink) 0 14px, transparent 14px 28px), repeating-linear-gradient(90deg, var(--ink) 0 14px, transparent 14px 28px); background-size: 100% 8px, 100% 8px; background-position: 0 6px, 0 calc(100% - 6px); background-repeat: no-repeat; padding-block: calc(var(--band-pad, 40px) + 10px); }
+/* Mensajes: globos de dialogo con tinta */
+html[data-tema="retro"] .hero-msgs .hm { background: var(--surface-container-lowest); border: 2px solid var(--ol); border-radius: 50% 50% 50% 8% / 60% 60% 40% 12%; opacity: 0; font-style: italic; box-shadow: 2px 2px 0 var(--sh); color: var(--ink); }
+html[data-tema="retro"] .hero-msgs .hm b { color: var(--primary); font-style: normal; }
+html[data-tema="retro"] .msg-track .msg-item { background: var(--surface-container-lowest) !important; color: var(--on-surface) !important; border: var(--olw) solid var(--ol); box-shadow: 3px 3px 0 var(--sh); }
+html[data-tema="retro"] .msg-track .msg-item:nth-child(odd) { transform: rotate(-1deg); }
+html[data-tema="retro"] .msg-track .msg-item:nth-child(even) { transform: rotate(1deg); }
+/* Desplegables */
+html[data-tema="retro"] .pop { border: var(--olw) solid var(--ol); box-shadow: 4px 4px 0 var(--sh); }
+html[data-tema="retro"] .ver-list li.is-now { background: var(--primary); color: var(--on-primary); }
+html[data-tema="retro"] .ver-list b em { background: var(--ink); color: var(--surface); }
+/* Titulo: letras que caen a saltos */
+html[data-tema="retro"] #h-hero.in .ch { animation: chInRetro 0.5s steps(5, end) both; animation-delay: calc(var(--i) * 70ms + 100ms); }
+@keyframes chInRetro { from { opacity: 0; transform: translateY(-0.8em) scaleY(1.3); } 60% { transform: translateY(0.1em) scaleY(0.85); } to { opacity: 1; transform: none; } }
+/* Estrella de luz en vez de brillos: la mascota ya va en blanco y negro */
+html[data-tema="retro"] .chip.static { border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { html[data-tema="retro"] * { animation: none !important; } }
+
+/* ---------- Interruptor claro/oscuro retro: lente de proyector con carita ---------- */
+html[data-tema="retro"] .tp { width: 74px; height: 38px; border: 3px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(90deg, #e9d9a8 0 10px, #dcc78c 10px 20px); box-shadow: 3px 3px 0 var(--ink); }
+html[data-tema="retro"][data-theme="dark"] .tp { background: repeating-linear-gradient(90deg, #2a221a 0 10px, #1d1812 10px 20px); border-color: #efe3c4; box-shadow: 3px 3px 0 #efe3c4; }
+html[data-tema="retro"] .tp-cloud, html[data-tema="retro"] .tp-star { display: none; }
+html[data-tema="retro"] .tp-thumb { top: 3px; left: 3px; width: 26px; height: 26px; border: 3px solid #17120e; background: radial-gradient(ellipse 2px 3px at 36% 42%, #17120e 96%, transparent), radial-gradient(ellipse 2px 3px at 64% 42%, #17120e 96%, transparent), radial-gradient(ellipse 5px 2.5px at 50% 72%, #17120e 96%, transparent), #f4e6bd; box-shadow: none; transition: transform 0.4s steps(6, end); }
+html[data-tema="retro"][data-theme="dark"] .tp-thumb { transform: translateX(34px); border-color: #efe3c4; background: radial-gradient(ellipse 2px 3px at 36% 42%, #17120e 96%, transparent), radial-gradient(ellipse 2px 3px at 64% 42%, #17120e 96%, transparent), radial-gradient(ellipse 5px 2.5px at 50% 72%, #17120e 96%, transparent), #e9dcb4; }
+html[data-tema="retro"] .tp-thumb i { display: none; }
+/* ---------- Reacciones: sellos de tinta ---------- */
+html[data-tema="retro"] .rx-b { border: 2px solid var(--ink); border-radius: 4px; background: var(--surface-container-lowest); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+html[data-tema="retro"][data-theme="dark"] .rx-b { border-color: #efe3c4; color: #efe3c4; background: #231c14; box-shadow: 2px 2px 0 #efe3c4; }
+html[data-tema="retro"] .rx-b.on { background: var(--primary); color: var(--on-primary); transform: rotate(-3deg); }
+html[data-tema="retro"] .rx-fx { background: var(--ink); border-radius: 2px; }
+/* ---------- Alfileres en las tarjetas de Explora ---------- */
+html[data-tema="retro"] .strip-card .sc-deco { display: block; position: absolute; z-index: 2; left: 50%; top: 6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 2px solid #17120e; background: radial-gradient(circle at 35% 35%, #ffd0c8 0 2px, transparent 3px), #d8402f; box-shadow: 2px 3px 0 rgba(23, 18, 14, 0.5); }
+html[data-tema="retro"] .strip-card:nth-child(even) .sc-deco { background: radial-gradient(circle at 35% 35%, #fff2c0 0 2px, transparent 3px), #e0a52a; }
+/* ---------- Mensajes como notas clavadas ---------- */
+html[data-tema="retro"] .msg-track .msg-item { position: relative; }
+html[data-tema="retro"] .msg-track .msg-item::before { content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #17120e; background: #d8402f; }
