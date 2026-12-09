@@ -191,3 +191,10 @@ html[data-tema="retro"] .strip-card:nth-child(even) .sc-deco { background: radia
 /* ---------- Mensajes como notas clavadas ---------- */
 html[data-tema="retro"] .msg-track .msg-item { position: relative; }
 html[data-tema="retro"] .msg-track .msg-item::before { content: ""; position: absolute; left: 50%; top: -7px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; border: 2px solid #17120e; background: #d8402f; }
+
+/* ---------- Iconos retro: trazo de tinta ---------- */
+html[data-tema="retro"] .icon use { stroke: currentColor; stroke-width: 1.1px; stroke-linejoin: miter; }
+html[data-tema="retro"] :is(.ctx-menu, .pet-menu) { border: var(--olw) solid var(--ol); border-radius: 4px; background: var(--surface-container-lowest); color: var(--on-surface); box-shadow: 4px 4px 0 var(--sh); animation-timing-function: steps(4, end); }
+html[data-tema="retro"] :is(.ctx-menu, .pet-menu) button:hover, html[data-tema="retro"] :is(.ctx-menu, .pet-menu) button:focus-visible { background: var(--ink); color: var(--surface); }
+html[data-tema="retro"][data-theme="dark"] :is(.ctx-menu, .pet-menu) button:hover { background: #efe3c4; color: #17120e; }
+html[data-tema="retro"] .soc-pop .pop a { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--ol); border-radius: 4px; background: var(--surface-container-lowest); color: var(--on-surface); box-shadow: 2px 2px 0 var(--sh); }

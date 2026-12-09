@@ -72,7 +72,7 @@
       if (r.getAttribute("data-rx") !== id) return;
       var x = r.querySelector('.rx-b[data-i="' + i + '"]');
       x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); x.lastChild.textContent = on ? 1 : "";
-      if (on) { x.classList.remove("pop"); void x.offsetWidth; x.classList.add("pop"); }
+      if (on) { x.classList.remove("rxpop"); void x.offsetWidth; x.classList.add("rxpop"); }
     });
     if (on && CP.reactFx) CP.reactFx(b);
   });

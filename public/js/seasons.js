@@ -64,7 +64,7 @@
   function palette() {
     if (copy && copy.colors) return copy.colors;
     var cs = getComputedStyle(root);
-    return ["--primary", "--secondary", "--tertiary"].map(function (v) { return cs.getPropertyValue(v).trim(); }).concat(["#ffffff", "#ffd24a"]);
+    return ["--sx1", "--sx2", "--sx3"].map(function (v) { return cs.getPropertyValue(v).trim(); }).concat(["#ffffff", "#ffd24a"]);
   }
   /* Fuego artificial: una explosión redonda de chispas */
   CP.firework = function (x, y) {
@@ -149,10 +149,10 @@
   function cat(x, y, s) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')" fill="#2a1a3a"><ellipse cx="0" cy="-14" rx="16" ry="14"/><circle cx="0" cy="-36" r="11"/><path d="M-10 -42L-8 -54L-1 -45ZM10 -42L8 -54L1 -45Z"/><path d="M14 -10Q40 -12 34 -34" fill="none" stroke="#2a1a3a" stroke-width="5" stroke-linecap="round"/></g>'; }
   var SCENE = {
     xmas: function () { return HB + tree(150, 190, 90, "#1f6b4a") + tree(235, 196, 60, "#2a8159") + tree(1010, 188, 100, "#1f6b4a") + tree(1100, 196, 64, "#2a8159") +
-      '<g transform="translate(860 176)"><circle cy="-8" r="22" fill="#fff"/><circle cy="-38" r="15" fill="#fff"/><circle cx="-5" cy="-41" r="2" fill="#222"/><circle cx="5" cy="-41" r="2" fill="#222"/><path d="M0 -37L14 -34L0 -32Z" fill="#ff8a2a"/><rect x="-16" y="-27" width="32" height="5" fill="#d8283e"/><path d="M-12 -51h24l-4 -12h-16Z" fill="#35254a"/></g>' + gift(420, 176, 26, "#d8283e", "#ffd24a") + gift(452, 184, 18, "#2a8159", "#fff"); },
+      '<g transform="translate(860 176)"><circle cy="-8" r="22" fill="#fff"/><circle cy="-38" r="15" fill="#fff"/><circle cx="-5" cy="-41" r="2" fill="#222"/><circle cx="5" cy="-41" r="2" fill="#222"/><path d="M0 -37L14 -34L0 -32Z" fill="#ff8a2a"/><rect x="-16" y="-27" width="32" height="5" fill="#d8283e"/><path d="M-12 -51h24l-4 -12h-16Z" fill="#35254a"/></g>' + gift(420, 176, 26, "#d8283e", "#ffd24a") + gift(452, 184, 18, "#2a8159", "#fff") + cat(436, 176, 0.7) + '<path transform="translate(436 128) scale(.7)" d="M-10 -4Q0 -20 12 -4Z" fill="#d8283e"/>'; },
     halloween: function () { return HB + '<g fill="#2a1646"><path d="M1040 200V120l-10 -30 14 14 4 -34 6 32 16 -22 -8 28 22 -8 -22 20v80Z"/></g>' +
       '<g fill="#8c86ad"><path d="M170 200v-46q0-16 16-16t16 16v46Z"/><path d="M270 204v-36q0-14 14-14t14 14v36Z"/><path d="M700 204v-40q0-14 14-14t14 14v40Z"/></g>' +
-      '<g fill="#ff8a1f"><ellipse cx="450" cy="188" rx="26" ry="22"/><ellipse cx="860" cy="192" rx="20" ry="17"/></g><g fill="#4a7a2a"><rect x="447" y="162" width="6" height="8"/><rect x="858" y="171" width="5" height="7"/></g><g fill="#2a1646"><path d="M440 184l5 -7 5 7ZM455 184l5 -7 5 7Z" transform="translate(-6 0)"/></g>'; },
+      '<g fill="#ff8a1f"><ellipse cx="450" cy="188" rx="26" ry="22"/><ellipse cx="860" cy="192" rx="20" ry="17"/></g><g fill="#4a7a2a"><rect x="447" y="162" width="6" height="8"/><rect x="858" y="171" width="5" height="7"/></g><g fill="#2a1646"><path d="M440 184l5 -7 5 7ZM455 184l5 -7 5 7Z" transform="translate(-6 0)"/></g>' + cat(200, 154, 0.8); },
     newyear: function () { var b = "", i, x = 0, hs = [80, 130, 60, 150, 100, 70, 140, 90, 120, 60, 110, 150, 80, 100]; for (i = 0; i < hs.length; i++) { var w = 70 + (i * 13) % 40; b += '<rect x="' + x + '" y="' + (220 - hs[i]) + '" width="' + w + '" height="' + hs[i] + '" fill="' + (i % 2 ? "#1d2257" : "#141a46") + '"/>'; for (var k = 0; k < 4; k++) b += '<rect x="' + (x + 10 + (k % 2) * 24) + '" y="' + (220 - hs[i] + 14 + Math.floor(k / 2) * 26) + '" width="8" height="12" fill="#ffd24a" opacity="' + (k % 3 ? 0.9 : 0.35) + '"/>'; x += w + 6; } return b; },
     birthday: function () { return HB + gift(120, 170, 40, "#e5334f", "#ffd24a") + gift(172, 182, 28, "#12a38e", "#fff") + gift(930, 168, 44, "#ffa800", "#e5334f") + gift(990, 184, 26, "#7a5cff", "#ffe9a3") +
       '<g transform="translate(640 168)"><rect x="-34" y="0" width="68" height="30" rx="6" fill="#ffd3d6"/><rect x="-34" y="-8" width="68" height="14" rx="6" fill="#e5334f"/><rect x="-3" y="-30" width="6" height="22" fill="#12a38e"/><path d="M0 -42q-7 8 0 12q7 -4 0 -12Z" fill="#ffa800"/></g>'; },
@@ -216,7 +216,7 @@
     }
 
     if ((season === "birthday" || season === "anniversary") && motion) {
-      var cv = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+      var cv = ["var(--sx1)", "var(--sx2)", "var(--sx3)"];
       [8, 28, 50, 72, 90].filter(function (x, k) { return !lite || k % 2 === 0; }).forEach(function (x, k) {
         var bl = el("div", "balloon", sym("s-balloon", ""));
         var t = rnd(21, 34);
@@ -226,7 +226,7 @@
     }
 
     if (season === "valentine" || season === "pride") {
-      var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+      var hc = season === "pride" ? ["#e40303", "#ff8c00", "#ffed00", "#008026", "#24a0ff", "#a742c9"] : ["var(--sx1)", "var(--sx2)", "var(--sx3)"];
       if (motion) for (i = 0; i < Q(lite ? 5 : 13); i++) {
         var hf = el("div", "heartfly", sym("s-heart", "")), ht = rnd(15, 29);
         hf.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(14, 34).toFixed(0) + "px;--c:" + hc[i % hc.length] +
@@ -236,7 +236,7 @@
     }
 
     if (season === "newyear" || season === "launch") {
-      var sc = ["var(--primary)", "var(--secondary)", "var(--tertiary)", "#ffffff"];
+      var sc = ["var(--sx1)", "var(--sx2)", "var(--sx3)", "#ffffff"];
       for (i = 0; i < Q(lite ? 5 : 12); i++) {
         var sp = el("i", "spark");
         sp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--y:" + rnd(8, 88).toFixed(1) + "%;--s:" + rnd(8, 20).toFixed(0) + "px;--c:" + sc[i % sc.length] + ";--d:" + rnd(0, 2.6).toFixed(2) + "s";
@@ -261,7 +261,7 @@
     }
 
     if (season === "dogday" && motion) {
-      var dc = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+      var dc = ["var(--sx1)", "var(--sx2)", "var(--sx3)"];
       for (i = 0; i < Q(9); i++) {
         var dp = el("div", "heartfly", sym(i % 4 === 3 ? "s-heart" : "i-pets", "")), dt = rnd(17, 32);
         dp.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(18, 36).toFixed(0) + "px;--c:" + dc[i % 3] +
@@ -276,7 +276,7 @@
         d.style.cssText = "--y:" + b[0] + "%;--s:" + b[1] + "px;--t:" + b[2] + "s;--d:" + b[3] + "s";
         fx.appendChild(d);
       });
-      var pc = ["var(--primary)", "var(--secondary)", "var(--tertiary)"];
+      var pc = ["var(--sx1)", "var(--sx2)", "var(--sx3)"];
       for (i = 0; i < 9; i++) {
         var pw = el("div", "heartfly", sym("i-pets", "")), pt = rnd(14, 24);
         pw.style.cssText = "--x:" + rnd(2, 96).toFixed(1) + "%;--s:" + rnd(18, 34).toFixed(0) + "px;--c:" + pc[i % 3] +

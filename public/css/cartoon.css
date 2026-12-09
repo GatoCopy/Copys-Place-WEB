@@ -140,8 +140,8 @@ html[data-tema="modern"]:not(.calm):not(.lite) .brand-mark { animation: cpBob 3s
 @media (prefers-reduced-motion: reduce) { .wipe { display: none; } }
 
 /* ---------- Widget Hoy: pantalla plana de colores suaves ---------- */
-html[data-tema="modern"] .hero-card { --hc-bg: #5a4596; --hc-fg: #fff6ea; --hc-acc: #ffb27a; --hc-mut: #dccff5; border: 0; border-radius: 34px; box-shadow: 0 8px 0 color-mix(in srgb, var(--secondary) 55%, #000 10%); }
-html[data-tema="modern"][data-theme="dark"] .hero-card { --hc-bg: var(--surface-container-high); --hc-fg: var(--on-surface); --hc-acc: var(--primary); --hc-mut: var(--on-surface-variant); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35); border: 0; }
+html[data-tema="modern"] .hero-card { --hc-bg: #fff0a6; --hc-fg: #3d2b66; --hc-acc: #7b5cc9; --hc-mut: #6b5a99; border: 0; border-radius: 8px 8px 8px 30px; box-shadow: 0 8px 0 #d9bf55; }
+html[data-tema="modern"][data-theme="dark"] .hero-card { box-shadow: 0 8px 0 #8a7430; }
 html[data-tema="modern"] .hero-side { max-width: 400px; justify-self: end; width: 100%; }
 html[data-tema="modern"] .clk-d, html[data-tema="modern"] .hc-meta b { font-family: var(--font-display); }
 html[data-tema="modern"] .hero-card .clk-time, html[data-tema="modern"] .hero-card .clk-screen { font-family: var(--font-display); font-weight: 700; }
@@ -190,3 +190,43 @@ html[data-tema="modern"] .appbar.scrolled { box-shadow: 0 4px 0 var(--edge); }
 html[data-tema="modern"] .msg-track .msg-item { position: relative; border-radius: 18px; box-shadow: 0 4px 0 var(--edge); }
 html[data-tema="modern"] .msg-track .msg-item::before { content: ""; position: absolute; left: 50%; top: -8px; width: 54px; height: 16px; margin-left: -27px; background: #ffe49a; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
 html[data-tema="modern"] .msg-track .msg-item:nth-child(even)::before { background: #e3d6ff; transform: rotate(3deg); }
+
+/* Novedades: cada diapositiva conserva su color pastel y su texto (antes quedaba texto oscuro sobre fondo oscuro) */
+html[data-tema="modern"] .slide { background: var(--c-bg); color: var(--c-fg); }
+html[data-tema="modern"] .slide .chip.static { background: color-mix(in srgb, var(--c-fg) 14%, var(--c-bg)); color: var(--c-fg); }
+
+
+/* =============================================================
+   Estilo "diario": cada pieza es un papelito, nota, pegatina o cinta
+   ============================================================= */
+/* Widget = nota adhesiva con renglones, cinta y esquina doblada */
+html[data-tema="modern"] .hero-card { background: repeating-linear-gradient(transparent 0 31px, #f2dd84 31px 32px) 0 40px / 100% 100% no-repeat, var(--hc-bg); padding-top: 34px; overflow: visible; }
+html[data-tema="modern"] .hero-card::before { content: ""; position: absolute; left: 50%; top: -14px; width: 96px; height: 28px; margin-left: -48px; right: auto; z-index: 3; border-radius: 3px; transform: rotate(-2.5deg); clip-path: none;
+  background: repeating-linear-gradient(135deg, #ffb27a 0 8px, #ffc99e 8px 16px); box-shadow: 0 2px 0 rgba(61, 43, 102, 0.18); }
+html[data-tema="modern"] .hero-card::after { content: ""; position: absolute; right: 0; bottom: 0; top: auto; left: auto; width: 34px; height: 34px; z-index: 0; clip-path: none; transform: none; border-radius: 0 0 0 10px;
+  background: linear-gradient(135deg, #fff0a6 0 50%, #e6cf6a 50% 100%); box-shadow: -2px -2px 0 rgba(0, 0, 0, 0.06); }
+html[data-tema="modern"] .hero-card .hc-tabs { background: #f2dd84; }
+/* Tarjetas de Explora = marcadores con cinta */
+html[data-tema="modern"]:not([data-season]) .strip-card .sc-deco { display: block; position: absolute; z-index: 2; left: 50%; top: -1px; width: 46px; height: 14px; margin-left: -23px; border-radius: 0 0 4px 4px; background: rgba(255, 255, 255, 0.55); background: #fff7ea; opacity: 0.85; }
+html[data-tema="modern"]:not([data-season]) .strip-card:nth-child(3n+2) .sc-deco { background: #e6dcff; }
+html[data-tema="modern"]:not([data-season]) .strip-card:nth-child(3n) .sc-deco { background: #ffe49a; }
+html[data-tema="modern"] .strip-card:nth-child(odd) { transform: rotate(-0.8deg); }
+html[data-tema="modern"] .strip-card:nth-child(even) { transform: rotate(0.7deg); }
+@media (hover: hover) { html[data-tema="modern"] .strip-card:hover { transform: translateY(-5px) rotate(0deg); } }
+/* Esquina doblada en tarjetas de papel */
+html[data-tema="modern"] :is(.card, .tl-card, .about-mini, .book, .project, .msg-item) { background-image: linear-gradient(135deg, transparent calc(100% - 22px), var(--surface-container-high) calc(100% - 22px)); }
+/* Etiquetas y titulos = pegatinas y marcador fosforito */
+html[data-tema="modern"] .overline { transform: rotate(-2deg); box-shadow: 0 2px 0 var(--edge); }
+html[data-tema="modern"] .section-head h2, html[data-tema="modern"] #explora-title { background: linear-gradient(transparent 62%, color-mix(in srgb, var(--tertiary) 55%, var(--surface)) 62% 92%, transparent 92%); display: inline; padding: 0 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+html[data-tema="modern"] .pop { border-radius: 14px 14px 14px 4px; background: var(--hc-bg, #fff0a6); color: #3d2b66; box-shadow: 0 5px 0 #d9bf55; }
+html[data-tema="modern"] .pop .ver-list li.is-now { background: #7b5cc9; color: #fff; }
+html[data-tema="modern"] .pop .ver-list b em { background: #ffb27a; color: #3d2b66; }
+/* Buzon: tablero de corcho en cada nota ya tiene su cinta; el campo de escribir parece hoja de cuaderno */
+html[data-tema="modern"] :is(.gb-form, #gb-form) :is(input, textarea) { background: repeating-linear-gradient(transparent 0 27px, color-mix(in srgb, var(--primary) 18%, var(--surface-container-lowest)) 27px 28px), var(--surface-container-lowest); border-radius: 12px; }
+
+/* ---------- Iconos del moderno: trazo grueso y redondeado, de pegatina ---------- */
+html[data-tema="modern"] .icon use { stroke: currentColor; stroke-width: 0.7px; stroke-linejoin: round; stroke-linecap: round; }
+html[data-tema="modern"] .ctx-menu, html[data-tema="modern"] .pet-menu { border-radius: 14px 14px 14px 4px; background: #fff0a6; color: #3d2b66; box-shadow: 0 5px 0 #d9bf55; }
+html[data-tema="modern"] .ctx-menu button:hover, html[data-tema="modern"] .ctx-menu button:focus-visible, html[data-tema="modern"] .pet-menu button:hover, html[data-tema="modern"] .pet-menu button:focus-visible { background: #7b5cc9; color: #fff; }
+html[data-tema="modern"] .soc-pop .pop a { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--primary-container); color: var(--on-primary-container); transition: transform 0.25s var(--pop); }
+html[data-tema="modern"] .soc-pop .pop a:hover { transform: translateY(-3px) rotate(-6deg); }

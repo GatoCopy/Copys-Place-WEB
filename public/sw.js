@@ -11,7 +11,7 @@ const SHELL = [
   "/", "/css/theme.css", "/css/style.css", "/css/pet.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/sky.css", "/css/original.css", "/css/cartoon.css",
   "/data/calendar.js", "/data/content.js", "/api/contenido",
   "/js/core.js", "/js/carousel.js", "/js/sections.js", "/js/library.js", "/js/ruta.js", "/js/boot.js", "/js/hero.js", "/js/dock.js", "/js/panel.js",
-  "/js/guestbook.js", "/js/tema.js", "/js/seasons.js", "/js/pet.js", "/js/extras.js", "/js/v37.js", "/js/nav.js", "/js/onboard.js", "/js/sky.js", "/js/aviso.js", "/js/presenta.js",
+  "/js/guestbook.js", "/js/tema.js", "/js/seasons.js", "/js/pet.js", "/js/extras2.js", "/js/extras.js", "/js/v37.js", "/js/nav.js", "/js/onboard.js", "/js/sky.js", "/js/aviso.js", "/js/presenta.js",
   "/assets/favicon.svg", "/404.html", "/novedades.html"
 ];
 

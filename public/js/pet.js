@@ -150,7 +150,16 @@
 
   /* Accesorios de temporada (pequeños, en el origen = lo alto de la cabeza) */
   var ACC = {
-    halloween: '<ellipse rx="13" ry="3" fill="var(--hat-a)"/><path d="M-8 -.5C-6 -8-3 -12 1 -17C3 -12 6 -8 8 -.5Z" fill="var(--hat-a)"/><rect x="-7" y="-4" width="14" height="2.6" fill="var(--hat-b)"/>',
+    /* Halloween: calabaza de cabeza (tapa la cabeza del gato; rx/ry = tamano de la cabeza) */
+    halloween: function (rx, ry) {
+      var cy = ry - 1.5, w = rx * 1.12, ht = ry * 1.02;
+      return '<path d="M' + (-w * 0.85) + ' ' + (cy - ht * 0.5) + 'L' + (-w * 0.95) + ' ' + (cy - ht * 1.25) + 'L' + (-w * 0.3) + ' ' + (cy - ht * 0.85) + 'Z M' + (w * 0.85) + ' ' + (cy - ht * 0.5) + 'L' + (w * 0.95) + ' ' + (cy - ht * 1.25) + 'L' + (w * 0.3) + ' ' + (cy - ht * 0.85) + 'Z" fill="#ff8a1f"/>' +
+        '<ellipse cx="0" cy="' + cy + '" rx="' + w + '" ry="' + ht + '" fill="#ff8a1f"/>' +
+        '<path d="M' + (-w * 0.45) + ' ' + (cy - ht * 0.9) + 'Q' + (-w * 0.7) + ' ' + cy + ' ' + (-w * 0.45) + ' ' + (cy + ht * 0.9) + 'M' + (w * 0.45) + ' ' + (cy - ht * 0.9) + 'Q' + (w * 0.7) + ' ' + cy + ' ' + (w * 0.45) + ' ' + (cy + ht * 0.9) + '" fill="none" stroke="#e06a00" stroke-width="1.2"/>' +
+        '<rect x="-1.4" y="' + (cy - ht - 3.5) + '" width="2.8" height="4.5" rx="1.2" fill="#4a7a2a"/>' +
+        '<path d="M' + (-w * 0.5) + ' ' + (cy - ht * 0.15) + 'L' + (-w * 0.25) + ' ' + (cy - ht * 0.15) + 'L' + (-w * 0.375) + ' ' + (cy - ht * 0.55) + 'Z M' + (w * 0.25) + ' ' + (cy - ht * 0.15) + 'L' + (w * 0.5) + ' ' + (cy - ht * 0.15) + 'L' + (w * 0.375) + ' ' + (cy - ht * 0.55) + 'Z" fill="#2a1646"/>' +
+        '<path d="M' + (-w * 0.5) + ' ' + (cy + ht * 0.3) + 'L' + (-w * 0.3) + ' ' + (cy + ht * 0.55) + 'L' + (-w * 0.12) + ' ' + (cy + ht * 0.38) + 'L' + (w * 0.12) + ' ' + (cy + ht * 0.58) + 'L' + (w * 0.3) + ' ' + (cy + ht * 0.4) + 'L' + (w * 0.5) + ' ' + (cy + ht * 0.3) + 'Z" fill="#2a1646"/>';
+    },
     xmas: '<path d="M-9 0C-9 -9 0 -15 8 -9L10 0Z" fill="var(--hat-a)"/><rect x="-10.5" y="-1.5" width="21" height="4" rx="2" fill="var(--hat-b)"/><circle cx="9" cy="-9" r="2.6" fill="var(--hat-b)"/>',
     birthday: '<path d="M-6 0H6L0 -16Z" fill="var(--hat-a)"/><path d="M-3.600 -7.500H3.600M-5 -3H5" stroke="var(--hat-b)" stroke-width="1.800"/><circle cy="-16" r="2.200" fill="var(--hat-c)"/>',
     valentine: '<path d="M-9 1Q0 -8 9 1" fill="none" stroke="var(--hat-b)" stroke-width="2" stroke-linecap="round"/><path class="acc-bob" transform="translate(0 -10) scale(.9)" d="M0 4C-9 -2-7 -8 0 -3C7 -8 9 -2 0 4Z" fill="var(--hat-a)"/>',
@@ -193,7 +202,7 @@
         var h = pose.head;
         Object.keys(ACC).forEach(function (season) {
           var a = svgEl("g", { "class": "acc acc-" + season, transform: "translate(" + h[0] + " " + fmt(h[1] - h[3] + 1.5) + ")" });
-          a.innerHTML = ACC[season];
+          a.innerHTML = typeof ACC[season] === "function" ? ACC[season](h[2], h[3]) : ACC[season];
           headG.appendChild(a);
         });
       }
@@ -355,6 +364,7 @@
       ["Jugar Nueve Vidas", "sports_esports", function () { location.href = "/juego/"; }],
       ["Ocultar mascota", "visibility_off", function () { setEnabled(false); if (CP.toast) CP.toast("Mascota oculta. Puedes volver a activarla en el menú, en Apariencia.", 4200); }]
     ];
+    (CP.petItems || []).slice().reverse().forEach(function (x) { items.splice(2, 0, x); });
     items.forEach(function (it) {
       var b = document.createElement("button");
       b.type = "button"; b.setAttribute("role", "menuitem");

@@ -1,5 +1,14 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.1
+- **Estilo "diario" en el moderno:** el widget Hoy es una nota adhesiva con renglones, cinta y esquina doblada; las tarjetas de Explora llevan cinta y giro leve; las tarjetas de papel tienen esquina doblada; títulos con marcador; los mensajes del buzón son notas con cinta; menús como papelitos.
+- **Temporadas sin cambiar la paleta:** se conservan el violeta y el naranja; cada temporada añade solo decoración (escenografía, cielo, adornos sobre tarjetas, banderines) y un brillo suave de su color en el widget y la marca. Se eliminó el CSS de paletas por temporada.
+- **Mascota:** reacciona a las secciones, a la temporada, al cambio de estilo, a las reacciones del buzón, al volver a la pestaña, al aburrimiento y a la hora; trucos nuevos (estornudo, salto); el menú suma "Contar un chiste" y "Pedir un consejo".
+- **Menús:** menú contextual (clic derecho o pulsación larga) en mensajes, tarjetas de Explora y proyectos; "Redes" ahora es un desplegable en el pie.
+- **Íconos:** trazo grueso y redondeado en el moderno; de tinta en el retro.
+- **Mascota de temporada:** en Halloween el gato lleva una calabaza como cabeza; en Navidad, gorro; y el resto de fechas conservan su accesorio. Gatos con gorro y de silueta en las escenas de Navidad y Halloween.
+- **Arreglos:** texto oscuro sobre fondo oscuro en las tarjetas de Novedades (modo oscuro); el interruptor de modo oscuro del menú de bienvenida ahora se mueve al instante.
+
 ## v4.0.0
 Lanzamiento oficial de la Versión 4: rediseño total de la misma página con dos estilos.
 - **Paleta violeta y naranja en tonos pastel** (como Steven Universe, Hora de Aventura y Gravity Falls): claro = domina el naranja cálido; oscuro = domina el violeta. Logo y nombre mezclan ambos colores.
