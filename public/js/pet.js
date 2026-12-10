@@ -243,9 +243,9 @@
   }
 
   /* ---------- Trucos y reacciones ---------- */
-  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf"];
-  var TMS = { hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
-  var TSAY = { hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
+  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff"];
+  var TMS = { yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
+  var TSAY = { yawn: ["*bosteza* Aaaah", "Tengo sueñito…"], nod: ["Mmm, sí, sí", "Buena idea"], sniff: ["*olfatea*", "¿Y esto qué es?"], hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
   function trick(name, quietly) {
     if (!el || still || state === "held" || state === "fall" || state === "walk") return false;
     if (state === "sleep") return false;
@@ -350,7 +350,7 @@
       return;
     }
     if (!still && r < 0.5) { if (walkTo(rnd(8, innerWidth - W() - 8))) return; }
-    else if (r < 0.7) { trick(["stretch", "groom", "wiggle", "loaf", "wave"][Math.floor(Math.random() * 5)]); scheduleIdle(rnd(3200, 6000)); return; }
+    else if (r < 0.7) { trick(["stretch", "groom", "wiggle", "loaf", "wave", "yawn", "sniff", "nod"][Math.floor(Math.random() * 8)]); scheduleIdle(rnd(3200, 6000)); return; }
     else if (r < 0.82) setFace(-face);
     scheduleIdle();
   }
@@ -480,6 +480,50 @@
     if (!el || still || state !== "sit" || el.contains(e.target) || (menu && menu.contains(e.target))) return;
     if (Math.random() < 0.14 && walkTo(e.clientX - W() / 2)) say("¿Qué hay ahí?", 1500);
   }, { passive: true });
+
+  /* ---------- Reacciones a las secciones, al buzón y a los filtros ---------- */
+  var SECR = {
+    novedades: [["¿Qué hay de nuevo? Mrrp.", "nod"]],
+    proyectos: [["¡Mira cuántas notas!", "sniff"], ["Esas notas se ven ricas para jugar.", "wiggle"]],
+    libros: [["Me encantan los libros… para dormir encima.", "loaf"]],
+    galeria: [["¡Qué dibujos tan bonitos!", "wave"]],
+    avances: [["Aquí se cocinan cosas nuevas.", "nod"]],
+    buzon: [["¡Deja un mensaje! Yo vigilo el buzón.", "wave"]]
+  };
+  var seenSec = {};
+  if ("IntersectionObserver" in window) {
+    var secIO = new IntersectionObserver(function (es) {
+      es.forEach(function (en) {
+        if (!en.isIntersecting || !el || state !== "sit" || drag) return;
+        var id = en.target.id, L = SECR[id];
+        if (!L || seenSec[id] || Math.random() < 0.35) return;
+        seenSec[id] = 1;
+        var pick = L[Math.floor(Math.random() * L.length)];
+        setTimeout(function () { if (el && state === "sit" && !drag) { trick(pick[1], true); say(pick[0], 2200); } }, 900);
+      });
+    }, { threshold: 0.45 });
+    Object.keys(SECR).forEach(function (id) { var n = document.getElementById(id); if (n) secIO.observe(n); });
+    var ft = document.querySelector("footer.footer");
+    if (ft) new IntersectionObserver(function (es, o) {
+      if (es[0].isIntersecting && el && state === "sit") { say("¡Llegaste al final! Mrrp. Gracias por venir.", 2600); trick("wave", true); o.disconnect(); }
+    }, { threshold: 0.6 }).observe(ft);
+  }
+  document.addEventListener("submit", function (e) {
+    if (!el || state === "sleep" || !e.target || e.target.id !== "gb-form") return;
+    trick("hop", true); say("¡Mensaje enviado! Mrrp, gracias.", 2200); hearts(3);
+  });
+  document.addEventListener("click", function (e) {
+    if (!el || still || state !== "sit" || !e.target.closest) return;
+    var c = e.target.closest("#proyectos .filters .chip");
+    if (c && Math.random() < 0.4) { trick("nod", true); say("Mmm, a ver qué sale.", 1500); return; }
+    if (e.target.closest("#proyectos .project") && Math.random() < 0.3) { trick("sniff", true); say("Huele a proyecto nuevo.", 1600); }
+  }, { passive: true });
+  /* si lleva rato sin que nadie toque nada, bosteza antes de dormirse */
+  setInterval(function () {
+    if (!el || state !== "sit" || document.hidden) return;
+    var idle = performance.now() - lastTouch;
+    if (idle > 15000 && idle < 21000 && Math.random() < 0.5) trick("yawn");
+  }, 3000);
   /* Saludo segun la hora al aparecer */
   function greet() {
     if (!el || state === "sleep") return;

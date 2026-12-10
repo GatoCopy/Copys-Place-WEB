@@ -1,5 +1,12 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.5
+- **Proyectos:** el pizarrón y las notas usan ahora los colores de acento de la página (naranja con marco violeta en claro, violeta con marco naranja en oscuro). Título, etiqueta y filtros legibles en ambos temas.
+- **Buzón y pie de página:** el patrón de dibujos es más grande y desordenado, con figuras de distintos tamaños e inclinaciones.
+- **Secciones:** formas planas suaves de fondo en las secciones sin banda (el fondo general no cambia) y transiciones más suaves.
+- **Gatito dormido:** las zzz se ven siempre, también en Avances.
+- **Mascota:** bosteza, asiente y olfatea; reacciona al llegar a cada sección, al usar los filtros, al enviar un mensaje y al llegar al pie de página.
+
 ## v4.0.4
 - **Proyectos como pizarrón:** fondo de pizarra con marco de madera y cada proyecto como una nota de papel de color con su chincheta, ligeramente inclinada (modo moderno, claro y oscuro).
 - **Galería** sin fondo de banda, igual que Avances.

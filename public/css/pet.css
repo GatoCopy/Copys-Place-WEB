@@ -182,3 +182,11 @@
 .pet.t-pounce .flip { animation: pt-pounce 0.8s var(--ease-spring, ease-out); }
 @keyframes pt-sneeze { 0% { translate: 0 0; scale: 1 1; } 25% { translate: 0 3px; scale: 1.1 0.88; } 40% { translate: 0 -6px; scale: 0.92 1.1; } 60%, 100% { translate: 0 0; scale: 1 1; } 50% { rotate: -6deg; } }
 @keyframes pt-pounce { 0%, 100% { translate: 0 0; scale: 1 1; } 30% { translate: 0 2px; scale: 1.12 0.82; } 60% { translate: 14px -26px; scale: 0.92 1.12; } 80% { translate: 18px 0; scale: 1.1 0.88; } }
+
+/* v4.0.5 trucos nuevos: bostezo, asentir y olfatear */
+.pet.t-yawn .flip { animation: pt-yawn 1.8s ease-in-out; transform-origin: 50% 100%; }
+.pet.t-nod .flip { animation: pt-nod 0.9s ease-in-out; transform-origin: 50% 100%; }
+.pet.t-sniff .flip { animation: pt-sniff 1.2s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pt-yawn { 0%, 100% { scale: 1 1; } 35%, 65% { scale: 0.93 1.15; } }
+@keyframes pt-nod { 0%, 100% { rotate: 0deg; } 25% { rotate: 6deg; } 50% { rotate: -2deg; } 75% { rotate: 5deg; } }
+@keyframes pt-sniff { 0%, 100% { translate: 0 0; } 20%, 60% { translate: 4px 1px; } 40%, 80% { translate: 7px 0; } }
