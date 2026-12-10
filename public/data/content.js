@@ -78,7 +78,7 @@ window.SITE = {
       overline: "Libros", title: "Para leer sin prisa",
       lead: "Mis historias en PDF: léelas aquí mismo o descárgalas." },
 
-    { id: "galeria", type: "gallery", nav: "Galería", icon: "photo_library", band: true,
+    { id: "galeria", type: "gallery", nav: "Galería", icon: "photo_library",
       overline: "Galería", title: "Dibujitos y cosas bonitas" },
 
     { id: "avances", type: "feed", nav: "Avances", icon: "edit_note",

@@ -1,5 +1,11 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.4
+- **Proyectos como pizarrón:** fondo de pizarra con marco de madera y cada proyecto como una nota de papel de color con su chincheta, ligeramente inclinada (modo moderno, claro y oscuro).
+- **Galería** sin fondo de banda, igual que Avances.
+- **Buzón** con marco de sobre de correo aéreo y patrón plano de corazones, sobres y huellas.
+- **Pie de página** en bloque de color con borde festoneado y patrón de estrellas y huellas.
+
 ## v4.0.3
 - **Sin destellos:** fuera las chispas y la estrella fugaz del cielo, el brillo que seguía al puntero sobre las tarjetas y las manchas de color difuminadas detrás de cada sección.
 - **Color sólido:** las secciones, las portadas de libros generadas, el interruptor de tema, el sol y los estados vacíos pasan a color plano, sin degradados ni mezclas translúcidas. Las únicas transparencias que se mantienen son las de las novedades que pierden el foco y los mensajes que flotan al fondo del inicio.
