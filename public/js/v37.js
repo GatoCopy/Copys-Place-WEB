@@ -45,20 +45,4 @@
     }
   });
 
-  /* ---------- Brillo que sigue al cursor ---------- */
-  if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    var pend = null, ticking = false;
-    document.addEventListener("pointermove", function (e) {
-      if (root.classList.contains("lite") || root.classList.contains("calm") || root.dataset.tema === "retro") return;
-      var el = e.target.closest && e.target.closest(".card, .strip-card");
-      if (!el) return;
-      pend = { el: el, x: e.clientX, y: e.clientY };
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function () {
-        ticking = false; if (!pend) return;
-        var r = pend.el.getBoundingClientRect();
-        pend.el.style.setProperty("--mx", (pend.x - r.left) + "px"); pend.el.style.setProperty("--my", (pend.y - r.top) + "px");
-      });
-    }, { passive: true });
-  }
 })();

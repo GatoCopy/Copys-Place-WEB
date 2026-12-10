@@ -40,7 +40,7 @@ html:not([data-theme="dark"]) .sk-n, html:not([data-theme="dark"]) .sk-n *, html
 /* ----- Sol ----- */
 .sk-sun { right: 10vw; top: 16vh; width: 0; height: 0; }
 .sk-sun .rays { width: 230px; height: 230px; left: -115px; top: -115px; background: var(--rays-img) center / contain no-repeat; animation: skSpin 90s linear infinite; }
-.sk-sun .disc { width: 96px; height: 96px; left: -48px; top: -48px; border-radius: 50%; background: radial-gradient(circle at 36% 34%, #fff2a8 0 18%, var(--sk-sun) 19%); box-shadow: 0 0 0 7px #ffe27a; animation: skBob 6s ease-in-out infinite; }
+.sk-sun .disc { width: 96px; height: 96px; left: -48px; top: -48px; border-radius: 50%; background: var(--sk-sun); box-shadow: 0 0 0 7px #ffe27a; animation: skBob 6s ease-in-out infinite; }
 @keyframes skSpin { to { transform: rotate(360deg); } }
 @keyframes skBob { 50% { transform: translate3d(0, -4px, 0) scale(1.03); } }
 
@@ -55,10 +55,6 @@ html:not([data-theme="dark"]) .sk-n, html:not([data-theme="dark"]) .sk-n *, html
 .sk-stars.s2 { width: 3px; height: 3px; animation: skTw 3.4s ease-in-out infinite -1.2s; }
 .sk-stars.s3 { animation: skTw 7s ease-in-out infinite -3s; }
 @keyframes skTw { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-.sk-spark { left: var(--x); top: var(--y); width: var(--s); height: var(--s); background: #fff3c4; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: skTwinkle 5s ease-in-out infinite var(--dl, 0s); }
-@keyframes skTwinkle { 0%, 100% { opacity: 0; transform: scale(0.4); } 20% { opacity: 1; transform: scale(1); } 45% { opacity: 1; transform: scale(0.8) rotate(20deg); } 60% { opacity: 0; } }
-.sk-shoot { left: 0; top: 0; width: 120px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff, #ffd9a8 40%, #ffd0a0); opacity: 0; transform: translate3d(70vw, 12vh, 0) rotate(28deg); animation: skShoot 14s ease-in infinite 4s; }
-@keyframes skShoot { 0% { opacity: 0; transform: translate3d(75vw, 8vh, 0) rotate(28deg); } 3% { opacity: 1; } 9% { opacity: 0; transform: translate3d(28vw, 40vh, 0) rotate(28deg); } 100% { opacity: 0; } }
 
 /* ----- Nubes y aves ----- */
 .sk-cloud { left: 0; top: var(--y); width: calc(220px * var(--s, 1)); height: calc(110px * var(--s, 1)); background: var(--cloud-img) center / contain no-repeat; animation: skDrift var(--d, 200s) linear infinite var(--dl, 0s); will-change: transform; }
@@ -83,8 +79,7 @@ html:not([data-theme="dark"]) .sk-n, html:not([data-theme="dark"]) .sk-n *, html
   .sk-sun .disc, .sk-moon .disc { transform: scale(0.8); animation: none; }
   .sk-stars.s3, .sk-cloud.c4, .sk-cloud.c5 { display: none; }
 }
-html.lite .sk-stars.s3, html.lite .sk-cloud.c4, html.lite .sk-cloud.c5, html.lite .sk-shoot { display: none; }
-html.lite .sk-sun .rays, html.lite .sk-sun .disc, html.lite .sk-moon .disc, html.lite .sk-bird b { animation: none; }
+html.lite .sk-stars.s3, html.lite .sk-cloud.c4, html.lite .sk-cloud.c5, html.lite html.lite .sk-sun .rays, html.lite .sk-sun .disc, html.lite .sk-moon .disc, html.lite .sk-bird b { animation: none; }
 html.calm #sky *, #sky.sk-pause * { animation: none !important; }
 html.calm .sk-cloud { transform: translate3d(var(--x, 30vw), 0, 0); }
 html.calm .sk-bird { transform: translate3d(var(--x, 60vw), 0, 0); }
@@ -98,8 +93,7 @@ html[data-tema="retro"] .sk-film { display: block; }
 html[data-tema="retro"] #sky { --sk-day: #ecdcae; --sk-day2: #f3e8c8; --sk-night: #0d0a07; --sk-night2: #231c14; }
 html[data-tema="retro"] .sk-d .g { background: linear-gradient(180deg, #e8d49c 0, #f0e2b6 45%, #f3e8c8 90%); }
 html[data-tema="retro"] .sk-n .g { background: linear-gradient(180deg, #0b0806, #1d1710 80%); }
-html[data-tema="retro"] .sk-spark { display: none; }
-html[data-tema="retro"] .sk-sun .rays { animation: none; }
+html[data-tema="retro"] html[data-tema="retro"] .sk-sun .rays { animation: none; }
 html[data-tema="retro"] .sk-n .sk-sun { display: none; }
 html[data-tema="retro"] :is(.sk-sun, .sk-moon) .disc { width: 84px; height: 84px; left: -42px; top: -42px; border: 4px solid #17120e; box-shadow: 4px 4px 0 #17120e; 
   background: #f4e6bd; }

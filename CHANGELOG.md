@@ -1,5 +1,11 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.3
+- **Sin destellos:** fuera las chispas y la estrella fugaz del cielo, el brillo que seguía al puntero sobre las tarjetas y las manchas de color difuminadas detrás de cada sección.
+- **Color sólido:** las secciones, las portadas de libros generadas, el interruptor de tema, el sol y los estados vacíos pasan a color plano, sin degradados ni mezclas translúcidas. Las únicas transparencias que se mantienen son las de las novedades que pierden el foco y los mensajes que flotan al fondo del inicio.
+- **Resalte al pasar el puntero:** las tarjetas de proyectos y secciones se levantan con sombra sólida, sin aro luminoso.
+- **Menú de bienvenida en móvil:** ahora queda centrado y con esquinas redondeadas.
+
 ## v4.0.2
 - **Temporadas retiradas por completo (por ahora):** sin escenografía, adornos, disfraces de la mascota, cumpleaños en el pie ni cambios de color por fecha. La página queda como la versión base; se volverán a plantear más adelante.
 - **Calendario con fechas especiales:** se conserva el widget Hoy con las pestañas Mes y Pronto, ahora con los festivos de Colombia (los móviles se calculan solos) y fechas internacionales y personales. No cambia el aspecto de la página.

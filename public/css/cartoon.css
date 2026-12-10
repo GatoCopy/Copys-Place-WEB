@@ -255,3 +255,7 @@ html[data-tema="modern"][data-theme="light"] .hero-copy h1 em .ch { color: #e059
 html[data-tema="modern"][data-theme="light"] .p-more { color: #b8480a; }
 html[data-tema="modern"][data-theme="light"] .project:nth-child(n) .p-more { color: #b8480a; }
 html[data-tema="modern"][data-theme="light"] .pn-tab:not([aria-selected="true"]) { color: #3d2b66; }
+
+/* ---------- Color solido: cuadros de contexto y estados vacios ---------- */
+html[data-tema="modern"] .empty { background: var(--surface-container-high); border-color: var(--outline); }
+html[data-tema="modern"] .section .card, html[data-tema="modern"] .band .card, html[data-tema="modern"] .band .project { background-color: var(--surface-container-lowest); }

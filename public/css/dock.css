@@ -110,15 +110,8 @@ html .section[data-tone="s"] {
   --primary: var(--secondary); --on-primary: var(--on-secondary); --primary-container: var(--secondary-container); --on-primary-container: var(--on-secondary-container);
 }
 
-/* mancha de color suave detrás de cada sección */
-html .section::before {
-  content: ""; position: absolute; z-index: 0; pointer-events: none; width: min(70vw, 560px); aspect-ratio: 1; top: -10%; right: -14%; border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--primary-container) 70%, transparent), transparent);
-  opacity: 0.55;
-}
-html .section:nth-of-type(even)::before { right: auto; left: -16%; top: 20%; }
 html .section > .container { position: relative; z-index: 1; }
-html .band { background: linear-gradient(160deg, color-mix(in srgb, var(--primary-container) 38%, var(--surface)), var(--surface-container-low) 70%); }
+html .band { background: var(--surface-container-low); }
 html .overline {
   padding: 8px 14px 8px 10px; border-radius: var(--r-full); background: var(--primary-container); color: var(--on-primary-container);
 }
@@ -133,7 +126,7 @@ html .band .card,
 html .band .project { background: color-mix(in srgb, var(--primary-container) 14%, var(--surface-container-lowest)); }
 html .section .card.lift:hover,
 html .project:hover {
-  box-shadow: var(--shadow-3), 0 0 0 2px color-mix(in srgb, var(--primary) 45%, transparent);
+  box-shadow: 0 7px 0 var(--edge, rgba(0, 0, 0, 0.18));
 }
 
 /* proyectos: cada tarjeta con su color de la paleta */

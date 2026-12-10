@@ -212,7 +212,8 @@ html.calm .lights { display: none !important; }
 
 /* ---------- Menu de bienvenida ---------- */
 .pn-ob { margin-top: 12px; width: 100%; }
-.ob-dialog { width: min(480px, calc(100% - 24px)); }
+.ob-dialog { width: min(480px, calc(100% - 24px)); margin-inline: auto; }
+@media (max-width: 600px) { .ob-dialog { margin-bottom: 12px; border-radius: var(--r-xl); } }
 .ob-body { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 20px; max-height: min(86dvh, 720px); overflow: auto; }
 .ob-head { text-align: center; margin-bottom: 4px; }
 .ob-head h2 { margin: 6px 0 4px; font-size: 1.5rem; }

@@ -1,6 +1,6 @@
 {
   "name": "copys-place-web",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "private": true,
   "description": "Copy's Place: sitio personal estático con Cloudflare Pages Functions y D1",
   "scripts": {

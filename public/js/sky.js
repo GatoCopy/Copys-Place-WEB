@@ -31,8 +31,6 @@
     return out;
   }
   var HILLS = '<i class="sk-hills"><b class="h1"></b><b class="h2"></b></i>';
-  var SPARK = '';
-  for (var q = 0; q < (small ? 4 : 7); q++) SPARK += '<i class="sk-spark" style="--x:' + ((q * 37 + 9) % 92) + 'vw;--y:' + ((q * 23 + 6) % 46) + 'vh;--s:' + (10 + (q % 3) * 6) + 'px;--dl:-' + q * 0.9 + 's"></i>';
 
   sky.innerHTML =
     '<div class="sk-d"><i class="g"></i>' +
@@ -40,9 +38,9 @@
       clouds(small ? 3 : 5, 0) + birds(small ? 2 : 3) + HILLS +
     '</div>' +
     '<div class="sk-n"><i class="g"></i>' +
-      '<i class="sk-stars s1"></i><i class="sk-stars s2"></i><i class="sk-stars s3"></i><i class="sk-shoot"></i>' +
+      '<i class="sk-stars s1"></i><i class="sk-stars s2"></i><i class="sk-stars s3"></i>' +
       '<i class="sk-moon"><b class="disc"></b></i>' +
-      clouds(small ? 2 : 3, 2) + birds(1) + SPARK + HILLS +
+      clouds(small ? 2 : 3, 2) + birds(1) + HILLS +
     '</div>' +
     /* Capa de pelicula antigua (solo se muestra en el estilo retro) */
     '<div class="sk-x sk-film"><i class="grain"></i><i class="vig"></i><i class="scr"></i></div>';
