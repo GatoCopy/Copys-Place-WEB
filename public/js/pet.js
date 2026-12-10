@@ -243,9 +243,9 @@
   }
 
   /* ---------- Trucos y reacciones ---------- */
-  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff"];
-  var TMS = { yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
-  var TSAY = { yawn: ["*bosteza* Aaaah", "Tengo sueñito…"], nod: ["Mmm, sí, sí", "Buena idea"], sniff: ["*olfatea*", "¿Y esto qué es?"], hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
+  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff", "dance", "pounce"];
+  var TMS = { dance: 1600, pounce: 900, yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
+  var TSAY = { dance: ["¡A bailar!", "*baila*"], pounce: ["¡Te atrapé!", "¡Hop, hop!"], yawn: ["*bosteza* Aaaah", "Tengo sueñito…"], nod: ["Mmm, sí, sí", "Buena idea"], sniff: ["*olfatea*", "¿Y esto qué es?"], hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
   function trick(name, quietly) {
     if (!el || still || state === "held" || state === "fall" || state === "walk") return false;
     if (state === "sleep") return false;
@@ -350,7 +350,7 @@
       return;
     }
     if (!still && r < 0.5) { if (walkTo(rnd(8, innerWidth - W() - 8))) return; }
-    else if (r < 0.7) { trick(["stretch", "groom", "wiggle", "loaf", "wave", "yawn", "sniff", "nod"][Math.floor(Math.random() * 8)]); scheduleIdle(rnd(3200, 6000)); return; }
+    else if (r < 0.7) { trick(["stretch", "groom", "wiggle", "loaf", "wave", "yawn", "sniff", "nod", "dance", "pounce"][Math.floor(Math.random() * 10)]); scheduleIdle(rnd(3200, 6000)); return; }
     else if (r < 0.82) setFace(-face);
     scheduleIdle();
   }
@@ -524,6 +524,29 @@
     var idle = performance.now() - lastTouch;
     if (idle > 15000 && idle < 21000 && Math.random() < 0.5) trick("yawn");
   }, 3000);
+
+  /* Mas reacciones: tablon de mensajes, versiones, tema y desplazamiento rapido */
+  var lastSay = 0;
+  function chat(msg, tr, ms) {
+    var n = performance.now();
+    if (!el || still || state !== "sit" || drag || n - lastSay < 9000) return;
+    lastSay = n; if (tr) trick(tr, true); say(msg, ms || 2000);
+  }
+  document.addEventListener("pointerover", function (e) {
+    if (!e.target.closest || e.pointerType !== "mouse") return;
+    if (e.target.closest(".msgs.loop")) chat("Shh, estoy leyendo los mensajes.", "nod");
+    else if (e.target.closest(".hero-card")) chat("Esa nota es del día de hoy.", "sniff");
+  }, { passive: true });
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest) return;
+    if (e.target.closest(".pop-btn")) chat("¿Qué versión era esta? Mrrp.", "sniff", 1800);
+    else if (e.target.closest(".rx-b")) chat("¡Gracias por la reacción!", "dance", 1800);
+  }, { passive: true });
+  var sy = scrollY, sT = performance.now();
+  window.addEventListener("scroll", function () {
+    var n = performance.now(), d = scrollY - sy;
+    if (n - sT > 250) { if (Math.abs(d) > 1800) chat(d > 0 ? "¡Wow, qué rápido bajas!" : "¡Hacia arriba! Mareo…", "shock", 1700); sy = scrollY; sT = n; }
+  }, { passive: true });
   /* Saludo segun la hora al aparecer */
   function greet() {
     if (!el || state === "sleep") return;

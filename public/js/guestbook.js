@@ -155,6 +155,39 @@
     list.style.setProperty("--dur", Math.max(14, items.length * 6) + "s");
     list.innerHTML = items.length > 2 ? '<div class="msg-track">' + h + h + "</div>" : h;
     rxLoad(items);
+    if (items.length > 2) autoWall(list);
+  }
+  /* Tablon: avanza solo; al pasar el raton o tocarlo se detiene y se puede subir o bajar a voluntad */
+  var wallRaf = 0;
+  function autoWall(box) {
+    cancelAnimationFrame(wallRaf);
+    var track = box.firstElementChild, pos = 0, last = 0, hover = false, hold = false, holdT = 0, seen = true;
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function half() { return track.scrollHeight / 2; }
+    function pause() { hold = true; clearTimeout(holdT); holdT = setTimeout(function () { hold = false; pos = box.scrollTop; }, 2600); }
+    box.onpointerenter = function (e) { if (e.pointerType === "mouse") hover = true; };
+    box.onpointerleave = function (e) { if (e.pointerType === "mouse") { hover = false; pos = box.scrollTop; } };
+    box.onwheel = box.ontouchstart = box.ontouchmove = box.onpointerdown = pause;
+    box.onfocusin = function () { hover = true; };
+    box.onfocusout = function () { hover = false; pos = box.scrollTop; };
+    box.onscroll = function () {                         // la lista está duplicada: se enlaza sin saltos
+      var h = half();
+      if (box.scrollTop >= h) box.scrollTop -= h;
+      else if (box.scrollTop <= 0 && (hover || hold)) box.scrollTop += h;
+    };
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[0].isIntersecting; }).observe(box);
+    function step(t) {
+      if (!box.isConnected || !box.classList.contains("loop")) return;
+      var dt = last ? Math.min(64, t - last) : 16; last = t;
+      var calm = document.documentElement.classList.contains("calm");
+      if (seen && !hover && !hold && !reduce && !calm && !document.hidden) {
+        pos += 26 * dt / 1000;
+        var h = half(); if (pos >= h) pos -= h;
+        box.scrollTop = pos;
+      } else pos = box.scrollTop;
+      wallRaf = requestAnimationFrame(step);
+    }
+    wallRaf = requestAnimationFrame(step);
   }
   function loadTurnstile() {
     var key = cfg.turnstileSiteKey;

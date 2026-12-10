@@ -4,7 +4,7 @@
      si no hay conexión, la copia guardada.
    - Fuentes e imágenes: primero la copia guardada.
    - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
-const VERSION = "cp-v19";
+const VERSION = "cp-v20";
 /* Solo lo imprescindible. La versión clásica, el juego y el perro se guardan
    la primera vez que se usan (así instalar la app en el móvil descarga menos). */
 const SHELL = [

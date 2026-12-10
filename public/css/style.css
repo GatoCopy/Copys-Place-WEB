@@ -870,9 +870,9 @@ html:not([data-theme="dark"]) .hero::after { opacity: 0.4; background: radial-gr
 
 
 /* ---------- Tablon de mensajes en bucle ---------- */
-.msgs.loop { max-height: 400px; overflow: hidden; padding: 0; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
-.msg-track { display: flex; flex-direction: column; gap: 12px; animation: wallLoop var(--dur, 24s) linear infinite; will-change: transform; padding: 8px 4px; }
-.msgs.loop:hover .msg-track, .msgs.loop:focus-within .msg-track { animation-play-state: paused; }
+.msgs.loop { max-height: 400px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; padding: 0; -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+.msg-track { display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; }
+.msgs.loop::-webkit-scrollbar { display: none; }
 .msg-track .msg-item { animation: none; flex: none; }
 .msg-track .msg-item:nth-child(3n + 1) { background: var(--tertiary-container); color: var(--on-tertiary-container); }
 .msg-track .msg-item:nth-child(3n + 2) { background: var(--secondary-container); color: var(--on-secondary-container); }
@@ -881,8 +881,6 @@ html:not([data-theme="dark"]) .hero::after { opacity: 0.4; background: radial-gr
 .msg-track .msg-item:nth-child(odd) { margin-right: 14px; }
 .msg-track .msg-item:nth-child(even) { margin-left: 14px; }
 @keyframes wallLoop { to { transform: translate3d(0, -50%, 0); } }
-html.calm .msg-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .msgs.loop { overflow-y: auto; } .msg-track { animation: none; } }
 
 
 /* ---------- Menu desplegable (versiones, etc.) ---------- */

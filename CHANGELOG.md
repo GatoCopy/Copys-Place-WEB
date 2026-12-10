@@ -1,5 +1,13 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.6
+- **Fondo de las secciones:** quitado el patrón de dibujos que se había colado en todo el fondo; esa decoración vive solo en el buzón y el pie de página.
+- **Pie de página:** naranja en el modo claro y violeta en el oscuro, con el patrón desordenado solo dentro del pie.
+- **Mensajes del buzón:** siguen avanzando solos, pero al pasar el ratón, tocar o girar la rueda se detienen y se pueden subir o bajar a voluntad; retoman solos unos segundos después.
+- **Menú de versiones:** sigue el tema (violeta y naranja en oscuro, amarillo en claro).
+- **Subpágina de novedades:** ahora usa el mismo estilo (modo claro, oscuro y retro).
+- **Mascota:** nuevos trucos (baile y salto) y reacciones al tablón de mensajes, al menú de versiones, a las reacciones y al desplazamiento rápido.
+
 ## v4.0.5
 - **Proyectos:** el pizarrón y las notas usan ahora los colores de acento de la página (naranja con marco violeta en claro, violeta con marco naranja en oscuro). Título, etiqueta y filtros legibles en ambos temas.
 - **Buzón y pie de página:** el patrón de dibujos es más grande y desordenado, con figuras de distintos tamaños e inclinaciones.
