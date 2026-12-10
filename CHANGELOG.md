@@ -1,5 +1,16 @@
 # Historial de cambios — Copy's Place
 
+## v4.0.2
+- **Temporadas retiradas por completo (por ahora):** sin escenografía, adornos, disfraces de la mascota, cumpleaños en el pie ni cambios de color por fecha. La página queda como la versión base; se volverán a plantear más adelante.
+- **Calendario con fechas especiales:** se conserva el widget Hoy con las pestañas Mes y Pronto, ahora con los festivos de Colombia (los móviles se calculan solos) y fechas internacionales y personales. No cambia el aspecto de la página.
+- **Reacciones del buzón:** solo dos, corazón y calavera; una por visitante y mensaje (elegir una quita la otra). Se guardan en D1 (`guestbook_reacts`, `/api/reactions`). Hay que reaplicar `schema.sql` (ver README).
+- **Logo:** en el estilo moderno siempre lleva los dos colores (violeta y naranja), también en la barra superior y el pie.
+- **Estilo clásico más tranquilo:** sin alfileres, sin líneas que "hierven", sin notas que se inclinan, sin goteo de tinta, sin letras que caen, sin carita en el sol y la luna, rayas de película quietas y menos grano.
+- **Contraste en modo oscuro (moderno):** tarjeta "Jugar" del panel, hora de los mensajes en tarjetas de color, marcador de los títulos, puntos del carrusel, "Detalles" en claro, fecha del widget en clásico oscuro.
+- **Versiones de la página:** el menú ahora tiene scroll, no se corta y el clic ya no lo cierra al abrirse con ratón.
+- **Rendimiento:** fuera los desenfoques de la barra superior y del dock, el filtro de sombra de la mascota y el movimiento del cielo al hacer scroll.
+- **Arreglo:** el globo de texto, los corazones y los zzz de la mascota habían perdido su estilo.
+
 ## v4.0.1
 - **Estilo "diario" en el moderno:** el widget Hoy es una nota adhesiva con renglones, cinta y esquina doblada; las tarjetas de Explora llevan cinta y giro leve; las tarjetas de papel tienen esquina doblada; títulos con marcador; los mensajes del buzón son notas con cinta; menús como papelitos.
 - **Temporadas sin cambiar la paleta:** se conservan el violeta y el naranja; cada temporada añade solo decoración (escenografía, cielo, adornos sobre tarjetas, banderines) y un brillo suave de su color en el widget y la marca. Se eliminó el CSS de paletas por temporada.

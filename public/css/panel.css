@@ -117,7 +117,6 @@ html[data-fs="2"] { font-size: 125%; }
 html.calm *,
 html.calm *::before,
 html.calm *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-html.calm #season-fx,
 html.calm .confetti-canvas,
 html.calm .lights { display: none !important; }
 

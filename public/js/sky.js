@@ -56,12 +56,4 @@
   /* Se pausa en pestañas ocultas (ahorra batería) */
   document.addEventListener("visibilitychange", function () { sky.classList.toggle("sk-pause", document.hidden); });
 
-  /* El sol y la luna se alejan un poco al hacer scroll (solo con puntero fino) */
-  if (!small && window.matchMedia("(pointer: fine)").matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var tick = false;
-    window.addEventListener("scroll", function () {
-      if (tick) return; tick = true;
-      requestAnimationFrame(function () { tick = false; sky.style.setProperty("--sy", Math.min(window.scrollY, 900)); });
-    }, { passive: true });
-  }
 })();

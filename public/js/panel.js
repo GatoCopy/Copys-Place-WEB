@@ -168,7 +168,6 @@
     CP.lite = on;
     liteTog.setAttribute("aria-checked", String(on));
     set("cp-lite", on ? "1" : "0");
-    if (CP.rebuildSeason) CP.rebuildSeason();
     summary();
   }
   liteTog.setAttribute("aria-checked", String(root.classList.contains("lite")));
@@ -327,7 +326,6 @@
   var globalPets = null;
   function renderStats() {
     var mine = parseInt(get("cp-pet-count"), 10) || 0;
-    var cn = window.CALENDAR && window.CALENDAR.counter && window.CALENDAR.counter();
     var rows = [
       [String(mine), "Tus caricias"],
       [globalPets == null ? "…" : globalPets.toLocaleString("es"), "Caricias de todos"],
@@ -335,7 +333,6 @@
       [String(parseInt(get("cp-runner-hi"), 10) || 0), "Récord Nueve Vidas"],
       [got.length + "/" + ACH.length, "Logros"]
     ];
-    if (cn) rows.splice(4, 0, [cn.n === 0 ? "¡Hoy!" : String(cn.n), cn.n === 0 ? cn.today : cn.label]);
     $("#pn-stats").innerHTML = rows.map(function (r) { return "<li><b>" + r[0] + "</b><span>" + r[1] + "</span></li>"; }).join("");
     renderAch();
   }

@@ -25,9 +25,6 @@
     var ft = document.querySelector(".footer");
     if (ft) new IntersectionObserver(function (es) { if (es[0].isIntersecting) maybe("¡Llegaste hasta el final! Mrrp.", 0.7, "stretch"); }, { threshold: 0.6 }).observe(ft);
   }
-  /* Temporada */
-  var SEASON = { xmas: "¡Nieve! Mrrp… ¡qué frío y qué bonito!", halloween: "¡Buuu! Hoy me disfrazo de gato negro.", birthday: "¡Es el cumple! ¿Hay pastel?", newyear: "¡Feliz año nuevo! Ya tengo propósitos: más siestas.", valentine: "Hoy repartimos caricias.", pride: "¡Todos los colores caben en esta casa!", catday: "¡Hoy es MI día!", dogday: "Hoy dejo que el perro sea el protagonista… un ratito.", launch: "¡Hoy se celebra el sitio!", anniversary: "¡Otro año aquí! Y yo, durmiendo." };
-  setTimeout(function () { var s = root.getAttribute("data-season"); if (s && SEASON[s]) { lastSay = 0; maybe(SEASON[s], 1, "hop"); } }, 9000);
   /* Cambio de estilo */
   new MutationObserver(function () {
     lastSay = 0;

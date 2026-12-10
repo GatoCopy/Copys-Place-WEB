@@ -36,18 +36,53 @@
     document.dispatchEvent(new CustomEvent("cp:msgs", { detail: CP.msgs }));
   }
 
-  /* ---------- Reacciones: botonera bajo cada mensaje (se guardan en este navegador) ---------- */
-  var RX = [["s-heart", "Me encanta"], ["i-pets", "Miau"], ["i-star", "Genial"], ["s-sparkle", "Brilla"]];
-  var rxKey = "cp-reacts", rxMap = {};
-  try { rxMap = JSON.parse(localStorage.getItem(rxKey) || "{}") || {}; } catch (e) { rxMap = {}; }
-  function rxId(m) { return String(m.name || "") + "|" + String(m.text || "").slice(0, 48); }
+  /* ---------- Reacciones: corazon (positiva) o calavera (negativa) ----------
+     Solo una por mensaje: al elegir la otra se quita la anterior; volver a tocar la tuya la quita.
+     Con Cloudflare se guardan en D1 (/api/reactions); en local, solo en este navegador. */
+  var RX = [["s-heart", "Me encanta", "heart"], ["s-skull", "No me gusta", "skull"]];
+  var rxKey = "cp-rx2", rxMine = {}, rxCount = {}, voter = "";
+  try { rxMine = JSON.parse(localStorage.getItem(rxKey) || "{}") || {}; } catch (e) { rxMine = {}; }
+  try { voter = localStorage.getItem("cp-voter") || ""; } catch (e) {}
+  if (!/^[a-z0-9]{12,48}$/.test(voter)) {
+    voter = "";
+    try { var u = new Uint8Array(12); crypto.getRandomValues(u); voter = Array.prototype.map.call(u, function (x) { return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
+    catch (e) { voter = (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + "000000000000").slice(0, 16); }
+    try { localStorage.setItem("cp-voter", voter); } catch (e) {}
+  }
+  function rxSave() { try { localStorage.setItem(rxKey, JSON.stringify(rxMine)); } catch (e) {} }
+  function rxLocalId(m) { return "l|" + String(m.name || "") + "|" + String(m.text || "").slice(0, 48); }
+  function rxKeyOf(m) { return m.srv && m.id ? "s" + m.id : rxLocalId(m); }
+  /* Conteo mostrado: en servidor lo que diga D1; en local, solo tu propia reaccion */
+  function rxNums(key) {
+    var c = rxCount[key], mine = rxMine[key] || "";
+    if (c) return { heart: c.h, skull: c.s, m: mine };
+    return { heart: mine === "heart" ? 1 : 0, skull: mine === "skull" ? 1 : 0, m: mine };
+  }
   function rxBar(m) {
-    var id = rxId(m), mine = rxMap[id] || [];
-    return '<div class="rx" role="group" aria-label="Reacciones" data-rx="' + esc(id) + '">' + RX.map(function (r, i) {
-      var on = mine.indexOf(i) > -1;
-      return '<button class="rx-b' + (on ? " on" : "") + '" type="button" data-i="' + i + '" aria-pressed="' + on + '" title="' + r[1] + '" aria-label="' + r[1] + '">' +
-        '<svg class="icon" aria-hidden="true"><use href="#' + r[0] + '"/></svg><b>' + (on ? 1 : "") + "</b></button>";
+    var key = rxKeyOf(m), n = rxNums(key);
+    return '<div class="rx" role="group" aria-label="Reacciones" data-rx="' + esc(key) + '">' + RX.map(function (r) {
+      var on = n.m === r[2];
+      return '<button class="rx-b" type="button" data-k="' + r[2] + '" aria-pressed="' + on + '" title="' + r[1] + '" aria-label="' + r[1] + '"' + (on ? ' data-on="1"' : "") + ">" +
+        '<svg class="icon" aria-hidden="true"><use href="#' + r[0] + '"/></svg><b>' + (n[r[2]] || "") + "</b></button>";
     }).join("") + "</div>";
+  }
+  function rxPaint(key, pop) {
+    var n = rxNums(key);
+    Array.prototype.forEach.call(list.querySelectorAll(".rx"), function (bar) {
+      if (bar.getAttribute("data-rx") !== key) return;
+      RX.forEach(function (r) {
+        var x = bar.querySelector('.rx-b[data-k="' + r[2] + '"]'), on = n.m === r[2];
+        x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on));
+        x.lastChild.textContent = n[r[2]] || "";
+        if (on && pop === r[2]) { x.classList.remove("rxpop"); void x.offsetWidth; x.classList.add("rxpop"); }
+      });
+    });
+  }
+  function rxPaintAll() {
+    var seen = {};
+    Array.prototype.forEach.call(list.querySelectorAll(".rx"), function (bar) {
+      var k = bar.getAttribute("data-rx"); if (!seen[k]) { seen[k] = 1; rxPaint(k); }
+    });
   }
   CP.reactFx = function (b) {
     if (CP.reduceMotion || !b.animate) return;
@@ -60,21 +95,48 @@
       d.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: "translate(" + Math.cos(a) * k + "px," + (Math.sin(a) * k - 10) + "px) scale(1)", opacity: 0 }], { duration: 650, easing: "cubic-bezier(.2,.8,.3,1)" }).onfinish = (function (x) { return function () { x.remove(); }; })(d);
     }
   };
+  /* Pide a D1 los conteos (y tu reaccion) de los mensajes que se ven */
+  function rxLoad(items) {
+    var ids = items.filter(function (m) { return m.id; }).map(function (m) { return m.id; });
+    if (!ids.length) return;
+    fetch("/api/reactions?ids=" + ids.join(",") + "&v=" + voter, { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) {
+        if (!d || d.ok !== true) return;
+        Object.keys(d.r || {}).forEach(function (id) {
+          var c = d.r[id]; rxCount["s" + id] = { h: c.h, s: c.s };
+          if (c.m) rxMine["s" + id] = c.m; else delete rxMine["s" + id];
+        });
+        rxSave(); rxPaintAll();
+      }).catch(function () {});
+  }
   list.addEventListener("click", function (e) {
     var b = e.target.closest(".rx-b"); if (!b) return;
-    var bar = b.closest(".rx"), id = bar.getAttribute("data-rx"), i = +b.dataset.i;
-    var cur = rxMap[id] || [], at = cur.indexOf(i);
-    if (at > -1) cur.splice(at, 1); else cur.push(i);
-    rxMap[id] = cur;
-    try { localStorage.setItem(rxKey, JSON.stringify(rxMap)); } catch (er) {}
-    var on = cur.indexOf(i) > -1;
-    Array.prototype.forEach.call(list.querySelectorAll(".rx"), function (r) {
-      if (r.getAttribute("data-rx") !== id) return;
-      var x = r.querySelector('.rx-b[data-i="' + i + '"]');
-      x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); x.lastChild.textContent = on ? 1 : "";
-      if (on) { x.classList.remove("rxpop"); void x.offsetWidth; x.classList.add("rxpop"); }
-    });
-    if (on && CP.reactFx) CP.reactFx(b);
+    var bar = b.closest(".rx"), key = bar.getAttribute("data-rx"), k = b.dataset.k;
+    var prev = rxMine[key] || "", next = prev === k ? "" : k;
+    var srv = key.charAt(0) === "s", before = rxCount[key] ? { h: rxCount[key].h, s: rxCount[key].s } : null;
+    /* Respuesta inmediata: se ve al instante y luego se confirma con el servidor */
+    if (srv && rxCount[key]) {
+      if (prev) rxCount[key][prev === "heart" ? "h" : "s"] = Math.max(0, rxCount[key][prev === "heart" ? "h" : "s"] - 1);
+      if (next) rxCount[key][next === "heart" ? "h" : "s"]++;
+    }
+    if (next) rxMine[key] = next; else delete rxMine[key];
+    rxSave(); rxPaint(key, next);
+    if (next && CP.reactFx) CP.reactFx(b);
+    if (!srv) return;
+    fetch("/api/reactions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: parseInt(key.slice(1), 10), kind: next || "none", voter: voter }) })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) {
+        if (!d || d.ok !== true) return Promise.reject();
+        rxCount[key] = { h: d.r.h, s: d.r.s };
+        if (d.r.m) rxMine[key] = d.r.m; else delete rxMine[key];
+        rxSave(); rxPaint(key);
+      }).catch(function () {
+        if (prev) rxMine[key] = prev; else delete rxMine[key];
+        if (before) rxCount[key] = before;
+        rxSave(); rxPaint(key);
+        if (CP.toast) CP.toast("No se pudo guardar tu reacción. Inténtalo de nuevo.");
+      });
   });
 
   /* ---------- Modo servidor (Cloudflare) ---------- */
@@ -84,6 +146,7 @@
       '<p class="msg-text">' + esc(m.text) + "</p>" + rxBar(m) + "</div></div>";
   }
   function renderServer(items) {
+    items = items.map(function (m) { m.srv = true; return m; });
     publish(items);
     if (!items.length) { list.innerHTML = emptyHTML(); return; }
     /* Tablon en bucle: la lista se duplica y se desliza sin fin (se detiene al tocarla) */
@@ -91,6 +154,7 @@
     list.classList.toggle("loop", items.length > 2);
     list.style.setProperty("--dur", Math.max(14, items.length * 6) + "s");
     list.innerHTML = items.length > 2 ? '<div class="msg-track">' + h + h + "</div>" : h;
+    rxLoad(items);
   }
   function loadTurnstile() {
     var key = cfg.turnstileSiteKey;

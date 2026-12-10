@@ -1,6 +1,6 @@
 /* ==========================================================
    Copy's Place - Menu de bienvenida (primera visita)
-   Deja elegir tema, modo claro/oscuro, decoracion de temporada, animaciones
+   Deja elegir tema, modo claro/oscuro, animaciones
    y tamano del texto. Reusa los controles del panel, asi la logica vive en un
    solo lugar. Se guarda en localStorage (cp-onboard) y se puede reabrir desde
    el panel, en Apariencia.
@@ -19,12 +19,10 @@
   }
   function build() {
     var fs = CP.store.get("cp-fs") || "0";
-    var seasonal = root.hasAttribute("data-season-auto") && $("#season-toggle") && !$("#season-switch").hidden;
     return '<div class="dialog-body ob-body"><div class="ob-head"><span class="ob-paw" aria-hidden="true">' + CP.icon("pets") + '</span><h2 id="ob-t">Hazla a tu gusto</h2><p>Elige cómo quieres ver Copy\'s Place. Todo se puede cambiar después desde el menú.</p></div>' +
       '<div class="ob-rows">' +
       (CP.tema && CP.tema.isUnlocked() ? row("#retro-toggle", "Estilo años 20", "Dibujos animados de 1928", on("#retro-toggle")) : "") +
       row("#theme-toggle", "Modo oscuro", "", on("#theme-toggle")) +
-      (seasonal ? '<div data-ob-season>' + row("#season-toggle", "Decoración de temporada", "Solo en el estilo moderno", on("#season-toggle")) + "</div>" : "") +
       row("#calm-toggle", "Reducir animaciones", "Más tranquilo y ahorra batería", on("#calm-toggle")) + "</div>" +
       '<h3 class="pn-h">Tamaño del texto</h3><div class="pn-seg ob-fs" role="group" aria-label="Tamaño del texto">' +
       ["Normal", "Grande", "Enorme"].map(function (n, i) { return '<button type="button" data-fs="' + i + '" aria-pressed="' + (String(i) === fs) + '">' + n + "</button>"; }).join("") + "</div>" +
@@ -56,7 +54,7 @@
     CP.openDialog(dlg);
     obs = new MutationObserver(sync);
     obs.observe(root, { attributes: true, attributeFilter: ["data-theme", "data-tema", "class"] });
-    ["#theme-toggle", "#season-toggle", "#calm-toggle", "#retro-toggle"].forEach(function (id) { var b = $(id); if (b) obs.observe(b, { attributes: true, attributeFilter: ["aria-checked"] }); });
+    ["#theme-toggle", "#calm-toggle", "#retro-toggle"].forEach(function (id) { var b = $(id); if (b) obs.observe(b, { attributes: true, attributeFilter: ["aria-checked"] }); });
   }
   CP.onboard = { open: open };
   document.addEventListener("click", function (e) { if (e.target.closest("#ob-reopen")) { var d = $("#drawer"); open(); } });

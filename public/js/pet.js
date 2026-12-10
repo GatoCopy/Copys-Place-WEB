@@ -5,7 +5,6 @@
    - Clic / toque / Enter: acariciarlo (corazones y maullidos)
    - Arrastrar: cogerlo en el aire; al soltarlo, cae y rebota
    - Si estás quieto, se duerme (tócalo para despertarlo)
-   - Con una temporada activa, se pone el accesorio de la fecha
    - Versión moderna: vectorial. Versión clásica: pixel art.
    - Se apaga desde el interruptor del pie de página.
    Ambos dibujos salen de la MISMA lista de formas (abajo): el vector
@@ -93,52 +92,7 @@
     }
   };
 
-  /* Perro (Día del Perro): mismas piezas, con orejas caídas, hocico largo y lengua */
-  var POSES_DOG = {
-    sit: {
-      head: [43, 19, 11, 10.5], tailPivot: [17, 50],
-      shapes: flat([
-        tail(bez([[17, 50], [4, 50], [2, 38], [8, 30]], 10), 6.5, "f"),
-        [E(27, 40, 15, 13, "f"), E(38, 34, 10, 17, "f"), E(22, 52, 7.5, 2.8, "d"),
-         L([41, 36], [41, 50], 6, "f"), E(41, 52, 4.8, 2.6, "m"), E(40.5, 38, 4.5, 8, "m"),
-         E(43, 19, 11, 10.5, "f", "head"),
-         E(33.5, 20, 4, 9, "d", "head"), E(52.5, 20, 4, 9, "d", "head"),
-         E(49.5, 23.8, 6.4, 4.6, "m", "head"),
-         E(39.8, 17.5, 2.3, 2.7, "w", "head", "eye"), E(40.2, 17.8, 1.2, 1.5, "p", "head", "eye"),
-         E(47, 17, 2.3, 2.7, "w", "head", "eye"), E(47.4, 17.3, 1.2, 1.5, "p", "head", "eye"),
-         E(54, 21.4, 2.3, 1.7, "n", "head"), E(51.5, 28.2, 1.8, 2.4, "t", "head")]
-      ])
-    },
-    walk: {
-      head: [52, 25, 9, 8.6], tailPivot: [13, 31],
-      shapes: flat([
-        [LEG(44, 39, 12.5, 2.6, "d", 1), LEG(18, 39, 12.5, 2.6, "d", 0)],
-        tail(bez([[13, 31], [4, 31], [3, 20], [8, 14]], 10), 5.4, "f"),
-        [E(30, 33, 19, 9.5, "f"),
-         LEG(40, 39, 12.5, 2.6, "f", 0), LEG(22, 39, 12.5, 2.6, "f", 1),
-         E(52, 25, 9, 8.6, "f", "head"),
-         E(46, 27, 3.2, 7, "d", "head"), E(58.5, 27, 3.2, 7, "d", "head"),
-         E(58.6, 28.6, 5.2, 3.5, "m", "head"),
-         E(50, 23.5, 2, 2.4, "w", "head", "eye"), E(50.4, 23.8, 1, 1.3, "p", "head", "eye"),
-         E(56, 23, 2, 2.4, "w", "head", "eye"), E(56.4, 23.3, 1, 1.3, "p", "head", "eye"),
-         E(62.6, 27.2, 1.9, 1.4, "n", "head"), E(60, 32.4, 1.5, 2, "t", "head")]
-      ])
-    },
-    sleep: {
-      head: [52, 45, 9, 8], tailPivot: null,
-      shapes: flat([
-        [E(34, 43, 25, 11, "f")],
-        tail(bez([[9, 46], [6, 52], [30, 53], [48, 51]], 10), 5.4, "f"),
-        [E(52, 45, 9, 8, "f", "head"),
-         E(46, 48, 3, 6, "d", "head"), E(58.5, 48, 3, 6, "d", "head"),
-         E(57.8, 48.6, 4.6, 2.8, "m", "head"),
-         L([47, 44.5], [51, 45.5], 2, "p", "head"), L([54, 44.5], [58, 45.5], 2, "p", "head"),
-         E(60.8, 47, 1.7, 1.2, "n", "head")]
-      ])
-    }
-  };
-  var _rt = document.documentElement;
-  var POSES = _rt.getAttribute("data-season") === "dogday" && _rt.dataset.skin !== "classic" ? POSES_DOG : POSES_CAT;
+  var POSES = POSES_CAT;
 
   /* ---------- 2. Dibujo vectorial (versión moderna) ---------- */
   function svgEl(tag, attrs) {
@@ -148,25 +102,6 @@
   }
   function fmt(n) { return +n.toFixed(2); }
 
-  /* Accesorios de temporada (pequeños, en el origen = lo alto de la cabeza) */
-  var ACC = {
-    /* Halloween: calabaza de cabeza (tapa la cabeza del gato; rx/ry = tamano de la cabeza) */
-    halloween: function (rx, ry) {
-      var cy = ry - 1.5, w = rx * 1.12, ht = ry * 1.02;
-      return '<path d="M' + (-w * 0.85) + ' ' + (cy - ht * 0.5) + 'L' + (-w * 0.95) + ' ' + (cy - ht * 1.25) + 'L' + (-w * 0.3) + ' ' + (cy - ht * 0.85) + 'Z M' + (w * 0.85) + ' ' + (cy - ht * 0.5) + 'L' + (w * 0.95) + ' ' + (cy - ht * 1.25) + 'L' + (w * 0.3) + ' ' + (cy - ht * 0.85) + 'Z" fill="#ff8a1f"/>' +
-        '<ellipse cx="0" cy="' + cy + '" rx="' + w + '" ry="' + ht + '" fill="#ff8a1f"/>' +
-        '<path d="M' + (-w * 0.45) + ' ' + (cy - ht * 0.9) + 'Q' + (-w * 0.7) + ' ' + cy + ' ' + (-w * 0.45) + ' ' + (cy + ht * 0.9) + 'M' + (w * 0.45) + ' ' + (cy - ht * 0.9) + 'Q' + (w * 0.7) + ' ' + cy + ' ' + (w * 0.45) + ' ' + (cy + ht * 0.9) + '" fill="none" stroke="#e06a00" stroke-width="1.2"/>' +
-        '<rect x="-1.4" y="' + (cy - ht - 3.5) + '" width="2.8" height="4.5" rx="1.2" fill="#4a7a2a"/>' +
-        '<path d="M' + (-w * 0.5) + ' ' + (cy - ht * 0.15) + 'L' + (-w * 0.25) + ' ' + (cy - ht * 0.15) + 'L' + (-w * 0.375) + ' ' + (cy - ht * 0.55) + 'Z M' + (w * 0.25) + ' ' + (cy - ht * 0.15) + 'L' + (w * 0.5) + ' ' + (cy - ht * 0.15) + 'L' + (w * 0.375) + ' ' + (cy - ht * 0.55) + 'Z" fill="#2a1646"/>' +
-        '<path d="M' + (-w * 0.5) + ' ' + (cy + ht * 0.3) + 'L' + (-w * 0.3) + ' ' + (cy + ht * 0.55) + 'L' + (-w * 0.12) + ' ' + (cy + ht * 0.38) + 'L' + (w * 0.12) + ' ' + (cy + ht * 0.58) + 'L' + (w * 0.3) + ' ' + (cy + ht * 0.4) + 'L' + (w * 0.5) + ' ' + (cy + ht * 0.3) + 'Z" fill="#2a1646"/>';
-    },
-    xmas: '<path d="M-9 0C-9 -9 0 -15 8 -9L10 0Z" fill="var(--hat-a)"/><rect x="-10.5" y="-1.5" width="21" height="4" rx="2" fill="var(--hat-b)"/><circle cx="9" cy="-9" r="2.6" fill="var(--hat-b)"/>',
-    birthday: '<path d="M-6 0H6L0 -16Z" fill="var(--hat-a)"/><path d="M-3.600 -7.500H3.600M-5 -3H5" stroke="var(--hat-b)" stroke-width="1.800"/><circle cy="-16" r="2.200" fill="var(--hat-c)"/>',
-    valentine: '<path d="M-9 1Q0 -8 9 1" fill="none" stroke="var(--hat-b)" stroke-width="2" stroke-linecap="round"/><path class="acc-bob" transform="translate(0 -10) scale(.9)" d="M0 4C-9 -2-7 -8 0 -3C7 -8 9 -2 0 4Z" fill="var(--hat-a)"/>',
-    pride: '<g fill="none" stroke-width="1.800"><path d="M-10 1Q0 -7 10 1" stroke="#e40303"/><path d="M-10 2.600Q0 -5.400 10 2.600" stroke="#ff8c00"/><path d="M-10 4.200Q0 -3.800 10 4.200" stroke="#ffed00"/><path d="M-10 5.800Q0 -2.200 10 5.800" stroke="#008026"/><path d="M-10 7.400Q0 -.6 10 7.400" stroke="#24a0ff"/></g>',
-    newyear: '<ellipse rx="11" ry="2.200" fill="var(--hat-a)"/><rect x="-7" y="-14" width="14" height="14" rx="1" fill="var(--hat-a)"/><rect x="-7" y="-5" width="14" height="3" fill="var(--hat-b)"/><path class="acc-bob" transform="translate(11 -14) scale(3)" d="M0-1.500L.4-.4 1.500 0 .4.4 0 1.500-.4.4-1.500 0-.4-.4Z" fill="var(--hat-b)"/>',
-    catday: '<path d="M-9 1L-10 -10L-5 -5L0 -13L5 -5L10 -10L9 1Z" fill="var(--hat-b)" stroke="var(--hat-b)" stroke-width="1" stroke-linejoin="round"/><circle cy="-6.500" r="1.400" fill="var(--hat-a)"/><circle cx="-5" cy="-2" r="1.100" fill="var(--hat-c)"/><circle cx="5" cy="-2" r="1.100" fill="var(--hat-c)"/>'
-  };
 
   function buildVector() {
     var svg = svgEl("svg", { "class": "vec", viewBox: "0 0 " + VW + " " + VH, "aria-hidden": "true" });
@@ -197,15 +132,6 @@
         node.setAttribute("class", s.c + (s.k ? " " + s.k : ""));
         parent.appendChild(node);
       });
-      // accesorios de temporada, uno por temporada (se muestra el que toca)
-      if (headG) {
-        var h = pose.head;
-        Object.keys(ACC).forEach(function (season) {
-          var a = svgEl("g", { "class": "acc acc-" + season, transform: "translate(" + h[0] + " " + fmt(h[1] - h[3] + 1.5) + ")" });
-          a.innerHTML = typeof ACC[season] === "function" ? ACC[season](h[2], h[3]) : ACC[season];
-          headG.appendChild(a);
-        });
-      }
       svg.appendChild(g);
     });
     return svg;
@@ -291,10 +217,7 @@
   }
   window.addEventListener("pagehide", function () { flush(true); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(true); });
-  var QUIET = ["Prrr… aquí estoy.", "Hoy me quedo a tu lado.", "Mrrp. Tranquilo, aquí estoy.", "Prrr…"];
-  function quiet() { return root.getAttribute("data-season") === "memorial"; }   // 30 de agosto: día tranquilo
-  var DOGM = POSES === POSES_DOG;
-  var PURRS = DOGM ? ["¡Guau!", "¡Jeje!", "¿Jugamos?", "¡Buen chico!", "Más, por favor.", "¡Hola, humano!", "¡Qué día tan bueno!"] : ["¿Violín o chelo? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
+  var PURRS = ["¿Violín o chelo? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
   function petIt() {
     lastTouch = performance.now();
     count++;
@@ -304,40 +227,32 @@
     document.dispatchEvent(new CustomEvent("cp:pet", { detail: { el: el, count: count } }));
     var nowT = performance.now(); combo = nowT - lastTap < 520 ? combo + 1 : 1; lastTap = nowT;
     var msg;
-    if (quiet()) { setState("sit"); msg = QUIET[Math.floor(Math.random() * QUIET.length)]; }
-    else if (state === "sleep") { setState("sit"); msg = "¡Mrrp! Estaba soñando…"; }
+    if (state === "sleep") { setState("sit"); msg = "¡Mrrp! Estaba soñando…"; }
     else if (count === 1) msg = "¡Primera caricia!";
     else if (count % 10 === 0 && globalTotal != null) msg = "Entre todos llevamos " + globalTotal.toLocaleString("es") + " caricias";
     else if (count % 25 === 0) msg = "¡" + count + " caricias! Eres mi favorito.";
     else msg = PURRS[Math.floor(Math.random() * PURRS.length)];
     say(msg);
-    if (!quiet() && state !== "sleep") { if (combo === 2) trick("hop"); else if (combo === 4) trick("spin"); else if (combo >= 6) trick("roll"); }
-    hearts(quiet() ? 2 : state === "walk" ? 2 : 4);
+    if (state !== "sleep") { if (combo === 2) trick("hop"); else if (combo === 4) trick("spin"); else if (combo >= 6) trick("roll"); }
+    hearts(state === "walk" ? 2 : 4);
     el.classList.add("purr");
     clearTimeout(purrTimer);
     purrTimer = setTimeout(function () { el.classList.remove("purr"); }, 1500);
-    var cur = root.getAttribute("data-season"), C = window.CALENDAR;
-    if (!quiet() && CP.confetti && cur && root.dataset.skin !== "classic" &&
-        (cur === "birthday" || (C && C.copy[cur] && C.copy[cur].clickConfetti))) {
-      var r = el.getBoundingClientRect();
-      CP.confetti(r.left + r.width / 2, r.top + r.height / 3, 36, 1.6);
-    }
     if (state === "walk") { stopMotion(); setState("sit"); }
-    scheduleIdle(quiet() ? 7000 : 2500);
+    scheduleIdle(2500);
   }
 
   /* ---------- Trucos y reacciones ---------- */
   var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf"];
   var TMS = { hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
   var TSAY = { hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
-  var TSAY_DOG = { hop: ["¡Guau!", "¡Boing!"], spin: ["¡Me persigo la cola!"], wiggle: ["*mueve la cola*"], stretch: ["*se estira*"], groom: ["*se rasca*"], shock: ["¡Guau!"], roll: ["*rueda*"], wave: ["¡Hola!"], loaf: ["*se echa*"] };
   function trick(name, quietly) {
-    if (!el || still || state === "held" || state === "fall" || state === "walk" || quiet()) return false;
+    if (!el || still || state === "held" || state === "fall" || state === "walk") return false;
     if (state === "sleep") return false;
     TRICKS.forEach(function (t) { el.classList.remove("t-" + t); });
     void el.offsetWidth;
     el.classList.add("t-" + name);
-    if (!quietly) { var L = (DOGM ? TSAY_DOG : TSAY)[name] || []; if (L.length && Math.random() < 0.7) say(L[Math.floor(Math.random() * L.length)], 1500); }
+    if (!quietly) { var L = TSAY[name] || []; if (L.length && Math.random() < 0.7) say(L[Math.floor(Math.random() * L.length)], 1500); }
     clearTimeout(trickT);
     trickT = setTimeout(function () { el && el.classList.remove("t-" + name); }, TMS[name] || 900);
     return true;
@@ -423,11 +338,6 @@
   function decide() {
     if (!el || state === "held" || state === "fall") return;
     if (document.hidden) { scheduleIdle(4000); return; }
-    if (quiet()) {                                       // día tranquilo: se acurruca y duerme
-      if (state !== "sleep") { stopMotion(); setState("sleep"); }
-      scheduleIdle(9000);
-      return;
-    }
     var idleFor = performance.now() - lastTouch, r = Math.random();
     if (state === "sleep") {
       if (idleFor > 70000) { setState("sit"); say("*se estira* ¡Mrrrp!", 1600); }
@@ -469,7 +379,7 @@
       if (!drag || drag.moved || !el) return;
       holding = true; lastTouch = performance.now(); el.classList.add("purr-hold");
       if (state === "sleep") setState("sit");
-      say(DOGM ? "¡Guau!" : "Prrrrr…", 1400); hearts(2);
+      say("Prrrrr…", 1400); hearts(2);
     }, 380);
     menuT = setTimeout(function () { if (drag && !drag.moved) { drag.menu = true; el.classList.remove("purr-hold"); holding = false; openMenu(); } }, 1200);
   }
@@ -483,7 +393,7 @@
       clearTimeout(idleTimer);
       setState("held");
       el.classList.add("dragging");
-      say(DOGM ? "¡Guau!" : "¡Miau!", 1200);
+      say("¡Miau!", 1200);
     }
     x = clampX(e.clientX - W() / 2);
     y = Math.max(0, innerHeight - (parseFloat(getComputedStyle(el).bottom) || 4) - H() - e.clientY + H() * 0.2);
@@ -513,7 +423,7 @@
     el = document.createElement("div");
     el.id = "pet"; el.className = "pet";
     el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.setAttribute("aria-label", POSES === POSES_DOG ? "Mascota: toca al perrito para acariciarlo" : "Mascota: toca al gatito para acariciarlo");
+    el.setAttribute("aria-label", "Mascota: toca al gatito para acariciarlo");
     el.title = count ? "Tus caricias: " + count : "Acarícialo";
     pets("GET").then(setTotal);
     flip = document.createElement("div"); flip.className = "flip";
@@ -535,7 +445,6 @@
     lastTouch = performance.now();
     x = clampX(rnd(0.15, 0.85) * innerWidth);
     setFace(Math.random() < 0.5 ? 1 : -1);
-    if (quiet()) { y = 0; setState("sleep"); place(); scheduleIdle(9000); return; }
     if (still) { y = 0; setState("sit"); place(); scheduleIdle(5000); return; }
     y = innerHeight;                                     // entra cayendo desde arriba
     vy = 0; setState("fall"); place();
@@ -563,20 +472,19 @@
       var dark = root.getAttribute("data-theme") === "dark";
       if (state === "sleep") return;
       trick("shock", true);
-      say(DOGM ? "¡Guau!" : (dark ? "Ya es de noche… mrrp." : "¡Qué luz! Mis ojos."), 1900);
+      say(dark ? "Ya es de noche… mrrp." : "¡Qué luz! Mis ojos.", 1900);
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   }
   /* A veces le da curiosidad lo que tocas en la pagina */
   document.addEventListener("click", function (e) {
-    if (!el || still || quiet() || state !== "sit" || el.contains(e.target) || (menu && menu.contains(e.target))) return;
-    if (Math.random() < 0.14 && walkTo(e.clientX - W() / 2)) say(DOGM ? "¿Qué es eso?" : "¿Qué hay ahí?", 1500);
+    if (!el || still || state !== "sit" || el.contains(e.target) || (menu && menu.contains(e.target))) return;
+    if (Math.random() < 0.14 && walkTo(e.clientX - W() / 2)) say("¿Qué hay ahí?", 1500);
   }, { passive: true });
   /* Saludo segun la hora al aparecer */
   function greet() {
-    if (!el || quiet() || state === "sleep") return;
+    if (!el || state === "sleep") return;
     var h = new Date().getHours();
     var m = h < 6 ? "¿Despierto a esta hora? Mrrp." : h < 12 ? "¡Buenos días!" : h < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
-    if (DOGM) m = "¡Guau! ¡Hola!";
     setTimeout(function () { if (el && state !== "held") say(m, 2200); }, 3200);
   }
 

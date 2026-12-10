@@ -129,7 +129,7 @@ window.SITE = {
     "diciembre-2026": [
       {
         title: "Versión 4: rediseño total",
-        description: "La misma página con la cara lavada y dos estilos: moderno (dibujos animados de los 2010, violeta y naranja pastel, cielo con sol, luna, nubes y aves) y uno secreto de los años 20 que se desbloquea con 5 toques a la mascota. Nuevo interruptor claro/oscuro, reacciones en el buzón, temporadas con escenografía, Threads en lugar de X y panel de administración renovado.",
+        description: "La misma página con la cara lavada y dos estilos: moderno (dibujos animados de los 2010, violeta y naranja pastel, cielo con sol, luna, nubes y aves) y uno secreto de los años 20 que se desbloquea con 5 toques a la mascota. Nuevo interruptor claro/oscuro, reacciones en el buzón, Threads en lugar de X y panel de administración renovado.",
         category: "Sitio",
         icon: "rocket_launch"
       },

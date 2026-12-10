@@ -1,7 +1,7 @@
 /* ==========================================================
    Copy's Place — Dock fijo + tonos por sección + paleta de la tarjeta «Hoy»
    Los colores salen SIEMPRE de la paleta activa (Material 3: primario,
-   terciario y secundario), así que cambian con el tema, la temporada y la
+   terciario y secundario), así que cambian con el tema y la
    paleta elegida.
    ========================================================== */
 
@@ -17,7 +17,7 @@
 }
 
 @supports (background: color-mix(in srgb, red, blue)) {
-.dock { background: color-mix(in srgb, var(--surface-container-high) 86%, transparent); backdrop-filter: blur(18px) saturate(1.4); }
+.dock { background: var(--surface-container-high); }
 }
 html.dock-on .dock { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 html.dock-hide .dock { transform: translate(-50%, 160%); opacity: 0; pointer-events: none; }
@@ -171,3 +171,5 @@ html .strip-card[data-t="s"][data-v="tonal"] { --sc-bg: var(--secondary-containe
 
 /* Rendimiento: lo que queda fuera de pantalla no se pinta ni se calcula hasta que se acerca */
 .section { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+/* El menú de versiones se sale de su sección: ahí el recorte por content-visibility lo cortaba */
+#avances, .section:has(.pop-wrap) { content-visibility: visible; }

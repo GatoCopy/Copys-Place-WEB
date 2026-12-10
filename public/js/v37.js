@@ -1,7 +1,6 @@
 /* ==========================================================
    Copy's Place 3.7 (pre-lanzamiento) — pequeños extras
    - Interruptor de tema: estado accesible sincronizado.
-   - Intensidad de las temporadas.
    - Correo para mensajes importantes (si hay uno en content.js).
    - Ctrl+K abre el buscador del menú.
    - Brillo suave que sigue al cursor en tarjetas (solo escritorio).
@@ -23,24 +22,6 @@
   syncTheme();
 
   new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-
-  /* ---------- Intensidad de las temporadas ---------- */
-  var fxRow = $("#fx-row"), fxSeg = $("#pn-fx");
-  if (fxRow && fxSeg) {
-    if (root.hasAttribute("data-season-auto") || root.hasAttribute("data-season")) fxRow.hidden = false;
-    var paintFx = function () {
-      var v = root.dataset.fx || "normal";
-      $$("button", fxSeg).forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.fx === v)); });
-    };
-    paintFx();
-    fxSeg.addEventListener("click", function (e) {
-      var b = e.target.closest("button[data-fx]"); if (!b) return;
-      if (b.dataset.fx === "normal") root.removeAttribute("data-fx"); else root.dataset.fx = b.dataset.fx;
-      CP.store.set("cp-fx", b.dataset.fx);
-      paintFx();
-      if (CP.rebuildSeason) CP.rebuildSeason();
-    });
-  }
 
   /* ---------- Correo para mensajes importantes ---------- */
   function mailCard() {

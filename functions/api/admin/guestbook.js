@@ -30,7 +30,10 @@ export async function onRequestPost({ request, env }) {
   if (!Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);
   if (body.action === "approve") await env.DB.prepare("UPDATE guestbook SET approved = 1 WHERE id = ?").bind(id).run();
   else if (body.action === "hide") await env.DB.prepare("UPDATE guestbook SET approved = 0 WHERE id = ?").bind(id).run();
-  else if (body.action === "delete") await env.DB.prepare("DELETE FROM guestbook WHERE id = ?").bind(id).run();
+  else if (body.action === "delete") {
+    await env.DB.prepare("DELETE FROM guestbook WHERE id = ?").bind(id).run();
+    try { await env.DB.prepare("DELETE FROM guestbook_reacts WHERE message_id = ?").bind(id).run(); } catch (e) { /* la tabla de reacciones aún no existe */ }
+  }
   else return json({ ok: false, error: "bad-action" }, 400);
   return json({ ok: true });
 }

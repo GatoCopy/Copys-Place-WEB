@@ -207,9 +207,9 @@ html[data-tema="modern"] .hero-card::after { content: ""; position: absolute; ri
   background: linear-gradient(135deg, #fff0a6 0 50%, #e6cf6a 50% 100%); box-shadow: -2px -2px 0 rgba(0, 0, 0, 0.06); }
 html[data-tema="modern"] .hero-card .hc-tabs { background: #f2dd84; }
 /* Tarjetas de Explora = marcadores con cinta */
-html[data-tema="modern"]:not([data-season]) .strip-card .sc-deco { display: block; position: absolute; z-index: 2; left: 50%; top: -1px; width: 46px; height: 14px; margin-left: -23px; border-radius: 0 0 4px 4px; background: rgba(255, 255, 255, 0.55); background: #fff7ea; opacity: 0.85; }
-html[data-tema="modern"]:not([data-season]) .strip-card:nth-child(3n+2) .sc-deco { background: #e6dcff; }
-html[data-tema="modern"]:not([data-season]) .strip-card:nth-child(3n) .sc-deco { background: #ffe49a; }
+html[data-tema="modern"] .strip-card .sc-deco { display: block; position: absolute; z-index: 2; left: 50%; top: -1px; width: 46px; height: 14px; margin-left: -23px; border-radius: 0 0 4px 4px; background: rgba(255, 255, 255, 0.55); background: #fff7ea; opacity: 0.85; }
+html[data-tema="modern"] .strip-card:nth-child(3n+2) .sc-deco { background: #e6dcff; }
+html[data-tema="modern"] .strip-card:nth-child(3n) .sc-deco { background: #ffe49a; }
 html[data-tema="modern"] .strip-card:nth-child(odd) { transform: rotate(-0.8deg); }
 html[data-tema="modern"] .strip-card:nth-child(even) { transform: rotate(0.7deg); }
 @media (hover: hover) { html[data-tema="modern"] .strip-card:hover { transform: translateY(-5px) rotate(0deg); } }
@@ -230,3 +230,28 @@ html[data-tema="modern"] .ctx-menu, html[data-tema="modern"] .pet-menu { border-
 html[data-tema="modern"] .ctx-menu button:hover, html[data-tema="modern"] .ctx-menu button:focus-visible, html[data-tema="modern"] .pet-menu button:hover, html[data-tema="modern"] .pet-menu button:focus-visible { background: #7b5cc9; color: #fff; }
 html[data-tema="modern"] .soc-pop .pop a { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--primary-container); color: var(--on-primary-container); transition: transform 0.25s var(--pop); }
 html[data-tema="modern"] .soc-pop .pop a:hover { transform: translateY(-3px) rotate(-6deg); }
+
+/* ---------- Correcciones de contraste y marcador (modo oscuro) ---------- */
+/* La onda ya no es un bloque dentro del titulo: era la que dejaba un cuadro suelto bajo el marcador */
+html[data-tema="modern"] .section-head h2::after { position: absolute; display: block; left: 6px; right: 6px; top: 100%; margin: 0; }
+html[data-tema="modern"] .section-head { padding-bottom: 14px; }
+html[data-tema="modern"][data-theme="dark"] :is(.section-head h2, #explora-title) { background: linear-gradient(transparent 66%, color-mix(in srgb, var(--tertiary) 30%, var(--surface)) 66% 92%, transparent 92%); color: #fff; }
+html[data-tema="modern"] .msg-item :is(.msg-meta, .msg-meta b, .msg-text) { color: inherit; }
+html[data-tema="modern"] .msg-item .msg-meta time { color: inherit; opacity: 0.75; }
+/* La tarjeta "Jugar" del panel: en el estilo moderno su fondo es la superficie, no el contenedor verde */
+html[data-tema="modern"] .pn-q:first-child { color: var(--on-surface); }
+html[data-tema="modern"] .pn-q:first-child small { color: var(--on-surface-variant); opacity: 1; }
+html[data-tema="modern"] .pn-q:first-child:hover { background: var(--surface-container-high); filter: none; }
+html[data-tema="modern"] .hero-card .clk-d { text-transform: none; }
+html[data-tema="modern"] .hero-card .clk-d::first-letter { text-transform: uppercase; }
+/* Puntos del carrusel: se veian apenas sobre el cielo oscuro */
+html[data-tema="modern"] .c-dot { background: color-mix(in srgb, var(--on-surface) 38%, var(--surface)); }
+html[data-tema="modern"] .c-dot.active { background: color-mix(in srgb, var(--on-surface) 55%, var(--surface)); }
+html[data-tema="modern"] .c-dot::after { background: var(--tertiary); }
+/* Naranja del logo y del titulo en claro: un tono mas profundo para que se lea sobre crema */
+html[data-tema="modern"][data-theme="light"] :is(.brand .bm, .hero-copy h1 em) { color: #e0591a; }
+html[data-tema="modern"][data-theme="light"] .hero-copy h1 em .ch { color: #e0591a; }
+/* "Detalles" de las tarjetas: el amarillo pastel no se leia en claro */
+html[data-tema="modern"][data-theme="light"] .p-more { color: #b8480a; }
+html[data-tema="modern"][data-theme="light"] .project:nth-child(n) .p-more { color: #b8480a; }
+html[data-tema="modern"][data-theme="light"] .pn-tab:not([aria-selected="true"]) { color: #3d2b66; }

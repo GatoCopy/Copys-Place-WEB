@@ -4,7 +4,6 @@
    que usa la misma base y la decora. El retro es secreto: se desbloquea con el
    codigo Konami o con 5 toques rapidos a la mascota (?retro en la direccion
    tambien sirve) y entonces aparece un interruptor en Apariencia.
-   Las temporadas solo viven en el estilo moderno.
    ========================================================== */
 (function () {
   "use strict";
@@ -26,18 +25,15 @@
   }
   function apply(id, origin) {
     if (id === cur()) return;
-    var seasonal = root.hasAttribute("data-season-auto") && CP.store.get("cp-season-off") !== "1";
     (id === "modern" ? Promise.resolve() : CP.css("retro")).then(function () {
       CP.transition(function () {
         root.dataset.tema = id;
         CP.store.set("cp-tema", id);
-        if (id === "retro") root.removeAttribute("data-season");
         CP.paintMeta();
         reflect();
       }, origin, "curtain");
       if (id === "retro" && CP.ach) CP.ach.unlock("classic");
       setTimeout(function () { if (CP.movePill) CP.movePill(); }, 200);
-      if (seasonal && id === "modern") setTimeout(function () { location.reload(); }, 700);   // las decoraciones de temporada se montan al cargar
     });
   }
   function unlock(origin) {

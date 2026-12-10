@@ -13,6 +13,18 @@ CREATE TABLE IF NOT EXISTS guestbook (
 CREATE INDEX IF NOT EXISTS idx_guestbook_approved ON guestbook (approved, created_at);
 CREATE INDEX IF NOT EXISTS idx_guestbook_ip ON guestbook (ip_hash, created_at);
 
+-- Reacciones del buzón: cada visitante (identificador anónimo del navegador) tiene como máximo
+-- UNA reacción por mensaje: "heart" (positiva) o "skull" (negativa). Cambiar de una a otra la reemplaza.
+-- Si ya tenías la base creada, aplica solo este bloque (ver README, sección Reacciones).
+CREATE TABLE IF NOT EXISTS guestbook_reacts (
+  message_id  INTEGER NOT NULL,
+  voter       TEXT    NOT NULL,
+  kind        TEXT    NOT NULL CHECK (kind IN ('heart', 'skull')),
+  created_at  INTEGER NOT NULL,
+  PRIMARY KEY (message_id, voter)
+);
+CREATE INDEX IF NOT EXISTS idx_reacts_msg ON guestbook_reacts (message_id, kind);
+
 CREATE TABLE IF NOT EXISTS counters (
   key   TEXT PRIMARY KEY,
   value INTEGER NOT NULL DEFAULT 0

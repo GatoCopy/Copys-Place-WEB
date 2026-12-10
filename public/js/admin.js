@@ -132,7 +132,7 @@
 
   /* ---------- Definición de contenidos ---------- */
   var ICONS = "campaign apps photo_library person forum smart_toy menu_book mic code pets favorite palette inventory_2 rocket_launch link smart_display music_note chat home image mail edit_note auto_stories sports_esports history_edu ac_unit cake celebration redeem park star stars nightlight videogame_asset emoji_events bolt flag schedule update check_circle tune".split(" ");
-  var CATS = ["Sitio", "Proyectos", "Juego", "Libros", "Comunidad", "Temporadas", "Otros"];
+  var CATS = ["Sitio", "Proyectos", "Juego", "Libros", "Comunidad", "Otros"];
   var ENT = {
     novedades: { label: "Novedades", one: "novedad", icon: "campaign", fields: [
       { k: "titulo", l: "Título", t: "text", req: 1, max: 140 },

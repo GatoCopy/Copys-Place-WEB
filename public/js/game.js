@@ -597,7 +597,7 @@ var L3 = [
     var ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(function () { size(); draw(); }) : null;
     if (ro) ro.observe(host);
     var mo = new MutationObserver(function () { size(); draw(); });
-    mo.observe(root, { attributes: true, attributeFilter: ["data-skin", "data-theme", "data-mpal", "data-pal", "data-season"] });
+    mo.observe(root, { attributes: true, attributeFilter: ["data-skin", "data-theme", "data-mpal", "data-pal"] });
     function onVis() { if (!document.hidden) last = performance.now(); }
     document.addEventListener("visibilitychange", onVis);
     function go() { if (!raf && !destroyed) raf = requestAnimationFrame(loop); }

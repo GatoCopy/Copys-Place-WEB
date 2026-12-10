@@ -22,8 +22,10 @@
         if (open) { pop.hidden = false; requestAnimationFrame(function () { pop.classList.add("on"); }); }
         else { pop.classList.remove("on"); tm = setTimeout(function () { pop.hidden = true; }, CP.reduceMotion ? 0 : 220); }
       }
-      btn.addEventListener("click", function () { set(btn.getAttribute("aria-expanded") !== "true"); });
-      if (window.matchMedia("(hover: hover)").matches) {
+      var hov = window.matchMedia("(hover: hover)").matches;
+      /* Con ratón, pasar por encima ya lo abre: el clic no debe cerrarlo justo después */
+      btn.addEventListener("click", function () { set(hov ? true : btn.getAttribute("aria-expanded") !== "true"); });
+      if (hov) {
         wrap.addEventListener("mouseenter", function () { set(true); });
         wrap.addEventListener("mouseleave", function () { set(false); });
       }

@@ -1,7 +1,7 @@
 /* ==========================================================
    Copy's Place - Inicio
    - Tarjeta "Hoy": reloj (toca la hora para cambiar 12/24 h), fecha, evento del dia,
-     pestanas Hoy / Mes (calendario con fechas especiales) / Pronto (cuentas regresivas).
+     pestanas Hoy / Mes (calendario con fechas especiales) / Pronto (próximas fechas).
    - Fila "Explora": atajos a cada seccion.
    Todo sale de data/content.js y data/calendar.js.
    ========================================================== */
@@ -31,28 +31,12 @@
   var MONS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   var today = C.now ? new Date(C.now) : new Date();
   var t0 = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  var cn = C.counter && C.counter();
   var mine = parseInt(store("cp-pet-count"), 10) || 0;
 
-  /* Eventos del calendario: cada regla de temporada es un evento con inicio y fin */
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function parseMD(s) { var p = String(s).split("-"); return [parseInt(p[0], 10), parseInt(p[1], 10)]; }
-  function events() {
-    var out = [];
-    (C.seasons || []).forEach(function (r) {
-      var cp = (C.copy || {})[r.id]; if (!cp) return;
-      var a = parseMD(r.from), b = parseMD(r.to), y = t0.getFullYear();
-      [y, y + 1].forEach(function (yy) {
-        if (r.year && r.year !== yy) return;
-        var from = new Date(yy, a[0] - 1, a[1]), to = new Date(a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]) ? yy + 1 : yy, b[0] - 1, b[1]);
-        if (to >= t0) out.push({ id: r.id, name: cp.chip || r.id, from: from, to: to, single: r.from === r.to, ic: String(cp.chipIcon || "i-pets").replace(/^[is]-/, "") });
-      });
-    });
-    out.sort(function (x, y) { return x.from - y.from; });
-    return out;
-  }
-  var EV = events();
+  function icn(n) { return String(n || "event").replace(/^[is]-/, ""); }
   function daysTo(d) { return Math.round((d - t0) / 86400000); }
+  var todayEv = C.on ? C.on(t0.getFullYear(), t0.getMonth(), t0.getDate()) : [];
 
   /* ---------- Tarjeta Hoy ---------- */
   var card = $("#hero-card");
@@ -60,42 +44,37 @@
   var yd = Math.floor((t0 - new Date(t0.getFullYear(), 0, 0)) / 86400000), ylen = (new Date(t0.getFullYear(), 11, 31) - new Date(t0.getFullYear(), 0, 0)) / 86400000;
   var rows = [["favorite", "Caricias", '<span class="t-pets">…</span>', "#inicio"], ["apps", "Proyectos", String(projects.length), "#proyectos"], ["campaign", "Novedades", String(news.length), "#novedades"]];
   if ((S.books || []).length) rows.push(["auto_stories", "Libros", String((S.books || []).length), "#libros"]);
-  var cap = cn ? cn.text : "";
-  var todayEv = EV.filter(function (e) { return e.from <= t0 && e.to >= t0; })[0];
 
   function paneHoy() {
     return '<div class="hc-pane" data-p="hoy">' +
       '<button class="clk-screen" type="button" id="hc-clock" aria-label="Hora local. Toca para cambiar entre 12 y 24 horas" title="Toca para cambiar 12 / 24 h"><span class="clk-t"><span class="t-h">--</span><i class="clk-c">:</i><span class="t-m">--</span><small class="t-ap"></small></span>' +
       '<span class="clk-d t-d"></span></button>' +
-      (cap ? '<p class="clk-cap">' + icon(cn.n === 0 || /Cumple|cumple/.test(cn.label + cn.today) ? "cake" : "celebration") + esc(cap) + "</p>" : "") +
-      (todayEv ? '<button class="hc-ev" type="button" id="hc-ev" aria-expanded="false">' + icon(todayEv.ic) + "<span>" + esc(todayEv.name) + '</span>' + icon("keyboard_arrow_down", "chev") + '</button><p class="hc-ev-t" id="hc-ev-t" hidden></p>' : "") +
       '<div class="hc-year" title="Avance del año"><span>Día ' + yd + " de " + ylen + '</span><i style="--w:' + (yd / ylen * 100).toFixed(1) + '%"></i></div>' +
+      (todayEv.length ? '<p class="hc-ev-t">' + icon(icn(todayEv[0].ic)) + "<span>" + esc(todayEv.map(function (e) { return e.name; }).join(" · ")) + "</span></p>" : "") +
       '<ul class="st-list">' + rows.map(function (r) { return '<li><a href="' + r[3] + '">' + icon(r[0]) + "<span>" + r[1] + "</span><b>" + r[2] + "</b></a></li>"; }).join("") + "</ul></div>";
   }
   var vm = t0.getMonth(), vy = t0.getFullYear();
   function paneMes() {
     var first = new Date(vy, vm, 1), start = (first.getDay() + 6) % 7, dim = new Date(vy, vm + 1, 0).getDate(), cells = "";
-    var marks = {};
-    EV.concat(events().length ? [] : []).forEach(function () {});
-    (C.seasons || []).forEach(function (r) {
-      var a = parseMD(r.from), b = parseMD(r.to);
-      if (r.year && r.year !== vy) return;
-      if (a[0] === b[0] && a[1] === b[1] && a[0] - 1 === vm) marks[a[1]] = ((C.copy || {})[r.id] || {}).chip || r.id;
-    });
     for (var i = 0; i < start; i++) cells += "<i></i>";
+    var marks = {};
+    (C.year ? C.year(vy) : []).forEach(function (e) {
+      if (e.date.getMonth() !== vm) return;
+      var k = e.date.getDate(); (marks[k] = marks[k] || []).push(e);
+    });
     for (var d = 1; d <= dim; d++) {
       var isT = vy === t0.getFullYear() && vm === t0.getMonth() && d === t0.getDate();
-      cells += '<button type="button" class="cal-d' + (isT ? " today" : "") + (marks[d] ? " mark" : "") + '" data-d="' + d + '" data-t="' + esc(marks[d] || "") + '"' + (isT ? ' aria-current="date"' : "") + ">" + d + "</button>";
+      cells += '<button type="button" class="cal-d' + (isT ? " today" : "") + (marks[d] ? " mark" + (marks[d].some(function (e) { return e.kind === "festivo"; }) ? " f" : "") : "") + '" data-d="' + d + '" data-t="' + esc(marks[d] ? marks[d].map(function (e) { return e.name; }).join(" · ") : "") + '"' + (isT ? ' aria-current="date"' : "") + ">" + d + "</button>";
     }
     return '<div class="hc-pane" data-p="mes" hidden><div class="cal-h"><button class="cal-n" type="button" data-n="-1" aria-label="Mes anterior">' + icon("chevron_left") + '</button><b id="cal-title">' + MONS[vm] + " " + vy + '</b><button class="cal-n" type="button" data-n="1" aria-label="Mes siguiente">' + icon("chevron_right") + '</button></div>' +
-      '<div class="cal-w"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div><div class="cal-g" id="cal-g">' + cells + '</div><p class="cal-i" id="cal-i">Las fechas con huellita son especiales.</p></div>';
+      '<div class="cal-w"><i>L</i><i>M</i><i>M</i><i>J</i><i>V</i><i>S</i><i>D</i></div><div class="cal-g" id="cal-g">' + cells + '</div><p class="cal-i" id="cal-i">Los días con punto son fechas especiales; el punto grande es festivo en Colombia.</p></div>';
   }
   function panePronto() {
-    var list = EV.filter(function (e) { return e.to >= t0; }).slice(0, 4);
+    var list = C.next ? C.next(t0, 5) : [];
     return '<div class="hc-pane" data-p="pronto" hidden><ul class="pr-list">' + (list.map(function (e) {
-      var n = Math.max(0, daysTo(e.from)), now = e.from <= t0, pct = now ? 100 : Math.max(4, Math.min(100, 100 - n / 3.65));
-      return '<li><span class="pr-ic">' + icon(e.ic) + '</span><span class="pr-t"><b>' + esc(e.name) + "</b><small>" + (now ? "Ahora mismo" : n === 1 ? "Mañana" : "Faltan " + n + " días") + '</small><i style="--w:' + pct.toFixed(0) + '%"></i></span></li>';
-    }).join("") || "<li>No hay eventos próximos.</li>") + "</ul></div>";
+      var n = daysTo(e.date);
+      return '<li><span class="pr-ic">' + icon(icn(e.ic)) + '</span><span class="pr-t"><b>' + esc(e.name) + "</b><small>" + e.date.getDate() + " de " + MONS[e.date.getMonth()] + " · " + (n === 0 ? "Hoy" : n === 1 ? "Mañana" : "En " + n + " días") + (e.kind === "festivo" ? " · festivo" : "") + "</small></span></li>";
+    }).join("") || "<li>No hay fechas próximas.</li>") + "</ul></div>";
   }
   function renderCard() {
     if (!card) return;
@@ -153,17 +132,10 @@
       var b;
       if ((b = e.target.closest(".hc-tabs button"))) { setTab(b.dataset.tab); return; }
       if (e.target.closest("#hc-clock")) { h12 = !h12; store("cp-h12", h12 ? "1" : "0"); tick(true); return; }
-      if ((b = e.target.closest("#hc-ev"))) {
-        var t = $("#hc-ev-t"), open = b.getAttribute("aria-expanded") !== "true";
-        b.setAttribute("aria-expanded", String(open)); t.hidden = !open;
-        var cp = ((C.copy || {})[todayEv.id] || {}); var bt = ""; try { bt = typeof cp.banner === "function" ? cp.banner(today, function (m, d) { return Math.round((new Date(today.getFullYear(), m - 1, d) - t0) / 86400000); }) : cp.banner; } catch (err) {}
-        t.textContent = (typeof bt === "string" ? bt.replace(/<[^>]+>/g, "") : "") || cp.chip || "";
-        return;
-      }
       if ((b = e.target.closest(".cal-n"))) { vm += parseInt(b.dataset.n, 10); if (vm < 0) { vm = 11; vy--; } else if (vm > 11) { vm = 0; vy++; } redrawMonth(); return; }
       if ((b = e.target.closest(".cal-d"))) {
         var i = $("#cal-i"), day = parseInt(b.dataset.d, 10);
-        i.textContent = b.dataset.t ? day + " de " + MONS[vm] + ": " + b.dataset.t : day + " de " + MONS[vm] + ": un día tranquilo.";
+        i.textContent = day + " de " + MONS[vm] + (b.dataset.t ? ": " + b.dataset.t : ": un día tranquilo.");
         CP.$$(".cal-d.sel", card).forEach(function (x) { x.classList.remove("sel"); }); b.classList.add("sel");
       }
     });

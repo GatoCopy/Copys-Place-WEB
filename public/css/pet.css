@@ -15,7 +15,7 @@
  
 }
 .pet.dragging { cursor: grabbing; }
-.pet:focus-visible .flip { filter: drop-shadow(0 0 0 var(--primary)) drop-shadow(0 0 3px var(--primary)); }
+.pet:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; border-radius: 16px; }
 
 @media print {
 .pet { display: none; }
@@ -51,7 +51,7 @@
 .pet line { fill: none; }
 
 /* sombra suave en el suelo (solo versión moderna) */
-html .pet .flip { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
+
 
 
 /* ---------- Qué pose se ve ---------- */
@@ -114,22 +114,6 @@ html .pet .flip { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.18)); }
 
 
 
-/* ---------- Accesorios de temporada (vector) ---------- */
-.pet .acc { display: none; }
-.pet .acc * { stroke-linecap: round; }
-html[data-season="halloween"] .pet .acc-halloween,
-html[data-season="xmas"] .pet .acc-xmas,
-html[data-season="birthday"] .pet .acc-birthday,
-html[data-season="anniversary"] .pet .acc-birthday,
-html[data-season="valentine"] .pet .acc-valentine,
-html[data-season="pride"] .pet .acc-pride,
-html[data-season="newyear"] .pet .acc-newyear,
-html[data-season="launch"] .pet .acc-newyear,
-html[data-season="catday"] .pet .acc-catday { display: block; }
-.pet .acc-bob { animation: pet-acc-bob 1.6s ease-in-out infinite alternate; }
-
-@keyframes pet-acc-bob { to { translate: 0 -1.6px; } }
-
 
 /* ---------- Globo de texto, corazones y zzz ---------- */
 .pet-bubble {
@@ -163,14 +147,6 @@ html[data-season="catday"] .pet .acc-catday { display: block; }
 .footer .bday { margin-top: 6px; font-size: 0.8125rem; opacity: 0.85; display: flex; align-items: center; justify-content: center; gap: 6px; }
 .footer .bday[hidden] { display: none; }
 .footer .bday .icon { position: static; flex: none; width: 16px; height: 16px; }
-
-
-/* Día del Perro: la mascota se vuelve golden retriever */
-html[data-season="dogday"] .pet {
-  --cat-fur: var(--dog-fur); --cat-stripe: var(--dog-dark); --cat-ear: var(--dog-dark); --cat-muzzle: var(--dog-light);
-  --cat-eye: var(--dog-eye); --cat-pupil: #fff; --cat-nose: var(--dog-nose);
-}
-
 
 /* ---------- Trucos (solo translate/rotate/scale: baratos) ---------- */
 .pet.t-hop .flip { animation: pt-hop 0.65s var(--ease-spring, ease-out); }

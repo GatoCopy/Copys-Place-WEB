@@ -11,12 +11,12 @@ public/                  ← lo que se publica
   404.html · links.html · admin.html
   _headers · _redirects  ← seguridad, caché y enlaces cortos de Cloudflare
   manifest.webmanifest · sw.js · robots.txt
-  data/calendar.js       ← fechas y textos de las temporadas (se carga en el <head>)
+  data/calendar.js       ← fechas especiales (festivos de Colombia y otras) del widget Hoy
   data/content.js        ← ★ AQUÍ EDITAS TODO: secciones, textos, novedades, redes, libros, avances...
-  css/                   ← theme (colores), style (componentes), original, cartoon (moderno) y retro, seasons, pet, hero (inicio y gato), dock
-  js/                    ← core, cat, hero, dock, carousel, sections, library, boot, guestbook, skin, seasons, pet, extras
+  css/                   ← theme (colores), style (componentes), original, cartoon (moderno) y retro, pet, hero (inicio y gato), dock
+  js/                    ← core, cat, hero, dock, carousel, sections, library, boot, guestbook, skin, pet, extras
   assets/                ← fuentes, iconos, fondos pixel art; tú creas books/, gallery/, avances/
-functions/               ← Pages Functions (servidor): api/guestbook, api/pet, api/admin/guestbook
+functions/               ← Pages Functions (servidor): api/guestbook, api/reactions, api/pet, api/admin/guestbook
 schema.sql               ← tablas de la base de datos D1
 wrangler.toml            ← configuración de Cloudflare
 .github/workflows/ci.yml ← revisa los scripts en cada push
@@ -43,26 +43,11 @@ Tipos de sección: `updates`, `feed`, `projects`, `books`, `gallery`, `about`, `
 
 Se descubre con el código Konami (↑ ↑ ↓ ↓ ← → ← → B A), con 5 toques rápidos a la mascota, o añadiendo `?retro` a la dirección. Al descubrirlo aparece como tercer tema en Apariencia.
 
-## Temporadas (solo tema Original)
-
-| Temporada | Cuándo |
-|---|---|
-| Cumpleaños | 29 de octubre (tiene prioridad) |
-| Halloween | todo octubre |
-| Recuerdo | 30 de agosto (día tranquilo: paleta apagada, luciérnagas, sin confeti; la mascota duerme) |
-| Navidad | noviembre y diciembre |
-| San Valentín | todo febrero |
-| Orgullo | todo junio |
-| Año Nuevo | del 1 al 7 de enero |
-| Día del Gato | 8 de agosto |
-
-- Se decide por la **fecha local del visitante**, antes de pintar la página (`public/data/calendar.js`).
-- Cada una cambia la paleta, pone un gorrito al gato y añade efectos (murciélagos, nieve y lucecitas, globos y confeti) y un aviso.
-- Solo el tema Original lleva decoraciones de temporada.
-- Quien visita puede apagarla con el interruptor del pie de página (se recuerda en su navegador).
-- Para probar: `?season=` con `halloween`, `birthday`, `xmas`, `valentine`, `pride`, `newyear`, `catday` o `none`.
-- Para añadir otra: regla en `seasons` y textos en `copy` de `public/data/calendar.js`, paleta en `public/css/seasons.css` y efectos en `public/js/seasons.js`.
-- Para cambiar fechas o textos, edita `public/data/calendar.js`.
+## Calendario de fechas especiales
+- El widget «Hoy» del inicio tiene las pestañas **Hoy**, **Mes** y **Pronto**. En el mes se marcan con un punto las fechas especiales (punto grande = festivo en Colombia) y en «Pronto» aparecen las cinco siguientes.
+- Los festivos móviles de Colombia (ley Emiliani, Semana Santa, Ascensión, Corpus Christi, Sagrado Corazón) se calculan solos cada año, igual que el Día de la Madre, del Padre, del Niño y del Amor y la Amistad.
+- Para añadir o quitar fechas fijas, edita la lista `FIJAS` de `public/data/calendar.js` (mes, día, nombre, tipo e icono).
+- Las temporadas (decoración y cambios de color por fecha) se retiraron en la v4.0.2; el calendario solo informa, no cambia el aspecto.
 
 ## Mascota
 
@@ -111,7 +96,7 @@ En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"`
 - El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
 - **Modo ligero:** automático en pantallas estrechas, con ahorro de datos o poco hardware; se cambia en *Animaciones y rendimiento*. Reduce partículas y efectos.
 - **Reducir animaciones:** se activa solo si el sistema lo pide.
-- El estilo Retro, las temporadas y el juego se cargan solo al usarse.
+- El estilo Retro y el juego se cargan solo al usarse.
 
 ## Buzón real y caricias globales (funciones + D1)
 
@@ -150,3 +135,12 @@ Luego, en el proyecto de Pages: **Settings → Bindings → D1** → variable `D
 ## Lector de PDF
 
 En escritorio se abre dentro de la página. En móvil el PDF incrustado funciona mal, así que se abre en una pestaña nueva.
+
+## Reacciones del buzón
+Cada mensaje publicado tiene dos reacciones: corazón (positiva) y calavera (negativa). Cada visitante puede elegir **una sola** por mensaje; al tocar la otra se cambia, y al volver a tocar la suya se quita. Se guardan en D1 (tabla `guestbook_reacts`, endpoint `/api/reactions`).
+
+Si ya tenías la base creada antes de la v4.0.2, aplica de nuevo el esquema (es seguro repetirlo, todo usa `IF NOT EXISTS`):
+```
+npx wrangler d1 execute copys-place-web --remote --file=schema.sql
+```
+Sin esa tabla el sitio sigue funcionando: las reacciones solo quedan guardadas en el navegador de quien las usa.
