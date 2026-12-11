@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place — Panel lateral (botón de las tres líneas)
+   Zoren's Place — Panel lateral (botón de las tres líneas)
    Tres pestañas: Ajustes (accesos rápidos y grupos plegables) · Explorar (buscador + lo último) · Tú (caricias y logros).
    Los grupos se despliegan al tocarlos: nada aparece hasta que lo pides. También los atajos de teclado.
    Todo sale de data/content.js.
@@ -342,7 +342,7 @@
      ========================================================== */
 
   function doShare() {
-    var data = { title: S.name || "ZorenKatt's Place", text: "Mira ZorenKatt's Place, el rincón de " + (S.alias || "ZorenKatt"), url: location.origin + location.pathname };
+    var data = { title: S.name || "Zoren's Place", text: "Mira Zoren's Place, el rincón de " + (S.alias || "Zoren"), url: location.origin + location.pathname };
     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado"); }, function () { CP.toast(data.url); });
     else CP.toast(data.url);

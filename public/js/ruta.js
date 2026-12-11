@@ -1,4 +1,4 @@
-/* ZorenKatt's Place — menú de versiones de la página (V1 a V4), dentro de Avances */
+/* Zoren's Place — menú de versiones de la página (V1 a V4), dentro de Avances */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE; if (!CP || !S) return;

@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place - Presentacion del inicio
+   Zoren's Place - Presentacion del inicio
    La biografia completa vive en una mini ventana (boton "Conoceme" del inicio).
    CP.openBio() la abre desde cualquier parte (buscador, #acerca-bio).
    ========================================================== */

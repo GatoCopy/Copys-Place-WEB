@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place - Menu de bienvenida (primera visita)
+   Zoren's Place - Menu de bienvenida (primera visita)
    Deja elegir tema, modo claro/oscuro, animaciones
    y tamano del texto. Reusa los controles del panel, asi la logica vive en un
    solo lugar. Se guarda en localStorage (cp-onboard) y se puede reabrir desde
@@ -19,7 +19,7 @@
   }
   function build() {
     var fs = CP.store.get("cp-fs") || "0";
-    return '<div class="dialog-body ob-body"><div class="ob-head"><span class="ob-paw" aria-hidden="true">' + CP.icon("pets") + '</span><h2 id="ob-t">Hazla a tu gusto</h2><p>Elige cómo quieres ver ZorenKatt\'s Place. Todo se puede cambiar después desde el menú.</p></div>' +
+    return '<div class="dialog-body ob-body"><div class="ob-head"><span class="ob-paw" aria-hidden="true">' + CP.icon("pets") + '</span><h2 id="ob-t">Hazla a tu gusto</h2><p>Elige cómo quieres ver Zoren\'s Place. Todo se puede cambiar después desde el menú.</p></div>' +
       '<div class="ob-rows">' +
       (CP.tema && CP.tema.isUnlocked() ? row("#retro-toggle", "Estilo años 20", "Dibujos animados de 1928", on("#retro-toggle")) : "") +
       row("#theme-toggle", "Modo oscuro", "", on("#theme-toggle")) +

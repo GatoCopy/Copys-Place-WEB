@@ -1,9 +1,9 @@
-/* ZorenKatt's Place — navegación: enlace vivo a la sección, título de pestaña, botón atrás cierra el panel,
+/* Zoren's Place — navegación: enlace vivo a la sección, título de pestaña, botón atrás cierra el panel,
    gesto desde el borde, «copiar enlace» en los títulos, ?p=proyecto y avisos de conexión. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE; if (!CP || !S) return;
-  var $ = CP.$, $$ = CP.$$, base = "ZorenKatt's Place", secs = S.sections || [];
+  var $ = CP.$, $$ = CP.$$, base = "Zoren's Place", secs = S.sections || [];
   var body = document.body, cur = "";
 
   /* ---------- Sección actual → hash y título ---------- */

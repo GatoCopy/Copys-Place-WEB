@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place - Inicio
+   Zoren's Place - Inicio
    - Tarjeta "Hoy": reloj (toca la hora para cambiar 12/24 h), fecha, evento del dia,
      pestanas Hoy / Mes (calendario con fechas especiales) / Pronto (próximas fechas).
    - Fila "Explora": atajos a cada seccion.
@@ -78,7 +78,7 @@
   }
   function renderCard() {
     if (!card) return;
-    card.innerHTML = '<div class="hc-top"><span class="hc-ico">' + icon("schedule") + '</span><span class="hc-meta"><b>Hoy</b><small>En ZorenKatt\'s Place</small></span>' +
+    card.innerHTML = '<div class="hc-top"><span class="hc-ico">' + icon("schedule") + '</span><span class="hc-meta"><b>Hoy</b><small>En Zoren\'s Place</small></span>' +
       '<div class="hc-tabs" role="tablist" aria-label="Vistas del widget"><button role="tab" type="button" data-tab="hoy" aria-selected="true">Hoy</button><button role="tab" type="button" data-tab="mes" aria-selected="false">Mes</button><button role="tab" type="button" data-tab="pronto" aria-selected="false">Pronto</button></div></div>' +
       '<div class="hc-body">' + paneHoy() + paneMes() + panePronto() + "</div>";
     cache();

@@ -1,4 +1,4 @@
-# ZorenKatt's Place
+# Zoren's Place
 
 Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
 Tiene dos estilos del mismo sitio: **Moderno** (dibujo animado de los 2010, violeta y naranja pastel) y un **Retro años 20** secreto (tinta y sepia), ambos con modo claro y oscuro.

@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place — Núcleo
+   Zoren's Place — Núcleo
    Utilidades, tema claro/oscuro, menú lateral, navegación con
    indicador deslizante, ripple, aparición al hacer scroll, FAB
    y snackbar.

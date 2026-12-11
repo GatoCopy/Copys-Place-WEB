@@ -1,4 +1,8 @@
-# Historial de cambios — ZorenKatt's Place
+# Historial de cambios — Zoren's Place
+
+## v4.1.1
+- **Nombre:** el sitio pasa a llamarse Zoren's Place (Zoren en violeta o naranja y Place en el color contrario). El nombre de usuario es Zoren y ZorenKatt queda como marca completa y en los usuarios de las redes.
+- **Mascota:** la mascota se llama Zoren; se presenta la primera vez.
 
 ## v4.1.0
 - **Nueva marca:** la página pasa a llamarse ZorenKatt's Place; alias ZorenKatt en lugar de CopyCat; enlaces de GitHub, TikTok y Steam actualizados; dominio zorenkatt.pages.dev.

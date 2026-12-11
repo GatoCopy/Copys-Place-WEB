@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place — CALENDARIO DE FECHAS ESPECIALES
+   Zoren's Place — CALENDARIO DE FECHAS ESPECIALES
    Alimenta el widget "Hoy" del inicio (pestañas Mes y Pronto).
    No cambia colores ni decoración: solo marca fechas y las explica.
 
@@ -7,7 +7,7 @@
    - FIJAS: fechas que cada año caen el mismo día. [mes, día, nombre, tipo, icono]
    - Los festivos móviles de Colombia (ley Emiliani, Semana Santa...) se calculan solos.
    - Tipos: "festivo" (festivo en Colombia), "fecha" (fecha conmemorativa),
-            "personal" (de la página o de ZorenKatt).
+            "personal" (de la página o de Zoren).
    - Los iconos son nombres del sprite (por ejemplo "celebration", "cake", "pets").
    ========================================================== */
 (function () {
@@ -37,7 +37,7 @@
     [8, 30, "Un día para recordar", "personal", "favorite"],
     [9, 13, "Día del Programador", "fecha", "code"],
     [10, 12, "Día de la Diversidad Étnica y Cultural", "festivo", "groups"],
-    [10, 29, "Cumpleaños de ZorenKatt", "personal", "cake"],
+    [10, 29, "Cumpleaños de Zoren", "personal", "cake"],
     [10, 31, "Halloween (Día de las Brujas)", "fecha", "celebration"],
     [11, 1, "Todos los Santos", "festivo", "stars"],
     [11, 11, "Independencia de Cartagena", "festivo", "flag"],

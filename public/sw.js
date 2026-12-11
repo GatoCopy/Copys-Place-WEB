@@ -1,4 +1,4 @@
-/* ZorenKatt's Place — service worker
+/* Zoren's Place — service worker
    Hace la página instalable y le deja abrir sin conexión.
    - Archivos propios (HTML, CSS, JS, datos): primero la red (así siempre ves lo último) y,
      si no hay conexión, la copia guardada.

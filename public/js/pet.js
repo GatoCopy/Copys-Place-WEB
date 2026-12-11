@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place — La mascota
+   Zoren's Place — La mascota
    Un gatito que pasea por el borde inferior de la página:
    se sienta, camina, se duerme y se deja acariciar.
    - Clic / toque / Enter: acariciarlo (corazones y maullidos)
@@ -422,7 +422,7 @@
     el = document.createElement("div");
     el.id = "pet"; el.className = "pet";
     el.setAttribute("role", "button"); el.tabIndex = 0;
-    el.setAttribute("aria-label", "Mascota: toca al gatito para acariciarlo");
+    el.setAttribute("aria-label", "Zoren, la mascota: toca al gatito para acariciarlo");
     el.title = count ? "Tus caricias: " + count : "Acarícialo";
     pets("GET").then(setTotal);
     flip = document.createElement("div"); flip.className = "flip";
@@ -551,7 +551,9 @@
     if (!el || state === "sleep") return;
     var h = new Date().getHours();
     var m = h < 6 ? "¿Despierto a esta hora? Mrrp." : h < 12 ? "¡Buenos días!" : h < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
-    setTimeout(function () { if (el && state !== "held") say(m, 2200); }, 3200);
+    var first = !CP.store.get("cp-pet-intro");
+    if (first) { try { CP.store.set("cp-pet-intro", "1"); } catch (e) {} m = "¡Hola! Me llamo Zoren. Mrrp."; }
+    setTimeout(function () { if (el && state !== "held") say(m, first ? 3000 : 2200); }, 3200);
   }
 
   /* ---------- Interruptor del pie de página ---------- */

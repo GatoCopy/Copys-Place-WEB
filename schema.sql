@@ -1,4 +1,4 @@
--- Base de datos D1 de ZorenKatt's Place.
+-- Base de datos D1 de Zoren's Place.
 -- Créala y aplica este archivo (una sola vez):
 --   npx wrangler d1 create zorenkatt-db
 --   npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql

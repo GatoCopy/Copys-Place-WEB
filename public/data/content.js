@@ -1,5 +1,5 @@
 /* ==========================================================
-   ZorenKatt's Place — CONTENIDO
+   Zoren's Place — CONTENIDO
    Este es el ÚNICO archivo que necesitas editar para cambiar
    textos, secciones, novedades, proyectos, libros, avances y redes.
 
@@ -12,9 +12,9 @@
 
 window.SITE = {
   /* ---------- Identidad ---------- */
-  name: "ZorenKatt's Place",
+  name: "Zoren's Place",
   fullName: "Alexander Jerrard",
-  alias: "ZorenKatt",
+  alias: "Zoren",
   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
   // De dónde sale cada dato: "repo" = este archivo; "d1" (por defecto) = base de datos de Cloudflare.
   // Durante el desarrollo de la V4 las novedades, la ruta y el estado se mantienen aquí.
@@ -22,7 +22,7 @@ window.SITE = {
 
   // Correo para mensajes importantes (los mensajes normales siguen en el buzón de la página).
   // Déjalo vacío para ocultar la opción hasta decidir cómo recibirlo.
-  contact: { email: "", subject: "Mensaje desde ZorenKatt's Place" },
+  contact: { email: "", subject: "Mensaje desde Zoren's Place" },
 
   status: { text: "Terminando la versión 4 de la página", icon: "code" },
   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
@@ -111,7 +111,7 @@ window.SITE = {
 
   /* ---------- Redes (aparecen en Acerca y en el pie de página) ---------- */
   social: [
-    { name: "Discord",   url: "https://discord.gg/8v8NRPVcVD",              icon: "headset_mic", note: "Servidor «ZorenKatt's Place» · perfil: zorenkatt" },
+    { name: "Discord",   url: "https://discord.gg/8v8NRPVcVD",              icon: "headset_mic", note: "Servidor «Zoren's Place» · perfil: zorenkatt" },
     { name: "GitHub",    url: "https://github.com/ZorenKatt",                 icon: "code" },
     { name: "YouTube",   url: "https://www.youtube.com/@gatocopy/",          icon: "smart_display" },
     { name: "TikTok",    url: "https://www.tiktok.com/@zorenkatt/",           icon: "music_note" },
@@ -165,7 +165,7 @@ window.SITE = {
       },
       {
         title: "Mi estado de proyectos",
-        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. ZorenKatt's Place, esta página, es ahora mi proyecto principal.",
+        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Zoren's Place, esta página, es ahora mi proyecto principal.",
         category: "Proyectos",
         icon: "inventory_2"
       },
@@ -178,7 +178,7 @@ window.SITE = {
     ],
     "octubre-2026": [
       {
-        title: "Lanzamiento público de ZorenKatt's Place V3",
+        title: "Lanzamiento público de Zoren's Place V3",
         description: "La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.",
         category: "Sitio",
         icon: "rocket_launch"
@@ -197,12 +197,12 @@ window.SITE = {
       },
       {
         title: "Nuevo hogar: Cloudflare Pages",
-        description: "ZorenKatt's Place pasa a un alojamiento más profesional: más rápido, con buzón de mensajes de verdad, contador de caricias para la mascota y todo listo para crecer. La versión clásica guarda el recuerdo de sus inicios en Neocities.",
+        description: "Zoren's Place pasa a un alojamiento más profesional: más rápido, con buzón de mensajes de verdad, contador de caricias para la mascota y todo listo para crecer. La versión clásica guarda el recuerdo de sus inicios en Neocities.",
         category: "Sitio",
         icon: "rocket_launch"
       },
       {
-        title: "ZorenKatt's Place también es un servidor de Discord",
+        title: "Zoren's Place también es un servidor de Discord",
         description: "El servidor, que se llama igual que la página, está en desarrollo. KAT Bot se muda a Discord para quedarse con nosotros; el repositorio sigue siendo el mismo. Ya puedes entrar desde el botón de Discord.",
         category: "Comunidad",
         icon: "forum"
@@ -234,7 +234,7 @@ window.SITE = {
       },
       {
         title: "Un secreto del pasado",
-        description: "En algún rincón se esconde la versión clásica de ZorenKatt's Place, la pixel art naranja y violeta de 2025. Nació en Neocities, y todavía guarda ese recuerdo. Pista: los gatos veteranos conocen el código Konami, y el gato grande del inicio nunca se cansa de que lo toquen.",
+        description: "En algún rincón se esconde la versión clásica de Zoren's Place, la pixel art naranja y violeta de 2025. Nació en Neocities, y todavía guarda ese recuerdo. Pista: los gatos veteranos conocen el código Konami, y el gato grande del inicio nunca se cansa de que lo toquen.",
         category: "Sitio",
         icon: "stars"
       },
@@ -305,7 +305,7 @@ window.SITE = {
   projects: [
     {
       id: "zorenkatt",
-      title: "ZorenKatt's Place",
+      title: "Zoren's Place",
       icon: "pets",
       category: "Código",
       description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare. Mi proyecto principal ahora mismo.",
@@ -323,7 +323,7 @@ window.SITE = {
       title: "KAT Bot",
       icon: "smart_toy",
       category: "Código",
-      description: "Bot de Discord con IA para la comunidad de ZorenKatt's Place. Archivado: ya no lo mantengo.",
+      description: "Bot de Discord con IA para la comunidad de Zoren's Place. Archivado: ya no lo mantengo.",
       longDescription: "KAT combinaba programación, inteligencia artificial y las APIs de Discord. Lo archivé porque me quedé sin ideas y ya no quería mantenerlo. El código sigue disponible en GitHub como archivo.",
       tags: ["IA", "Bot", "GitHub", "Python", "Discord"],
       status: "Archivado",
