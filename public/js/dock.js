@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Dock de secciones (las dos versiones)
+   ZorenKatt's Place — Dock de secciones (las dos versiones)
    - Aparece al bajar del inicio y se queda fijo en la ventana.
    - Píldora flotante centrada abajo (solo atajos). El menú de arriba se queda
      siempre visible con el logo, el botón de tema y —mientras el dock está

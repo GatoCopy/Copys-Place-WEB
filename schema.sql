@@ -1,7 +1,7 @@
--- Base de datos D1 de Copy's Place.
+-- Base de datos D1 de ZorenKatt's Place.
 -- Créala y aplica este archivo (una sola vez):
---   npx wrangler d1 create copys-place-web
---   npx wrangler d1 execute copys-place-web --remote --file=schema.sql
+--   npx wrangler d1 create zorenkatt-db
+--   npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
 CREATE TABLE IF NOT EXISTS guestbook (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   name        TEXT    NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS counters (
 );
 
 -- ---------------------------------------------------------------------------
--- Contenido que se edita desde el dashboard de Cloudflare (D1 > copys-place-web).
+-- Contenido que se edita desde el dashboard de Cloudflare (D1 > zorenkatt-db).
 -- La función /data/content.js lee estas tablas y las mezcla con data/content.js.
 -- Si una tabla está vacía, el sitio usa lo que haya escrito en data/content.js.
 -- ---------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Extras pequeños
+   ZorenKatt's Place — Extras pequeños
    - El título de la pestaña te llama cuando te vas
    - Pausa las animaciones de lo que no se ve (rendimiento)
    - Analítica de Cloudflare (opcional) y app instalable (service worker)
@@ -10,7 +10,7 @@
   if (!CP) return;
 
   /* ---------- Título de la pestaña ---------- */
-  var original = document.title, away = "¡Vuelve pronto! · Copy's Place";
+  var original = document.title, away = "¡Vuelve pronto! · ZorenKatt's Place";
   document.addEventListener("visibilitychange", function () {
     document.title = document.hidden ? away : (CP && CP.pageTitle) || original;
   });

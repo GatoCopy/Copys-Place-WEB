@@ -1,4 +1,12 @@
-# Historial de cambios — Copy's Place
+# Historial de cambios — ZorenKatt's Place
+
+## v4.1.0
+- **Nueva marca:** la página pasa a llamarse ZorenKatt's Place; alias ZorenKatt en lugar de CopyCat; enlaces de GitHub, TikTok y Steam actualizados; dominio zorenkatt.pages.dev.
+- **Sin videojuego:** se quita Nueve Vidas de la página (subpágina, motor, niveles, atajos, logros y menciones). El juego pasa a ser un proyecto aparte.
+- **Página 404 nueva:** estilo moderno en claro y oscuro (siempre moderno), con el gato asomado en una caja y sin enlace al juego.
+- **Google:** título y descripción nuevos, datos estructurados (WebSite y Person), iconos PNG e ICO (48 y 96 px) además del SVG, etiquetas de vista previa al día y canonical en novedades.
+- **Base de datos:** el nombre pasa a zorenkatt-db en los comandos y la documentación.
+- **Limpieza:** claves repetidas en el módulo de ajustes del panel.
 
 ## v4.0.6
 - **Fondo de las secciones:** quitado el patrón de dibujos que se había colado en todo el fondo; esa decoración vive solo en el buzón y el pie de página.

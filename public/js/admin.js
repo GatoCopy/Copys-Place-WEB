@@ -1,5 +1,5 @@
 /* ==========================================================
-   Panel /admin de Copy's Place
+   Panel /admin de ZorenKatt's Place
    Un solo archivo: acceso, navegación, listas, editores, subida de
    archivos, importación desde content.js, ajustes y buzón.
    Habla con /api/admin/data, /api/admin/media y /api/admin/guestbook.
@@ -111,7 +111,7 @@
       boot().then(function (okk) { go.classList.remove("is-busy"); if (!okk && !st.textContent) st.textContent = "No se pudo entrar."; });
     } },
       h("div", { class: "logo" }, ic("pet", "lg")),
-      h("h1", {}, "Panel de ", h("span", { class: "w1", text: "Copy's" }), " ", h("span", { class: "w2", text: "Place" })),
+      h("h1", {}, "Panel de ", h("span", { class: "w1", text: "ZorenKatt's" }), " ", h("span", { class: "w2", text: "Place" })),
       h("p", { class: "muted", text: "Escribe la contraseña del panel para editar el contenido del sitio." }),
       h("div", { class: "field" }, h("label", { for: "tok", text: "Contraseña" }), inp),
       h("label", { class: "check" }, keep, "Mantener la sesión en este dispositivo"),
@@ -132,7 +132,7 @@
 
   /* ---------- Definición de contenidos ---------- */
   var ICONS = "campaign apps photo_library person forum smart_toy menu_book mic code pets favorite palette inventory_2 rocket_launch link smart_display music_note chat home image mail edit_note auto_stories sports_esports history_edu ac_unit cake celebration redeem park star stars nightlight videogame_asset emoji_events bolt flag schedule update check_circle tune".split(" ");
-  var CATS = ["Sitio", "Proyectos", "Juego", "Libros", "Comunidad", "Otros"];
+  var CATS = ["Sitio", "Proyectos", "Libros", "Comunidad", "Otros"];
   var ENT = {
     novedades: { label: "Novedades", one: "novedad", icon: "campaign", fields: [
       { k: "titulo", l: "Título", t: "text", req: 1, max: 140 },
@@ -309,7 +309,7 @@
       tabs.appendChild(h("button", { class: "tab", type: "button", role: "tab", id: "tab-" + t[0], "data-v": t[0], "aria-selected": "false", onclick: function () { go(t[0]); } }, ic(t[2]), h("span", { text: t[1] }), h("span", { class: "badge", hidden: true, id: "bd-" + t[0] })));
     });
     var side = h("nav", { class: "side", "aria-label": "Panel" },
-      h("div", { class: "brand" }, h("div", { class: "logo" }, ic("pet")), h("div", {}, h("span", { class: "w1", text: "Copy's" }), " ", h("span", { class: "w2", text: "Place" }), h("small", { text: "Panel de control" }))),
+      h("div", { class: "brand" }, h("div", { class: "logo" }, ic("pet")), h("div", {}, h("span", { class: "w1", text: "ZorenKatt's" }), " ", h("span", { class: "w2", text: "Place" }), h("small", { text: "Panel de control" }))),
       tabs, h("div", { class: "sp" }),
       h("div", { class: "foot" }, btn("Ver el sitio", { cls: "outline sm", icon: "open_in_new", on: function () { window.open("/", "_blank", "noopener"); } }), btn("Cambiar tema", { cls: "ghost sm", icon: "visibility", on: setTheme }), btn("Salir", { cls: "ghost sm", icon: "logout", on: function () { logout(); } })));
     var top = h("header", { class: "top" }, h("h1", { id: "ttl", tabindex: "-1" }), h("span", { class: "grow" }),
@@ -323,7 +323,7 @@
     view = v; addFn = null; $("#topacts").innerHTML = "";
     document.querySelectorAll(".tab").forEach(function (t) { t.setAttribute("aria-selected", String(t.dataset.v === v)); });
     var t = TABS.filter(function (x) { return x[0] === v; })[0]; $("#ttl").textContent = t ? t[1] : v;
-    document.title = (t ? t[1] + " · " : "") + "Panel · Copy's Place";
+    document.title = (t ? t[1] + " · " : "") + "Panel · ZorenKatt's Place";
     var V = $("#view"); V.innerHTML = ""; V.scrollTop = 0; window.scrollTo(0, 0);
     V.appendChild(skeleton());
     try { location.hash = v; } catch (e) {}
@@ -377,7 +377,7 @@
       var st = h("div", { class: "card flat" });
       if (d.almacen === "r2") st.append(h("span", { class: "pill ok", text: "R2 conectado" }), h("p", { class: "muted small", style: "margin-top:8px", text: "Puedes subir imágenes grandes y PDF de hasta 40 MB." }));
       else st.append(h("span", { class: "pill warn", text: "Solo D1" }), h("p", { class: "muted small", style: "margin:8px 0 4px", text: "Sin R2 solo se guardan imágenes de hasta 900 KB (se reducen solas). Para subir PDF de libros:" }),
-        h("ol", { class: "steps" }, h("li", {}, "Cloudflare > R2 > crea un bucket (por ejemplo copys-media)."), h("li", {}, "Pages > gatocopy > Settings > Functions > R2 bucket bindings."), h("li", {}, "Variable ", h("code", { text: "MEDIA" }), " y elige el bucket; vuelve a desplegar.")),
+        h("ol", { class: "steps" }, h("li", {}, "Cloudflare > R2 > crea un bucket (por ejemplo copys-media)."), h("li", {}, "Pages > zorenkatt > Settings > Functions > R2 bucket bindings."), h("li", {}, "Variable ", h("code", { text: "MEDIA" }), " y elige el bucket; vuelve a desplegar.")),
         h("p", { class: "muted small", style: "margin-top:8px", text: "Mientras tanto puedes pegar un enlace externo al PDF o subirlo al repositorio en assets/books/." }));
       stack.appendChild(st);
       V.appendChild(stack);
@@ -568,7 +568,7 @@
         h("div", { class: "card" }, h("h2", { text: "Aviso temporal" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "Un banner cerrable arriba del sitio (por ejemplo \"Mantenimiento el sábado\"). Vacía el texto para quitarlo." }),
           h("div", { class: "grid2" }, F("aviso_texto", "Texto del aviso", { max: 200, full: 1 }), F("aviso_url", "Enlace (opcional)", { ph: "https://... o #buzon", max: 300 }), F("aviso_hasta", "Se oculta solo después de", { type: "date", max: 10, hint: "Vacío = sin fecha de fin." }))),
         h("div", { class: "card" }, h("h2", { text: "Contacto" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "Si pones un correo, el buzón ofrece también la opción de escribirte por email." }),
-          h("div", { class: "grid2" }, F("contact_email", "Correo", { type: "email", max: 120, ph: "tu@correo.com" }), F("contact_subject", "Asunto predeterminado", { max: 120, ph: (S.contact && S.contact.subject) || "Mensaje desde Copy's Place" }))),
+          h("div", { class: "grid2" }, F("contact_email", "Correo", { type: "email", max: 120, ph: "tu@correo.com" }), F("contact_subject", "Asunto predeterminado", { max: 120, ph: (S.contact && S.contact.subject) || "Mensaje desde ZorenKatt's Place" }))),
         h("div", {}, btn("Guardar ajustes", { cls: "filled", on: save })));
       function save() {
         var vals = {}; Object.keys(ins).forEach(function (k) { vals[k] = ins[k].value.trim(); });

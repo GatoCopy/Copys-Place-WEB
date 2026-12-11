@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — La mascota
+   ZorenKatt's Place — La mascota
    Un gatito que pasea por el borde inferior de la página:
    se sienta, camina, se duerme y se deja acariciar.
    - Clic / toque / Enter: acariciarlo (corazones y maullidos)
@@ -276,7 +276,6 @@
     var items = [
       ["Hacer un truco", "star", function () { trick(TRICKS[Math.floor(Math.random() * 6)]); }],
       [state === "sleep" ? "Despertar" : "Dormir", "bedtime", function () { if (state === "sleep") { setState("sit"); say("¡Mrrp! Ya desperté.", 1500); } else { stopMotion(); setState("sleep"); scheduleIdle(12000); } }],
-      ["Jugar Nueve Vidas", "sports_esports", function () { location.href = "/juego/"; }],
       ["Ocultar mascota", "visibility_off", function () { setEnabled(false); if (CP.toast) CP.toast("Mascota oculta. Puedes volver a activarla en el menú, en Apariencia.", 4200); }]
     ];
     (CP.petItems || []).slice().reverse().forEach(function (x) { items.splice(2, 0, x); });

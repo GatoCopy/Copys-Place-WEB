@@ -1,4 +1,4 @@
-/* Copy's Place - Extras 2: mas vida para la mascota, menu contextual y desplegable de redes */
+/* ZorenKatt's Place - Extras 2: mas vida para la mascota, menu contextual y desplegable de redes */
 (function () {
   "use strict";
   var CP = window.CP || {}, root = document.documentElement;

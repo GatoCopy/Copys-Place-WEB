@@ -1,10 +1,10 @@
-# Configuración de Cloudflare Pages para Copy's Place.
-name = "copys-place"
+# Configuración de Cloudflare Pages para ZorenKatt's Place.
+name = "zorenkatt"
 compatibility_date = "2026-10-01"
 pages_build_output_dir = "public"
 
 # Base de datos D1 (buzón y caricias). Sustituye el database_id por el que te dé
-#   npx wrangler d1 create copys-place-web
+#   npx wrangler d1 create zorenkatt-db
 [[d1_databases]]
 binding = "DB"
 database_name = "zorenkatt-db"

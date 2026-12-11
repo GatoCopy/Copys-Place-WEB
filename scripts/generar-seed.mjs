@@ -1,7 +1,7 @@
 // Genera seed-contenido.sql a partir de public/data/content.js (novedades, ruta y estado).
 // Se ejecuta una sola vez para pasar lo que ya tenías escrito a la base de datos D1:
 //   node scripts/generar-seed.mjs
-//   npx wrangler d1 execute copys-place-web --remote --file=seed-contenido.sql
+//   npx wrangler d1 execute zorenkatt-db --remote --file=seed-contenido.sql
 // Las fechas de las novedades son aproximadas: solo sirven para ordenarlas y agruparlas por mes.
 import { readFileSync, writeFileSync } from "node:fs";
 import vm from "node:vm";

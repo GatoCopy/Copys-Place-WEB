@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Copy's Place — el sitio de CopyCat (gatocopy)</title>
-  <meta name="description" content="Copy's Place es el sitio personal de CopyCat (Alexander Jerrard, gatocopy): proyectos, novedades, el bot KAT y experimentos creativos, con muchos gatos.">
-  <link rel="canonical" href="https://gatocopy.pages.dev/">
+  <title>ZorenKatt's Place — el rincón de ZorenKatt</title>
+  <meta name="description" content="ZorenKatt's Place es el sitio personal de ZorenKatt: proyectos, novedades, libros, dibujos y avances, hecho a mano con mucho cariño y muchos gatos.">
+  <link rel="canonical" href="https://zorenkatt.pages.dev/">
   <meta name="google-site-verification" content="xE8IyxPrUOWQTXUy3SLdgdvl32I0lUGLtB399y2xYD8" />
   <meta name="theme-color" content="#19120d">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Copy's Place — el sitio de CopyCat">
-  <meta property="og:url" content="https://gatocopy.pages.dev/">
-  <meta property="og:description" content="El rincón personal de CopyCat: proyectos, novedades y experimentos creativos.">
+  <meta property="og:title" content="ZorenKatt's Place — el rincón de ZorenKatt">
+  <meta property="og:site_name" content="ZorenKatt's Place">
+  <meta property="og:url" content="https://zorenkatt.pages.dev/">
+  <meta property="og:description" content="El rincón personal de ZorenKatt: proyectos, novedades, libros, dibujos y avances.">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:image" content="https://gatocopy.pages.dev/assets/og.png">
+  <meta property="og:image" content="https://zorenkatt.pages.dev/assets/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ZorenKatt's Place">
+  <meta name="twitter:description" content="El rincón personal de ZorenKatt: proyectos, novedades, libros, dibujos y avances.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://zorenkatt.pages.dev/#sitio","url":"https://zorenkatt.pages.dev/","name":"ZorenKatt's Place","alternateName":["ZorenKatt"],"inLanguage":"es","publisher":{"@id":"https://zorenkatt.pages.dev/#autor"}},{"@type":"Person","@id":"https://zorenkatt.pages.dev/#autor","name":"ZorenKatt","url":"https://zorenkatt.pages.dev/","sameAs":["https://github.com/ZorenKatt","https://www.tiktok.com/@zorenkatt","https://steamcommunity.com/id/zorenkatt/"]}]}</script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icon-180.png">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
   <link rel="preload" href="assets/fonts/fredoka-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/londrina-solid-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/api/contenido" as="script">
@@ -171,9 +177,9 @@
       <button class="icon-btn rip menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="drawer">
         <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
       </button>
-      <a class="brand" href="#inicio" aria-label="Copy's Place, ir al inicio">
+      <a class="brand" href="#inicio" aria-label="ZorenKatt's Place, ir al inicio">
         <svg class="brand-mark" aria-hidden="true"><use href="#cat-mark"/></svg>
-        <span class="brand-txt"><span>Copy's <em class="bm">Place</em></span><small class="brand-sec" id="brand-sec" aria-live="polite"></small></span>
+        <span class="brand-txt"><span>ZorenKatt's <em class="bm">Place</em></span><small class="brand-sec" id="brand-sec" aria-live="polite"></small></span>
       </a>
       <nav class="nav" id="nav" aria-label="Principal">
         <span class="nav-pill" id="nav-pill" aria-hidden="true"></span>
@@ -191,7 +197,7 @@
   <aside class="drawer" id="drawer" aria-label="Panel del sitio" inert>
     <div class="drawer-head">
       <a class="brand" href="#inicio" data-pn-close>
-        <svg class="brand-mark" aria-hidden="true"><use href="#cat-mark"/></svg><span>Copy's <em class="bm">Place</em> <small class="v-badge">V4</small></span>
+        <svg class="brand-mark" aria-hidden="true"><use href="#cat-mark"/></svg><span>ZorenKatt's <em class="bm">Place</em> <small class="v-badge">V4</small></span>
       </a>
       <button class="icon-btn rip" id="drawer-close" type="button" aria-label="Cerrar panel">
         <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
@@ -213,7 +219,6 @@
       <!-- Ajustes: accesos rápidos y grupos que se despliegan al tocarlos -->
       <section class="pn-pane" role="tabpanel" id="pn-ajustes" aria-labelledby="tab-ajustes">
         <div class="pn-quick" role="group" aria-label="Accesos rápidos">
-          <button class="pn-q rip" id="pn-game" type="button"><svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg><b>Jugar</b><small id="pn-game-hi">Nueve Vidas</small></button>
           <button class="pn-q rip" id="pn-install" type="button"><svg class="icon" aria-hidden="true"><use href="#i-install_mobile"/></svg><b>Instalar</b><small id="pn-install-s">Como app</small></button>
           <button class="pn-q rip" id="pn-share" type="button"><svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><b>Compartir</b><small>Enviar enlace</small></button>
         </div>
@@ -341,7 +346,7 @@
           <span class="chip tonal static rise" style="--d:0">
             <svg class="icon" aria-hidden="true"><use href="#i-pets"/></svg>Mi rincón personal en internet
           </span>
-          <h1 class="display" id="h-hero" aria-label="Copy's Place"><span class="w" aria-hidden="true">Copy's</span> <em class="w" aria-hidden="true">Place</em></h1>
+          <h1 class="display" id="h-hero" aria-label="ZorenKatt's Place"><span class="w" aria-hidden="true">ZorenKatt's</span> <em class="w" aria-hidden="true">Place</em></h1>
           <p class="lead rise" style="--d:2" data-bind="tagline">Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).</p>
           <div class="hero-actions rise" style="--d:3">
             <a class="btn btn-filled btn-lg rip" href="#proyectos">Ver proyectos<svg class="icon" aria-hidden="true"><use href="#i-arrow_forward"/></svg></a>
@@ -366,9 +371,9 @@
 
   <footer class="footer">
     <div class="container">
-      <a class="brand" href="#inicio"><svg class="brand-mark" aria-hidden="true"><use href="#cat-mark"/></svg><span>Copy's <em class="bm">Place</em></span></a>
+      <a class="brand" href="#inicio"><svg class="brand-mark" aria-hidden="true"><use href="#cat-mark"/></svg><span>ZorenKatt's <em class="bm">Place</em></span></a>
       <div class="socials" id="footer-social"></div>
-      <p>© <span id="year">2026</span> Alexander Jerrard (CopyCat) · Hecho con amor, código y gatos</p>
+      <p>© <span id="year">2026</span> Alexander Jerrard (ZorenKatt) · Hecho con amor, código y gatos</p>
       <p>Alojado en Cloudflare Pages · Mi rincón personal del internet</p>
     </div>
   </footer>
@@ -422,7 +427,7 @@
   <button class="fab rip" id="fab" type="button" aria-label="Volver arriba"><svg class="icon" aria-hidden="true"><use href="#i-keyboard_arrow_up"/></svg></button>
   <div class="snackbar" id="snackbar" role="status" aria-live="polite"></div>
 
-  <noscript><p style="padding:24px;text-align:center">Copy's Place necesita JavaScript para mostrar su contenido.</p></noscript>
+  <noscript><p style="padding:24px;text-align:center">ZorenKatt's Place necesita JavaScript para mostrar su contenido.</p></noscript>
 
   <script src="/api/contenido"></script>
   <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>

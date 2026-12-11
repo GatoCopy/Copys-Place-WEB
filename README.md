@@ -1,4 +1,4 @@
-# Copy's Place
+# ZorenKatt's Place
 
 Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
 Tiene dos estilos del mismo sitio: **Moderno** (dibujo animado de los 2010, violeta y naranja pastel) y un **Retro años 20** secreto (tinta y sepia), ambos con modo claro y oscuro.
@@ -69,11 +69,11 @@ Para probarlo en local sin las funciones: `cd public && python3 -m http.server` 
 Una sola vez (crea las tablas y carga los datos actuales):
 
 ```
-npx wrangler d1 execute copys-place-web --remote --file=schema.sql
-npx wrangler d1 execute copys-place-web --remote --file=seed-contenido.sql
+npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
+npx wrangler d1 execute zorenkatt-db --remote --file=seed-contenido.sql
 ```
 
-Después, en el panel de Cloudflare: **Storage & Databases → D1 → copys-place-web → Console**:
+Después, en el panel de Cloudflare: **Storage & Databases → D1 → zorenkatt-db → Console**:
 
 ```sql
 INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono)
@@ -103,11 +103,11 @@ En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"`
 Una sola vez:
 
 ```
-npx wrangler d1 create copys-place                                  # copia el database_id en wrangler.toml
-npx wrangler d1 execute copys-place --remote --file=schema.sql      # crea las tablas
+npx wrangler d1 create zorenkatt-db                                  # copia el database_id en wrangler.toml
+npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql      # crea las tablas
 ```
 
-Luego, en el proyecto de Pages: **Settings → Bindings → D1** → variable `DB` apuntando a la base `copys-place` (producción y vista previa). En **Settings → Variables and Secrets** crea:
+Luego, en el proyecto de Pages: **Settings → Bindings → D1** → variable `DB` apuntando a la base `zorenkatt-db` (producción y vista previa). En **Settings → Variables and Secrets** crea:
 
 | Nombre | Para qué | Obligatorio |
 |---|---|---|
@@ -141,6 +141,6 @@ Cada mensaje publicado tiene dos reacciones: corazón (positiva) y calavera (neg
 
 Si ya tenías la base creada antes de la v4.0.2, aplica de nuevo el esquema (es seguro repetirlo, todo usa `IF NOT EXISTS`):
 ```
-npx wrangler d1 execute copys-place-web --remote --file=schema.sql
+npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
 ```
 Sin esa tabla el sitio sigue funcionando: las reacciones solo quedan guardadas en el navegador de quien las usa.

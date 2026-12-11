@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — CONTENIDO
+   ZorenKatt's Place — CONTENIDO
    Este es el ÚNICO archivo que necesitas editar para cambiar
    textos, secciones, novedades, proyectos, libros, avances y redes.
 
@@ -12,9 +12,9 @@
 
 window.SITE = {
   /* ---------- Identidad ---------- */
-  name: "Copy's Place",
+  name: "ZorenKatt's Place",
   fullName: "Alexander Jerrard",
-  alias: "CopyCat",
+  alias: "ZorenKatt",
   role: "Creador de contenido · Desarrollador · Escritor · Compositor de cuerdas",
   // De dónde sale cada dato: "repo" = este archivo; "d1" (por defecto) = base de datos de Cloudflare.
   // Durante el desarrollo de la V4 las novedades, la ruta y el estado se mantienen aquí.
@@ -22,7 +22,7 @@ window.SITE = {
 
   // Correo para mensajes importantes (los mensajes normales siguen en el buzón de la página).
   // Déjalo vacío para ocultar la opción hasta decidir cómo recibirlo.
-  contact: { email: "", subject: "Mensaje desde Copy's Place" },
+  contact: { email: "", subject: "Mensaje desde ZorenKatt's Place" },
 
   status: { text: "Terminando la versión 4 de la página", icon: "code" },
   tagline: "Un rincón personal en internet, hecho a mano con mucho cariño (y algo de caos ordenado).",
@@ -53,13 +53,13 @@ window.SITE = {
      versions: una «isla» por versión del sitio (la primera es la actual). */
   ruta: {
     now:  [{ t: "Versión 4: rediseño total y adecuación de la interfaz", p: 85 }, { t: "Pulido final de rendimiento en escritorio y móvil", p: 30 }],
-    next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, { t: "El juego web como proyecto principal", p: 0 }],
-    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Dock flotante y secciones compactas", "Nueve Vidas", "Panel de administración", "Lanzamiento público de la V3"],
+    next: [{ t: "Subir los PDF de los libros y dibujos de la galería", p: 10 }, ],
+    done: ["Menú ordenado y modo ligero", "Contenido editable desde Cloudflare", "Dock flotante y secciones compactas", "Panel de administración", "Lanzamiento público de la V3"],
     versions: [
       { v: "V4", name: "Rediseño total y adecuación de la interfaz", when: "2026", now: true, items: [
         ["V4", "Dos estilos de dibujos animados (moderno y retro de los años 20), inicio nuevo, buzón en bucle y menús por todas partes"] ] },
       { v: "V3", name: "La versión moderna de la página", when: "2026", items: [
-        ["V3", "Material Design en Cloudflare, con temporadas, panel de administración y Nueve Vidas"] ] },
+        ["V3", "Material Design en Cloudflare, con temporadas y panel de administración"] ] },
       { v: "V2", name: "La que actualicé antes de Cloudflare", when: "2025", items: [
         ["V2", "Página renovada, con más secciones y contenido"] ] },
       { v: "V1", name: "La clásica en pixel art", when: "2025", items: [
@@ -93,7 +93,7 @@ window.SITE = {
 
   /* ---------- Acerca de mí ---------- */
   bio: [
-    "¡Hola! Soy Alexander Jerrard, conocido en internet como CopyCat. Soy un creador de contenido multidisciplinario apasionado por la tecnología, la escritura y el desarrollo de comunidades.",
+    "¡Hola! Soy Alexander Jerrard, conocido en internet como ZorenKatt. Soy un creador de contenido multidisciplinario apasionado por la tecnología, la escritura y el desarrollo de comunidades.",
     "Por formación profesional me dedico al mundo de la educación, pero en mi tiempo libre me sumerjo en proyectos creativos: desarrollo de bots con IA, escritura de ficción con derechos propios y participación activa en comunidades creativas como la de fandubs.",
     "En la música mi especialidad es la composición para instrumentos de cuerda, no la música en general. Aunque sé un poco de todo, lo que mejor conozco es el violín, la viola, el violonchelo y el contrabajo.",
     "Creo que internet es un espacio para experimentar, conectar y compartir. Este sitio es mi rincón personal donde documento mis avances y proyecto mi creatividad de forma integral."
@@ -111,14 +111,14 @@ window.SITE = {
 
   /* ---------- Redes (aparecen en Acerca y en el pie de página) ---------- */
   social: [
-    { name: "Discord",   url: "https://discord.gg/8v8NRPVcVD",              icon: "headset_mic", note: "Servidor «Copy's Place» · perfil: _copygato" },
-    { name: "GitHub",    url: "https://github.com/GatoCopy",                 icon: "code" },
+    { name: "Discord",   url: "https://discord.gg/8v8NRPVcVD",              icon: "headset_mic", note: "Servidor «ZorenKatt's Place» · perfil: zorenkatt" },
+    { name: "GitHub",    url: "https://github.com/ZorenKatt",                 icon: "code" },
     { name: "YouTube",   url: "https://www.youtube.com/@gatocopy/",          icon: "smart_display" },
-    { name: "TikTok",    url: "https://www.tiktok.com/@gatocopy/",           icon: "music_note" },
+    { name: "TikTok",    url: "https://www.tiktok.com/@zorenkatt/",           icon: "music_note" },
     { name: "Instagram", url: "https://www.instagram.com/alexander_jerrard/", icon: "photo_camera" },
     { name: "Threads",   url: "https://www.threads.com/@alexander_jerrard",   icon: "alternate_email" },
     { name: "Facebook",  url: "https://www.facebook.com/GatoCopy/",          icon: "groups" },
-    { name: "Steam",     url: "https://steamcommunity.com/id/gatocopy/",     icon: "sports_esports" }
+    { name: "Steam",     url: "https://steamcommunity.com/id/zorenkatt/",     icon: "sports_esports" }
   ],
 
 
@@ -132,12 +132,6 @@ window.SITE = {
         description: "La misma página con la cara lavada y dos estilos: moderno (dibujos animados de los 2010, violeta y naranja pastel, cielo con sol, luna, nubes y aves) y uno secreto de los años 20 que se desbloquea con 5 toques a la mascota. Nuevo interruptor claro/oscuro, reacciones en el buzón, Threads en lugar de X y panel de administración renovado.",
         category: "Sitio",
         icon: "rocket_launch"
-      },
-      {
-        title: "Nueve Vidas ya tiene su propia página",
-        description: "El juego dejó de ser un corredor infinito: ahora es un plataformero retro de 8 bits en su propia subpágina, con menú, niveles y opciones. Por ahora hay 3 niveles y la base para crear más.",
-        category: "Juegos",
-        icon: "sports_esports"
       },
       {
         title: "Panel /admin renovado",
@@ -164,12 +158,6 @@ window.SITE = {
         icon: "palette"
       },
       {
-        title: "Nueve Vidas renovado",
-        description: "Recoge peces para sumar puntos y encadenar combos, mantén el salto para ir más alto, toca la parte baja de la pantalla para agacharte, pausa con la tecla P y disfruta del polvo al correr y los avisos de nuevo récord.",
-        category: "Juego",
-        icon: "pets"
-      },
-      {
         title: "Detalles que se sienten",
         description: "Ctrl+K abre el buscador desde cualquier parte, las tarjetas tienen un brillo suave que sigue al cursor en escritorio y el buzón tendrá un correo para lo importante.",
         category: "Sitio",
@@ -177,7 +165,7 @@ window.SITE = {
       },
       {
         title: "Mi estado de proyectos",
-        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. Copy's Place, esta página, es ahora mi proyecto principal.",
+        description: "KAT Bot queda archivado, la novela El Príncipe de Berlín está en pausa indefinida y Copy's Treasure se descontinúa: me quedé sin ideas y sin ganas de mantenerlos. ZorenKatt's Place, esta página, es ahora mi proyecto principal.",
         category: "Proyectos",
         icon: "inventory_2"
       },
@@ -190,8 +178,8 @@ window.SITE = {
     ],
     "octubre-2026": [
       {
-        title: "Lanzamiento público de Copy's Place V3",
-        description: "La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; el juego Nueve Vidas; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.",
+        title: "Lanzamiento público de ZorenKatt's Place V3",
+        description: "La página estrena su versión 3 como lanzamiento oficial (16–18 de octubre). Panel lateral con búsqueda, historial y logros; la sección Ruta con las versiones V1, V2 y V3; más temporadas (aniversario, Día del Perro y un San Valentín con gato y perro) y un archivo de novedades.",
         category: "Sitio",
         icon: "rocket_launch"
       },
@@ -209,12 +197,12 @@ window.SITE = {
       },
       {
         title: "Nuevo hogar: Cloudflare Pages",
-        description: "Copy's Place pasa a un alojamiento más profesional: más rápido, con buzón de mensajes de verdad, contador de caricias para la mascota y todo listo para crecer. La versión clásica guarda el recuerdo de sus inicios en Neocities.",
+        description: "ZorenKatt's Place pasa a un alojamiento más profesional: más rápido, con buzón de mensajes de verdad, contador de caricias para la mascota y todo listo para crecer. La versión clásica guarda el recuerdo de sus inicios en Neocities.",
         category: "Sitio",
         icon: "rocket_launch"
       },
       {
-        title: "Copy's Place también es un servidor de Discord",
+        title: "ZorenKatt's Place también es un servidor de Discord",
         description: "El servidor, que se llama igual que la página, está en desarrollo. KAT Bot se muda a Discord para quedarse con nosotros; el repositorio sigue siendo el mismo. Ya puedes entrar desde el botón de Discord.",
         category: "Comunidad",
         icon: "forum"
@@ -225,12 +213,6 @@ window.SITE = {
         description: "Ahora el sitio también se viste en febrero (San Valentín), junio (Orgullo), la primera semana de enero (Año Nuevo) y el 8 de agosto (Día del Gato). Además, un gatito pasea por la página: puedes acariciarlo, cogerlo en brazos o dejarlo dormir.",
         category: "Sitio",
         icon: "pets"
-      },
-      {
-        title: "Nuevo proyecto: un videojuego personal",
-        description: "Empecé a trabajar en un videojuego propio, por ahora con el nombre clave «Copy's Treasure». Pronto subiré una primera alpha aquí en la página y en GitHub.",
-        category: "Proyectos",
-        icon: "sports_esports"
       },
       {
         title: "El sitio celebra las temporadas",
@@ -252,7 +234,7 @@ window.SITE = {
       },
       {
         title: "Un secreto del pasado",
-        description: "En algún rincón se esconde la versión clásica de Copy's Place, la pixel art naranja y violeta de 2025. Nació en Neocities, y todavía guarda ese recuerdo. Pista: los gatos veteranos conocen el código Konami, y el gato grande del inicio nunca se cansa de que lo toquen.",
+        description: "En algún rincón se esconde la versión clásica de ZorenKatt's Place, la pixel art naranja y violeta de 2025. Nació en Neocities, y todavía guarda ese recuerdo. Pista: los gatos veteranos conocen el código Konami, y el gato grande del inicio nunca se cansa de que lo toquen.",
         category: "Sitio",
         icon: "stars"
       },
@@ -322,32 +304,17 @@ window.SITE = {
      links: botones del detalle. Usa url "#buzon" para ir a una sección. */
   projects: [
     {
-      id: "treasure",
-      title: "Copy's Treasure",
-      icon: "sports_esports",
-      category: "Videojuegos",
-      description: "Mi videojuego web personal. Lo descontinué por falta de ideas.",
-      longDescription: "Un videojuego web que llegó a planearse, pero que no voy a continuar: me quedé sin ideas de qué escribir. No hay código publicado. Quizás algún día vuelva con algo distinto.",
-      tags: ["Videojuego", "Descontinuado", "Personal"],
-      status: "Descontinuado",
-      lastUpdated: "Octubre 2026",
-      links: [
-        // Cuando exista el repositorio: { label: "Ver en GitHub", url: "https://github.com/...", icon: "code" },
-        { label: "Escríbeme", url: "#buzon", icon: "forum" }
-      ]
-    },
-    {
-      id: "copys-place",
-      title: "Copy's Place V3",
+      id: "zorenkatt",
+      title: "ZorenKatt's Place",
       icon: "pets",
       category: "Código",
       description: "Esta misma página: HTML, CSS y JavaScript a mano, en Cloudflare. Mi proyecto principal ahora mismo.",
-      longDescription: "El desarrollo de esta web: tres temas (Original, Steampunk y uno secreto de los años 20), temporadas, mascota y un juego incluido. Es una app instalable (PWA). Estoy cerrando la versión 4, un rediseño total. El código es abierto y está en GitHub.",
+      longDescription: "El desarrollo de esta web: tres temas (Original, Steampunk y uno secreto de los años 20), temporadas y mascota. Es una app instalable (PWA). Estoy cerrando la versión 4, un rediseño total. El código es abierto y está en GitHub.",
       tags: ["Web", "PWA", "Cloudflare", "Material Design", "Temas"],
       status: "Proyecto principal",
       lastUpdated: "Diciembre 2026",
       links: [
-        { label: "Ver en GitHub", url: "https://github.com/GatoCopy/Copys-Place-WEB", icon: "code" },
+        { label: "Ver en GitHub", url: "https://github.com/ZorenKatt/zorenkatts-place", icon: "code" },
         { label: "Cómo ha cambiado", url: "#avances", icon: "schedule" }
       ]
     },
@@ -356,14 +323,14 @@ window.SITE = {
       title: "KAT Bot",
       icon: "smart_toy",
       category: "Código",
-      description: "Bot de Discord con IA para la comunidad de Copy's Place. Archivado: ya no lo mantengo.",
+      description: "Bot de Discord con IA para la comunidad de ZorenKatt's Place. Archivado: ya no lo mantengo.",
       longDescription: "KAT combinaba programación, inteligencia artificial y las APIs de Discord. Lo archivé porque me quedé sin ideas y ya no quería mantenerlo. El código sigue disponible en GitHub como archivo.",
       tags: ["IA", "Bot", "GitHub", "Python", "Discord"],
       status: "Archivado",
       lastUpdated: "Diciembre 2026",
       links: [
         // Pon aquí el enlace exacto del repositorio si es distinto:
-        { label: "Ver en GitHub", url: "https://github.com/GatoCopy", icon: "code" },
+        { label: "Ver en GitHub", url: "https://github.com/ZorenKatt", icon: "code" },
         { label: "Servidor de Discord", url: "https://discord.gg/8v8NRPVcVD", icon: "headset_mic" }
       ]
     },

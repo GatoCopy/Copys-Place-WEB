@@ -3,36 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Página no encontrada · Copy's Place</title>
+  <title>Página no encontrada · ZorenKatt's Place</title>
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/cartoon.css">
   <script>
     (function () {
       var t = null; try { t = localStorage.getItem('cp-theme'); } catch (e) {}
       if (t !== 'light' && t !== 'dark') t = (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
       document.documentElement.dataset.theme = t;
+      document.documentElement.dataset.tema = 'modern';   // el 404 siempre usa el estilo moderno
     })();
   </script>
   <style>
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 24px;
-      background: var(--surface); color: var(--on-surface); font: 400 1.05rem/1.6 var(--font-body); }
-    main { width: 100%; min-width: 0; }
-    h1 { font: 700 clamp(4rem, 18vw, 8rem)/1 var(--font-display); margin: 0; color: var(--primary); }
-    p { color: var(--on-surface-variant); margin: 8px 0 28px; }
-    svg { width: 96px; height: 96px; color: var(--cat-fur); animation: wob 3s ease-in-out infinite; }
-    @keyframes wob { 50% { transform: rotate(-10deg) translateY(-6px); } }
-    a { display: inline-flex; align-items: center; min-height: 56px; padding: 0 32px; border-radius: 999px; font-weight: 500;
-      background: var(--primary); color: var(--on-primary); text-decoration: none; transition: transform .25s var(--ease-spring); }
-    a:hover { transform: scale(1.05); }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: var(--surface); color: var(--on-surface); font: 400 1.05rem/1.6 var(--font-body); }
+    main { width: min(560px, 100%); min-width: 0; text-align: center; }
+    .note { position: relative; padding: 28px 24px 32px; border-radius: 26px; background-color: var(--surface-container-lowest); box-shadow: 0 7px 0 var(--edge, rgba(0,0,0,.18)); rotate: -.6deg;
+      background-image: linear-gradient(135deg, transparent calc(100% - 28px), var(--surface-container-high) calc(100% - 28px)); }
+    .tape { position: absolute; top: -13px; left: 50%; width: 104px; height: 26px; margin-left: -52px; rotate: 2deg; background: var(--tertiary); border-radius: 4px; }
+    .scene { display: block; width: min(250px, 70%); height: auto; margin: 6px auto 0; overflow: visible; }
+    .box-front { fill: #d9a066; } .box-in { fill: #a8733d; } .box-line { stroke: #8a5a33; }
+    html[data-theme="dark"] .box-front { fill: #b9803f; } html[data-theme="dark"] .box-in { fill: #7d5226; } html[data-theme="dark"] .box-line { stroke: #5e3d1b; }
+    .fur { fill: #f4e8d6; } .mask { fill: #7a5642; } .eye { fill: #4aa3e0; } .pupil { fill: #2b1b12; }
+    .head { transform-origin: 50% 100%; animation: peek 4.2s ease-in-out infinite; }
+    .lid { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.2s infinite; }
+    .earl { transform-box: fill-box; transform-origin: 50% 100%; animation: twitch 5.5s ease-in-out infinite; }
+    .q { font: 900 30px var(--font-display); fill: var(--primary); animation: bob 2.6s ease-in-out infinite; }
+    .q2 { animation-delay: -1.3s; fill: var(--secondary); }
+    @keyframes peek { 0%, 100% { transform: translateY(6px); } 45%, 60% { transform: translateY(-4px); } }
+    @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+    @keyframes twitch { 0%, 80%, 100% { transform: rotate(0); } 86% { transform: rotate(-10deg); } 92% { transform: rotate(4deg); } }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    h1 { display: inline-block; margin: 8px 0 4px; padding: 0 .22em; border-radius: 12px; font: 900 clamp(3.4rem, 16vw, 6rem)/1.05 var(--font-display); background: var(--tertiary); color: #3d2b66; }
+    html[data-theme="dark"] h1 { background: var(--secondary); color: #2a1f4d; }
+    p { margin: 8px 0 22px; color: var(--on-surface); }
+    .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+    a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 4px 0 var(--edge, rgba(0,0,0,.2)); transition: transform .2s var(--ease, ease); }
+    a.main { background: var(--primary); color: var(--on-primary); }
+    a.alt { background: var(--surface-container-high); color: var(--on-surface); }
+    a:hover, a:focus-visible { transform: translateY(-2px) rotate(-1deg); }
+    a:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+    small { display: block; margin-top: 22px; color: var(--on-surface); opacity: .85; }
+    @media (prefers-reduced-motion: reduce) { .head, .lid, .earl, .q { animation: none; } a { transition: none; } }
   </style>
 </head>
 <body>
   <main>
-    <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 21L10 6Q10.4 4.8 11.4 5.5L19.5 11.4Q24 10.4 28.5 11.4L36.6 5.5Q37.6 4.8 38 6L40 21Q42 30 36 37Q31 42 24 42Q17 42 12 37Q6 30 8 21ZM14.2 25.5a2.8 3.2 0 1 0 5.6 0a2.8 3.2 0 1 0-5.6 0ZM28.2 25.5a2.8 3.2 0 1 0 5.6 0a2.8 3.2 0 1 0-5.6 0ZM21.6 31.6h4.8l-2.4 2.8Z"/></svg>
-    <h1>404</h1>
-    <p>Esta página se escondió dentro de una caja. No la encuentro por ningún lado.</p>
-    <p><a href="/juego/" style="background:var(--secondary-container);color:var(--on-secondary-container)">Jugar a Nueve Vidas</a></p>
-    <a href="/">Volver al inicio</a>
+    <div class="note">
+      <span class="tape" aria-hidden="true"></span>
+      <svg class="scene" viewBox="0 0 200 150" role="img" aria-label="Un gato asomándose de una caja de cartón">
+        <text class="q" x="30" y="40">?</text><text class="q q2" x="158" y="30">?</text>
+        <g class="head">
+          <path class="earl mask" d="M58 70 L62 34 L84 56 Z"/>
+          <path class="mask" d="M142 70 L138 34 L116 56 Z"/>
+          <ellipse class="fur" cx="100" cy="86" rx="46" ry="38"/>
+          <ellipse class="mask" cx="100" cy="92" rx="24" ry="20"/>
+          <g class="lid"><ellipse class="eye" cx="82" cy="80" rx="8" ry="9"/><ellipse class="pupil" cx="82" cy="81" rx="3" ry="6"/></g>
+          <g class="lid"><ellipse class="eye" cx="118" cy="80" rx="8" ry="9"/><ellipse class="pupil" cx="118" cy="81" rx="3" ry="6"/></g>
+          <path d="M96 94 L104 94 L100 99 Z" fill="#e08a8a"/>
+        </g>
+        <path class="box-in" d="M30 104 L170 104 L176 118 L24 118 Z"/>
+        <path class="box-front" d="M24 118 L176 118 L168 146 L32 146 Z"/>
+        <path class="box-line" d="M100 118 L100 146" fill="none" stroke-width="3" stroke-linecap="round"/>
+        <path class="box-line" d="M24 118 L176 118" fill="none" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <h1>404</h1>
+      <p>Esta página se escondió dentro de una caja y no la encuentro por ningún lado.</p>
+      <div class="btns"><a class="main" href="/">Volver al inicio</a><a class="alt" href="/novedades">Ver novedades</a></div>
+    </div>
+    <small>ZorenKatt's Place</small>
   </main>
 </body>
 </html>

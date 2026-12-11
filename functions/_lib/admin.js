@@ -71,9 +71,9 @@ export function coerce(def, v) {
 
 /* Ajustes sueltos que el panel puede escribir. */
 export const SETTINGS = {
-  estado_texto: 140, estado_icono: 40, tagline: 240, contact_email: 120, contact_subject: 120, aviso_texto: 200, aviso_url: 300, aviso_hasta: 10,
+  estado_texto: 140, estado_icono: 40, tagline: 240, contact_email: 120, contact_subject: 120, aviso_texto: 200, aviso_url: 400, aviso_hasta: 10,
   fuente_novedades: 8, fuente_avances: 8, fuente_galeria: 8, fuente_libros: 8, fuente_ruta: 8, fuente_estado: 8,
-  acerca_texto: 4000, acerca_habilidades: 1200, aviso_texto: 200, aviso_url: 400, aviso_hasta: 10
+  acerca_texto: 4000, acerca_habilidades: 1200
 };
 
 /* Borra la copia en caché del contenido para que los cambios se vean al instante. */

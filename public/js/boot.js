@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Arranque
+   ZorenKatt's Place — Arranque
    Construye el menú, el drawer, las secciones y el pie de página
    a partir de data/content.js. No necesitas tocar este archivo.
    ========================================================== */

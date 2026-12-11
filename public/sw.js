@@ -1,11 +1,11 @@
-/* Copy's Place — service worker
+/* ZorenKatt's Place — service worker
    Hace la página instalable y le deja abrir sin conexión.
    - Archivos propios (HTML, CSS, JS, datos): primero la red (así siempre ves lo último) y,
      si no hay conexión, la copia guardada.
    - Fuentes e imágenes: primero la copia guardada.
    - Nunca toca /api/ (salvo /api/contenido), PDFs ni peticiones que no sean GET. */
-const VERSION = "cp-v20";
-/* Solo lo imprescindible. La versión clásica, el juego y el perro se guardan
+const VERSION = "cp-v21";
+/* Solo lo imprescindible. La versión clásica y el perro se guardan
    la primera vez que se usan (así instalar la app en el móvil descarga menos). */
 const SHELL = [
   "/", "/css/theme.css", "/css/style.css", "/css/pet.css", "/css/hero.css", "/css/dock.css", "/css/panel.css", "/css/sky.css", "/css/original.css", "/css/cartoon.css",

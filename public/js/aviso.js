@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place - Aviso temporal (se edita en /admin > Ajustes)
+   ZorenKatt's Place - Aviso temporal (se edita en /admin > Ajustes)
    Un banner cerrable arriba del sitio. Se oculta solo despues de la fecha indicada
    y no vuelve a salir en el mismo navegador si lo cierras (hasta que cambie el texto).
    ========================================================== */

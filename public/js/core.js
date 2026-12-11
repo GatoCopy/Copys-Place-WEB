@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Núcleo
+   ZorenKatt's Place — Núcleo
    Utilidades, tema claro/oscuro, menú lateral, navegación con
    indicador deslizante, ripple, aparición al hacer scroll, FAB
    y snackbar.
@@ -16,7 +16,7 @@
   CP.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || root0.classList.contains("calm");
   CP.lite = root0.classList.contains("lite");   // móviles y equipos modestos: menos efectos (se cambia en Ajustes)
 
-  /* Carga bajo demanda de hojas de estilo y scripts (el juego, la versión clásica) */
+  /* Carga bajo demanda de hojas de estilo y scripts (la versión clásica) */
   var loaded = {};
   CP.css = function (name) {
     if (loaded["css" + name]) return loaded["css" + name];
@@ -36,8 +36,6 @@
       document.body.appendChild(s);
     }));
   };
-  /* El juego (Nueve Vidas) vive en su propia subpágina */
-  CP.game = { open: function () { location.href = "/juego/"; }, close: function () {} };
 
   /* Almacenamiento seguro (puede fallar en modo privado) */
   CP.store = {

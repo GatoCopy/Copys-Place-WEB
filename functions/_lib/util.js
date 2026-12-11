@@ -18,7 +18,7 @@ export function clean(text, max) {
 // Huella anónima de la IP (nunca se guarda la IP en claro)
 export async function ipHash(request, env) {
   const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
-  const data = new TextEncoder().encode(ip + "|" + (env.HASH_SALT || "copys-place"));
+  const data = new TextEncoder().encode(ip + "|" + (env.HASH_SALT || "zorenkatt"));
   const buf = await crypto.subtle.digest("SHA-256", data);
   return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
 }

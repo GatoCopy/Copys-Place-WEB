@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Panel lateral (botón de las tres líneas)
+   ZorenKatt's Place — Panel lateral (botón de las tres líneas)
    Tres pestañas: Ajustes (accesos rápidos y grupos plegables) · Explorar (buscador + lo último) · Tú (caricias y logros).
    Los grupos se despliegan al tocarlos: nada aparece hasta que lo pides. También los atajos de teclado.
    Todo sale de data/content.js.
@@ -54,8 +54,6 @@
     { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre el tema clásico" },
     { id: "owl", ic: "dark_mode", t: "Búho nocturno", d: "Visita la página de madrugada" },
     { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" },
-    { id: "run100", ic: "bolt", t: "Corredor", d: "100 puntos en Nueve Vidas" },
-    { id: "run500", ic: "rocket_launch", t: "Maratón", d: "500 puntos en Nueve Vidas" },
     { id: "app", ic: "install_mobile", t: "De casa", d: "Instala la app" }
   ];
   var got = [];
@@ -224,7 +222,6 @@
   [
     { t: "Cambiar tema claro / oscuro", d: "modo oscuro claro noche día", ic: "dark_mode", tag: "Acción", go: function () { closePanel(); $("#theme-btn").click(); } },
     { t: "Todas las novedades", d: "archivo historial novedades anteriores", ic: "campaign", tag: "Página", go: function () { location.href = "/novedades"; } },
-    { t: "Jugar a Nueve Vidas", d: "juego dino chrome saltar", ic: "pets", tag: "Acción", go: function () { closePanel(); setTimeout(function () { CP.game && CP.game.open(); }, 380); } },
     { t: "Compartir la página", d: "enlace copiar compartir", ic: "share", tag: "Acción", go: function () { doShare(); } },
     { t: "Instalar la app", d: "pwa instalar aplicación", ic: "install_mobile", tag: "Acción", go: function () { showTab("ajustes"); } }
   ].forEach(function (a) { index.push(a); });
@@ -330,7 +327,6 @@
       [String(mine), "Tus caricias"],
       [globalPets == null ? "…" : globalPets.toLocaleString("es"), "Caricias de todos"],
       [visited.filter(function (v) { return allIds.indexOf(v) >= 0; }).length + "/" + allIds.length, "Secciones visitadas"],
-      [String(parseInt(get("cp-runner-hi"), 10) || 0), "Récord Nueve Vidas"],
       [got.length + "/" + ACH.length, "Logros"]
     ];
     $("#pn-stats").innerHTML = rows.map(function (r) { return "<li><b>" + r[0] + "</b><span>" + r[1] + "</span></li>"; }).join("");
@@ -342,15 +338,11 @@
   renderAch();
 
   /* ==========================================================
-     Más: juego, app, compartir, redes
+     Más: app, compartir, redes
      ========================================================== */
-  function hi() { var h = parseInt(get("cp-runner-hi"), 10) || 0; $("#pn-game-hi").textContent = h ? "Récord: " + h : "Nueve Vidas"; }
-  hi();
-  $("#pn-game").addEventListener("click", function () { closePanel(); setTimeout(function () { if (CP.game) CP.game.open(); }, 380); });
-  CP.refreshHi = hi;
 
   function doShare() {
-    var data = { title: S.name || "Copy's Place", text: "Mira Copy's Place, el rincón de " + (S.alias || "CopyCat"), url: location.origin + location.pathname };
+    var data = { title: S.name || "ZorenKatt's Place", text: "Mira ZorenKatt's Place, el rincón de " + (S.alias || "ZorenKatt"), url: location.origin + location.pathname };
     if (navigator.share) { navigator.share(data).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data.url).then(function () { CP.toast("Enlace copiado"); }, function () { CP.toast(data.url); });
     else CP.toast(data.url);
@@ -391,7 +383,6 @@
     var k = e.key;
     if (k === "/") { e.preventDefault(); openPanel(); setTimeout(function () { q.focus(); q.select(); }, 120); }
     else if (k === "m" || k === "M") { document.body.classList.contains("drawer-open") ? closePanel() : openPanel(); }
-    else if (k === "g" || k === "G") { if (CP.game) CP.game.open(); }
     else if (k === "t" || k === "T") { $("#theme-btn").click(); }
     else if (/^[1-9]$/.test(k) && !document.body.classList.contains("drawer-open")) { var en = entries[+k - 1]; if (en) CP.jump(en.id); }
     else if ((k === "j" || k === "k") && !document.body.classList.contains("drawer-open")) {

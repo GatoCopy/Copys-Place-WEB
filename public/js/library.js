@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Biblioteca de secciones
+   ZorenKatt's Place — Biblioteca de secciones
    - books: libros con lector de PDF integrado
    - feed:  avances en línea de tiempo
    - cards: tarjetas genéricas (para lo que vaya saliendo)

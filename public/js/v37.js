@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place 3.7 (pre-lanzamiento) — pequeños extras
+   ZorenKatt's Place 3.7 (pre-lanzamiento) — pequeños extras
    - Interruptor de tema: estado accesible sincronizado.
    - Correo para mensajes importantes (si hay uno en content.js).
    - Ctrl+K abre el buscador del menú.

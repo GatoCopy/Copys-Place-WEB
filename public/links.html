@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Redes · Copy's Place</title>
-  <meta name="description" content="Todas las redes de CopyCat en un solo lugar: Discord, GitHub, YouTube, TikTok, Instagram, Facebook, X y Steam.">
+  <title>Redes · ZorenKatt's Place</title>
+  <meta name="description" content="Todas las redes de ZorenKatt en un solo lugar: Discord, GitHub, YouTube, TikTok, Instagram, Threads, Facebook y Steam.">
   <meta name="theme-color" content="#19120d">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
@@ -61,8 +61,8 @@
   </svg>
   <main>
     <svg class="mark" aria-hidden="true"><use href="#cat-mark"/></svg>
-    <h1>Copy's Place</h1>
-    <p class="sub" id="who">CopyCat · Alexander Jerrard</p>
+    <h1>ZorenKatt's Place</h1>
+    <p class="sub" id="who">ZorenKatt · Alexander Jerrard</p>
     <ul id="links"></ul>
     <a class="back" href="/"><svg aria-hidden="true"><use href="#i-arrow_back"/></svg>Volver al sitio</a>
   </main>
@@ -71,7 +71,7 @@
   <script>
     (function () {
       var S = window.SITE || {}, ul = document.getElementById("links");
-      document.getElementById("who").textContent = (S.alias || "CopyCat") + " · " + (S.fullName || "");
+      document.getElementById("who").textContent = (S.alias || "ZorenKatt") + " · " + (S.fullName || "");
       function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
       ul.innerHTML = (S.social || []).filter(function (s) { return s.url && s.url !== "#"; }).map(function (s, i) {
         return '<li><a class="l' + (i === 0 ? " main" : "") + '" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' +

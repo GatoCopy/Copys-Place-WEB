@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Buzón de mensajes
+   ZorenKatt's Place — Buzón de mensajes
    1) Con Cloudflare (Pages Functions + D1, ver README): los mensajes se guardan
       en el servidor, se revisan antes de publicarse y los aprobados se ven aquí.
       Es el modo normal en producción (SITE.guestbook.api = "/api/guestbook").

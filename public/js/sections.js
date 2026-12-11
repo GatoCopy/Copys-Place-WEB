@@ -1,5 +1,5 @@
 /* ==========================================================
-   Copy's Place — Secciones
+   ZorenKatt's Place — Secciones
    Registro de tipos de sección + los tipos básicos:
    updates (slider), projects, gallery, mailbox.
    Los tipos libros / avances / tarjetas están en library.js.

@@ -1,12 +1,12 @@
 {
-  "name": "copys-place-web",
-  "version": "4.0.6",
+  "name": "zorenkatts-place",
+  "version": "4.1.0",
   "private": true,
-  "description": "Copy's Place: sitio personal estático con Cloudflare Pages Functions y D1",
+  "description": "ZorenKatt's Place: sitio personal estático con Cloudflare Pages Functions y D1",
   "scripts": {
     "dev": "npx wrangler pages dev public --ip 127.0.0.1 --port 8788",
-    "db:local": "npx wrangler d1 execute copys-place-web --local --file=schema.sql",
-    "db:remote": "npx wrangler d1 execute copys-place-web --remote --file=schema.sql",
+    "db:local": "npx wrangler d1 execute zorenkatt-db --local --file=schema.sql",
+    "db:remote": "npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql",
     "check": "node scripts/check.mjs"
   },
   "engines": {
