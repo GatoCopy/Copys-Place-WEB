@@ -7,8 +7,8 @@ pages_build_output_dir = "public"
 #   npx wrangler d1 create copys-place-web
 [[d1_databases]]
 binding = "DB"
-database_name = "copys-place-web"
-database_id = "d0763d60-c39b-4f88-bd3f-a5e5f3c4d941"
+database_name = "zorenkatt-db"
+database_id = "441fda87-a1ef-4a32-abae-808d2a77e468"
 
 # Secretos (no van en este archivo; se crean en el panel o con `wrangler pages secret put`):
 #   ADMIN_TOKEN       contraseña para /admin (moderar mensajes)
