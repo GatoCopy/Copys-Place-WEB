@@ -1,7 +1,8 @@
 /* ==========================================================
    Panel /admin de Zoren's Place
-   Un solo archivo: acceso, navegación, listas, editores, subida de
-   archivos, importación desde content.js, ajustes y buzón.
+   Un solo archivo: acceso, navegación en el orden de la página, listas,
+   editores con ayuda y vista previa, subida de archivos, importación
+   desde content.js, ajustes y buzón.
    Habla con /api/admin/data, /api/admin/media y /api/admin/guestbook.
    ========================================================== */
 (function () {
@@ -131,18 +132,20 @@
   }
 
   /* ---------- Definición de contenidos ---------- */
-  var ICONS = "campaign apps photo_library person forum smart_toy menu_book mic code pets favorite palette inventory_2 rocket_launch link smart_display music_note chat home image mail edit_note auto_stories sports_esports history_edu ac_unit cake celebration redeem park star stars nightlight videogame_asset emoji_events bolt flag schedule update check_circle tune".split(" ");
+  var ICONS = "campaign apps photo_library person forum smart_toy menu_book mic code pets favorite palette inventory_2 rocket_launch link smart_display music_note chat home image mail edit_note auto_stories sports_esports history_edu ac_unit cake celebration redeem park star stars nightlight videogame_asset emoji_events bolt flag schedule update check_circle tune headset_mic photo_camera alternate_email groups share public language movie_creation brush piano".split(" ");
   var CATS = ["Sitio", "Proyectos", "Libros", "Comunidad", "Otros"];
   var ENT = {
     novedades: { label: "Novedades", one: "novedad", icon: "campaign", fields: [
-      { k: "titulo", l: "Título", t: "text", req: 1, max: 140 },
-      { k: "fecha", l: "Fecha", t: "date", req: 1, def: today },
+      { k: "titulo", l: "Título", t: "text", req: 1, max: 140, hint: "Lo primero que se ve en la tarjeta de novedades." },
+      { k: "fecha", l: "Fecha", t: "date", req: 1, def: today, hint: "Hoy por defecto. Lo más nuevo se muestra primero." },
       { k: "categoria", l: "Categoría", t: "text", list: CATS, def: "Sitio" },
       { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "campaign" },
-      { k: "descripcion", l: "Descripción", t: "area", full: 1, max: 1200 },
-      { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
+      { k: "descripcion", l: "Descripción", t: "area", full: 1, max: 1200, hint: "Una o dos frases. Se muestra debajo del título." },
+      { k: "publicado", l: "Publicado", t: "bool", def: 1, hint: "Apagado = borrador: queda guardado pero no se ve en el sitio." }],
+      help: "Las novedades salen en el carrusel de Inicio y en la página /novedades, de la más nueva a la más vieja. No necesitas ordenarlas: manda la fecha.",
+      preview: function (d) { return pv("campaign", d.titulo || "Título de la novedad", d.descripcion || "Aquí se verá la descripción.", [fmtDate(d.fecha), d.categoria]); },
       title: function (r) { return r.titulo; }, sub: function (r) { return r.descripcion; }, meta: function (r) { return [fmtDate(r.fecha), r.categoria]; } },
-    avances: { label: "Avances", one: "avance", icon: "history", fields: [
+    avances: { label: "Avances", m: 1, one: "avance", icon: "history", fields: [
       { k: "titulo", l: "Título", t: "text", max: 140 },
       { k: "fecha", l: "Fecha", t: "date", req: 1, def: today },
       { k: "proyecto", l: "Proyecto", t: "text", max: 60 },
@@ -159,28 +162,67 @@
       { k: "alt", l: "Texto alternativo (accesibilidad)", t: "text", full: 1, max: 200 },
       { k: "leyenda", l: "Leyenda visible", t: "text", full: 1, max: 200 },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }] },
-    libros: { label: "Libros", one: "libro", icon: "menu_book", fields: [
+    libros: { label: "Libros", m: 1, one: "libro", icon: "menu_book", fields: [
       { k: "titulo", l: "Título", t: "text", req: 1, max: 140 },
       { k: "subtitulo", l: "Subtítulo", t: "text", max: 100 },
       { k: "slug", l: "Identificador (URL)", t: "text", max: 60, hint: "Se genera del título si lo dejas vacío." },
-      { k: "estado", l: "Estado", t: "text", list: ["En pausa", "En escritura", "Publicado", "Borrador", "Próximamente"], max: 40 },
+      { k: "estado", l: "Estado", t: "text", list: ["En pausa", "En escritura", "Publicado", "Borrador", "Próximamente"], max: 40, hint: "Elige uno de la lista o escribe el tuyo." },
       { k: "anio", l: "Año", t: "num", min: 1900, max: 2200 },
       { k: "paginas", l: "Páginas", t: "num", min: 0, max: 99999 },
-      { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200 },
+      { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200, hint: "Ejemplo: Fantasía, Aventura, Capítulos." },
       { k: "descripcion", l: "Descripción", t: "area", full: 1, max: 1200 },
       { k: "portada", l: "Portada", t: "image", full: 1, cover: 1 },
-      { k: "archivo", l: "Archivo PDF", t: "pdf", full: 1 },
+      { k: "archivo", l: "Archivo PDF", t: "pdf", full: 1, hint: "Sube el PDF (necesita R2) o pega un enlace." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
+      help: "Cada libro tiene su portada, etiquetas y un PDF para leer o descargar. Usa las flechas para cambiar el orden en que aparecen.",
+      preview: function (d) { return pv("menu_book", d.titulo || "Título del libro", d.subtitulo || d.descripcion || "", [d.estado, d.anio]); },
       title: function (r) { return r.titulo; }, sub: function (r) { return r.descripcion; }, meta: function (r) { return [r.subtitulo, r.estado, r.anio]; }, thumb: "portada", order: 1 },
+    proyectos: { label: "Proyectos", m: 1, one: "proyecto", icon: "apps", fields: [
+      { k: "titulo", l: "Nombre del proyecto", t: "text", req: 1, max: 100 },
+      { k: "categoria", l: "Categoría", t: "text", list: ["Código", "Escritura", "Música", "Arte", "Comunidad", "Otros"], max: 40 },
+      { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "pets", hint: "Es el dibujito de la tarjeta. El color lo pone la página según el lugar del proyecto." },
+      { k: "estado", l: "Estado", t: "text", list: ["Proyecto principal", "En desarrollo", "En pausa", "Terminado", "Archivado"], max: 40 },
+      { k: "actualizado", l: "Última actualización", t: "text", max: 40, hint: "Texto libre. Ejemplo: Diciembre 2026." },
+      { k: "progreso", l: "Progreso (0 a 100)", t: "num", min: 0, max: 100, hint: "Déjalo vacío si no quieres barra de progreso." },
+      { k: "descripcion", l: "Descripción corta", t: "area", full: 1, max: 300, hint: "Se ve en la tarjeta. Una o dos frases." },
+      { k: "descripcion_larga", l: "Descripción larga", t: "area", full: 1, max: 2000, hint: "Se ve al tocar la tarjeta." },
+      { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200, hint: "Ejemplo: Web, PWA, Cloudflare." },
+      { k: "enlaces", l: "Enlaces", t: "area", full: 1, max: 800, hint: "Uno por línea, con este formato:  Texto | https://enlace | icono   (el icono es opcional, por ejemplo code)." },
+      { k: "publicado", l: "Publicado", t: "bool", def: 1, hint: "Apagado = borrador: no se ve en el sitio." }],
+      help: "Aquí van tus proyectos, en el mismo orden de la página. El color de cada tarjeta lo decide su posición (violeta, amarillo, naranja y vuelta a empezar), así que mover un proyecto con las flechas también cambia su color.",
+      tone: 1, order: 1,
+      preview: function (d, pos) { return pv(d.icono || "pets", d.titulo || "Nombre del proyecto", d.descripcion || "Aquí se verá la descripción corta.", [d.categoria, d.estado, d.progreso !== "" && d.progreso != null ? d.progreso + "%" : null].concat(String(d.etiquetas || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 4)), pos); },
+      title: function (r) { return r.titulo; }, sub: function (r) { return r.descripcion; }, meta: function (r) { return [r.categoria, r.estado, r.actualizado]; } },
+    redes: { label: "Redes", one: "red", icon: "share", fields: [
+      { k: "nombre", l: "Nombre", t: "text", req: 1, max: 40, hint: "Ejemplo: GitHub, YouTube, Discord." },
+      { k: "url", l: "Enlace", t: "text", req: 1, full: 1, max: 400, hint: "Debe empezar con https:// (o mailto: para un correo)." },
+      { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "link" },
+      { k: "nota", l: "Nota (opcional)", t: "text", max: 200, hint: "Texto extra bajo el nombre. Ejemplo: tu usuario." },
+      { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
+      help: "Los enlaces a tus redes salen en Conóceme y en la página de enlaces. Usa las flechas para ordenarlos.",
+      order: 1,
+      preview: function (d) { return pv(d.icono || "link", d.nombre || "Nombre de la red", d.nota || d.url || "", []); },
+      title: function (r) { return r.nombre; }, sub: function (r) { return r.nota || r.url; }, meta: function (r) { return [r.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 38)]; } },
+    versiones: { label: "Versiones", one: "versión", icon: "label", fields: [
+      { k: "version", l: "Versión", t: "text", req: 1, max: 12, hint: "Ejemplo: V4." },
+      { k: "nombre", l: "Nombre", t: "text", req: 1, max: 100, hint: "Ejemplo: Rediseño total." },
+      { k: "cuando", l: "Cuándo", t: "text", max: 40, hint: "Ejemplo: 2026." },
+      { k: "actual", l: "Es la versión actual", t: "bool", def: 0, hint: "Solo una debería estar marcada." },
+      { k: "detalle", l: "Qué trajo", t: "area", full: 1, max: 1200, hint: "Una línea por punto, con este formato:  V4 | Qué cambió." },
+      { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
+      help: "El historial que se abre desde la versión del sitio. La primera de la lista es la que se muestra arriba.",
+      order: 1,
+      preview: function (d) { return pv("label", (d.version || "V?") + " · " + (d.nombre || "Nombre"), String(d.detalle || "").split("\n").slice(0, 2).join(" · "), [d.cuando, +d.actual ? "Actual" : null]); },
+      title: function (r) { return r.version + " · " + r.nombre; }, sub: function (r) { return (r.detalle || "").split("\n")[0]; }, meta: function (r) { return [r.cuando, +r.actual ? "Actual" : null]; } },
     ruta: { label: "Ruta", one: "elemento de la ruta", icon: "timeline", fields: [
       { k: "texto", l: "Texto", t: "text", req: 1, full: 1, max: 200 },
       { k: "tipo", l: "Columna", t: "select", opts: ["ahora", "siguiente", "hecho"], names: { ahora: "Ahora", siguiente: "Próximamente", hecho: "Hecho" }, def: "ahora" },
       { k: "progreso", l: "Progreso", t: "range", def: 0 },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }] }
   };
-  var LISTS = ["novedades", "avances", "galeria", "libros", "ruta"];
+  var LISTS = ["novedades", "proyectos", "libros", "galeria", "avances", "ruta", "redes", "versiones"];
   var MODES = { repo: "Solo el archivo (repo)", mezcla: "Archivo + panel", d1: "Solo el panel" };
-  var DEFMODE = { novedades: "mezcla", avances: "mezcla", galeria: "mezcla", libros: "mezcla", ruta: "repo", estado: "repo" };
+  var DEFMODE = { novedades: "mezcla", avances: "mezcla", galeria: "mezcla", libros: "mezcla", ruta: "repo", estado: "repo", proyectos: "d1", redes: "d1", versiones: "d1" };
   function modeOf(k) {
     var v = meta && meta.ajustes && meta.ajustes["fuente_" + k];
     if (!v && SITE && SITE.fuentes && SITE.fuentes[k]) v = SITE.fuentes[k];
@@ -213,6 +255,16 @@
       if (r2) return api("/api/admin/media?name=" + encodeURIComponent(file.name), { method: "POST", body: blob, headers: { "Content-Type": blob.type || file.type } });
       return readB64(blob).then(function (b64) { return api("/api/admin/media", { method: "POST", json: { name: file.name, data: b64 } }); });
     }).then(function (d) { if (!d.ok) throw new Error(errText(d)); return d; });
+  }
+
+  /* ---------- Vista previa ---------- */
+  var TONES = ["p", "t", "s"];
+  function pv(icon, title, text, chips, pos) {
+    var tone = pos != null ? TONES[pos % 3] : null;
+    return h("div", { class: "pv" + (tone ? " tone-" + tone : "") },
+      h("span", { class: "pv-i" }, ic(icon)),
+      h("div", { class: "pv-b" }, h("b", { text: title }), text ? h("p", { text: text }) : null,
+        h("div", { class: "pv-c" }, (chips || []).filter(Boolean).map(function (x) { return h("span", { class: "pill", text: String(x) }); }))));
   }
 
   /* ---------- Campos de formulario ---------- */
@@ -270,12 +322,20 @@
   }
 
   /* ---------- Editor ---------- */
-  function openEditor(name, row, after) {
+  function openEditor(name, row, after, pos) {
     var E = ENT[name], inputs = [], dirty = false, grid = h("div", { class: "grid2" });
     E.fields.forEach(function (f) { var o = fieldEl(f, row ? row[f.k] : null); o.f = f; inputs.push(o); grid.appendChild(o.el); });
-    grid.addEventListener("input", function () { dirty = true; });
+    var pvBox = E.preview ? h("div", { class: "pv-wrap" }, h("div", { class: "pv-t", text: "Así se verá (aproximado)" }), h("div", { class: "pv-s" })) : null;
+    function paintPv() {
+      if (!pvBox) return;
+      var data = {}; inputs.forEach(function (o) { data[o.f.k] = o.get(); });
+      var slot = $(".pv-s", pvBox); slot.innerHTML = ""; slot.appendChild(E.preview(data, pos));
+    }
+    grid.addEventListener("input", function () { dirty = true; paintPv(); });
+    grid.addEventListener("change", paintPv);
     var save = btn("Guardar", { cls: "filled" }), cancel = btn("Cancelar", { cls: "ghost" });
-    var d = dialog((row ? "Editar " : "Nueva ") + E.one, h("form", { onsubmit: function (e) { e.preventDefault(); go(); } }, grid), [cancel, save]);
+    var d = dialog((row ? "Editar " : "Nueva ") + E.one, h("form", { onsubmit: function (e) { e.preventDefault(); go(); } }, grid, pvBox), [cancel, save]);
+    paintPv();
     d._guard = function () { return !dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?"); };
     cancel.onclick = function () { if (d._guard()) d.close(); };
     function go() {
@@ -299,13 +359,16 @@
   }
 
   /* ---------- Marco de la app ---------- */
-  var TABS = [["resumen", "Resumen", "dashboard"], ["novedades", "Novedades", "campaign"], ["avances", "Avances", "history"], ["galeria", "Galería", "photo_library"], ["libros", "Libros", "menu_book"], ["ruta", "Ruta", "timeline"], ["ajustes", "Ajustes", "tune"], ["buzon", "Buzón", "mail"], ["archivos", "Archivos", "folder"]];
+  /* Mismo orden que la página. El cuarto valor es un título de grupo. */
+  var TABS = [["resumen", "Resumen", "dashboard"], ["inicio", "Inicio", "home", "La página, de arriba abajo"], ["conoceme", "Conóceme y redes", "person"], ["novedades", "Novedades", "campaign"], ["proyectos", "Proyectos", "apps"], ["libros", "Libros", "menu_book"], ["galeria", "Galería", "photo_library"], ["avances", "Avances", "history"], ["buzon", "Buzón", "mail"],
+    ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
   var VIEWS = {};
   function setTheme() { var t = root.dataset.theme === "dark" ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("cp-theme", t); } catch (e) {} }
   function buildApp() {
     var app = $("#app"); app.innerHTML = "";
     var tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Secciones" });
     TABS.forEach(function (t) {
+      if (t[3]) tabs.appendChild(h("div", { class: "tab-group", text: t[3] }));
       tabs.appendChild(h("button", { class: "tab", type: "button", role: "tab", id: "tab-" + t[0], "data-v": t[0], "aria-selected": "false", onclick: function () { go(t[0]); } }, ic(t[2]), h("span", { text: t[1] }), h("span", { class: "badge", hidden: true, id: "bd-" + t[0] })));
     });
     var side = h("nav", { class: "side", "aria-label": "Panel" },
@@ -356,9 +419,10 @@
       stack.appendChild(h("div", { class: "sect-title" }, ic("tune"), "Atajos"));
       stack.appendChild(h("div", { class: "tools" },
         btn("Nueva novedad", { cls: "filled", icon: "add", on: function () { openEditor("novedades", null, function () { go("novedades"); }); } }),
+        btn("Nuevo proyecto", { cls: "filled", icon: "add", on: function () { openEditor("proyectos", null, function () { go("proyectos"); }, d.tablas.proyectos.total); } }),
         btn("Subir imágenes", { cls: "tonal", icon: "upload", on: function () { go("galeria"); } }),
         btn("Nuevo libro", { cls: "tonal", icon: "add", on: function () { openEditor("libros", null, function () { go("libros"); }); } }),
-        btn("Editar la ruta", { cls: "tonal", icon: "timeline", on: function () { go("ruta"); } })));
+        btn("Mis redes", { cls: "tonal", icon: "share", on: function () { go("conoceme"); } })));
 
       stack.appendChild(h("div", { class: "sect-title" }, ic("history"), "De dónde sale cada contenido"));
       var card = h("div", { class: "card flat" }, h("p", { class: "muted small", text: "Cada lista puede salir solo del archivo del repositorio, de este panel, o de los dos juntos. Importar copia lo que hay en el archivo al panel para que lo edites aquí (y cambia la lista a \"Solo el panel\")." }));
@@ -411,7 +475,14 @@
       var R = S.ruta || {};
       [["now", "ahora"], ["next", "siguiente"], ["done", "hecho"]].forEach(function (c) { (R[c[0]] || []).forEach(function (x, j) { out.push({ tipo: c[1], texto: typeof x === "string" ? x : x.t, progreso: typeof x === "string" ? (c[1] === "hecho" ? 100 : 0) : x.p || 0, orden: j * 10, publicado: 1 }); }); });
     }
-    return out.filter(function (r) { return r.titulo || r.texto || r.src; });
+    else if (k === "proyectos") {
+      (S.projects || []).forEach(function (x, j) { out.push({ slug: x.id || "", titulo: x.title, icono: x.icon || "pets", categoria: x.category || "", descripcion: x.description || "", descripcion_larga: x.longDescription || "", etiquetas: (x.tags || []).join(", "), estado: x.status || "", actualizado: x.lastUpdated || "", progreso: x.progress == null ? "" : x.progress, enlaces: (x.links || []).map(function (l) { return [l.label || l.text || "", l.url || "", l.icon || ""].join(" | ").replace(/ \| $/, ""); }).join("\n"), orden: j * 10, publicado: 1 }); });
+    } else if (k === "redes") {
+      (S.social || []).forEach(function (x, j) { out.push({ nombre: x.name, url: x.url, icono: x.icon || "link", nota: x.note || "", orden: j * 10, publicado: 1 }); });
+    } else if (k === "versiones") {
+      ((S.ruta && S.ruta.versions) || []).forEach(function (x, j) { out.push({ version: x.v, nombre: x.name, cuando: x.when || "", actual: x.now ? 1 : 0, detalle: (x.items || []).map(function (i) { return i[0] + " | " + i[1]; }).join("\n"), orden: j * 10, publicado: 1 }); });
+    }
+    return out.filter(function (r) { return r.titulo || r.texto || r.src || r.nombre || r.version; });
   }
   function importList(k) {
     loadSite().then(function () {
@@ -422,14 +493,14 @@
         if (!ok) return;
         api("/api/admin/data", { method: "POST", json: { t: k, op: "import", rows: rows } }).then(function (r) {
           if (!r.ok) return toast(errText(r), "err");
-          setSetting("fuente_" + k, "d1").then(function () { toast("Importados " + r.imported + " elementos"); loadMeta().then(function () { if (view === "resumen") go("resumen"); }); });
+          setSetting("fuente_" + k, "d1").then(function () { toast("Importados " + r.imported + " elementos"); loadMeta().then(function () { go(view); }); });
         });
       });
     });
   }
 
   /* ---------- Listas genéricas ---------- */
-  function listView(name) {
+  function listView(name, embed) {
     return function (V) {
       var E = ENT[name], items = [], q = "", flt = "todos";
       var search = h("input", { type: "search", placeholder: "Buscar en " + E.label.toLowerCase() + "...", "aria-label": "Buscar", oninput: function () { q = search.value.toLowerCase(); paint(); } });
@@ -438,15 +509,15 @@
         return h("button", { type: "button", "aria-pressed": f[0] === "todos", onclick: function (e) { flt = f[0]; seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === e.currentTarget)); }); paint(); } }, f[1]);
       }));
       var list = h("div", { class: name === "galeria" ? "gal" : "rows" });
-      var add = function () { openEditor(name, null, reload); };
-      addFn = add;
-      $("#topacts").appendChild(btn("Nueva " + E.one, { cls: "filled", icon: "add", on: add }));
-      V.innerHTML = "";
+      var add = function () { openEditor(name, null, reload, items.length); };
+      var addBtn = btn((E.m ? "Nuevo " : "Nueva ") + E.one, { cls: "filled", icon: "add", on: add });
+      if (!embed) { addFn = add; $("#topacts").appendChild(addBtn); V.innerHTML = ""; }
       var extra = null;
       if (name === "galeria") extra = dropZone(reload);
-      [modeNote(name), extra].forEach(function (n) { if (n) V.appendChild(n); });
-      V.append(h("div", { class: "tools" }, h("div", { class: "search" }, ic("search", "sm"), search), seg, count), list);
-      reload();
+      var help = E.help ? h("details", { class: "help" }, h("summary", {}, ic("help", "sm"), "Cómo funciona esta sección"), h("p", { text: E.help })) : null;
+      [help, modeNote(name), extra].forEach(function (n) { if (n) V.appendChild(n); });
+      V.append(h("div", { class: "tools" }, h("div", { class: "search" }, ic("search", "sm"), search), seg, embed ? addBtn : null, count), list);
+      loadSite().then(reload);
       function reload() { list.innerHTML = ""; list.appendChild(skeleton()); api("/api/admin/data?t=" + name).then(function (d) { if (!d.ok) { list.innerHTML = ""; list.appendChild(h("div", { class: "alert err" }, ic("close"), h("div", { text: errText(d) }))); return; } items = d.items; paint(); }); }
       function paint() {
         var shown = items.filter(function (r) {
@@ -454,7 +525,7 @@
           return !q || JSON.stringify(r).toLowerCase().indexOf(q) >= 0;
         });
         list.innerHTML = ""; count.textContent = shown.length + " de " + items.length;
-        if (!shown.length) { list.className = "rows"; list.appendChild(items.length ? empty("history", "Nada coincide", "Prueba con otra búsqueda o filtro.") : empty(E.icon, "Aquí todavía no hay nada", "Crea " + (name === "galeria" ? "una imagen" : "el primer elemento") + " o importa lo que ya tienes en el archivo del sitio (Resumen > Importar).", btn("Nueva " + E.one, { cls: "filled", icon: "add", on: add }))); return; }
+        if (!shown.length) { list.className = "rows"; list.appendChild(items.length ? empty("history", "Nada coincide", "Prueba con otra búsqueda o filtro.") : empty(E.icon, "Aquí todavía no hay nada", "Crea " + (name === "galeria" ? "una imagen" : "el primero") + (rowsFrom(name).length ? " o copia al panel lo que ya hay en el archivo del sitio." : "."), h("div", { class: "tools", style: "justify-content:center;margin:12px 0 0" }, btn((E.m ? "Nuevo " : "Nueva ") + E.one, { cls: "filled", icon: "add", on: add }), rowsFrom(name).length ? btn("Traer lo del archivo", { cls: "outline", icon: "upload", on: function () { importList(name); } }) : null))); return; }
         list.className = name === "galeria" ? "gal" : "rows";
         shown.forEach(function (r) { list.appendChild(name === "galeria" ? tile(r) : row(r)); });
       }
@@ -469,14 +540,14 @@
         var a = h("div", { class: "acts" });
         if (withMove) a.append(btn("", { cls: "ghost icon sm", icon: "arrow_upward", title: "Subir", on: function () { move(r, -1); } }), btn("", { cls: "ghost icon sm", icon: "arrow_downward", title: "Bajar", on: function () { move(r, 1); } }));
         a.append(btn("", { cls: "ghost icon sm", icon: "visibility", title: r.publicado ? "Pasar a borrador" : "Publicar", on: function () { togglePub(r); } }),
-          btn("", { cls: "ghost icon sm", icon: "edit", title: "Editar", on: function () { openEditor(name, r, reload); } }),
+          btn("", { cls: "ghost icon sm", icon: "edit", title: "Editar", on: function () { openEditor(name, r, reload, items.indexOf(r)); } }),
           btn("", { cls: "ghost icon sm", icon: "delete", title: "Borrar", on: function () { del(r); } }));
         return a;
       }
       function row(r) {
-        var lead = h("div", { class: "lead" }); if (E.thumb && r[E.thumb]) lead.appendChild(h("img", { src: r[E.thumb], alt: "", loading: "lazy" })); else lead.appendChild(ic(E.icon));
+        var lead = h("div", { class: "lead" + (E.tone ? " tone-" + TONES[items.indexOf(r) % 3] : "") }); if (E.thumb && r[E.thumb]) lead.appendChild(h("img", { src: r[E.thumb], alt: "", loading: "lazy" })); else lead.appendChild(ic(E.icon));
         var m = h("div", { class: "meta" }, E.meta(r).filter(Boolean).map(function (x) { return h("span", { class: "pill", text: String(x) }); }), r.publicado ? null : h("span", { class: "pill draft", text: "Borrador" }));
-        var body = h("button", { class: "body", type: "button", onclick: function () { openEditor(name, r, reload); } }, h("div", { class: "rt", text: E.title(r) || "(sin título)" }), r.descripcion || r.texto ? h("div", { class: "rs", text: E.sub(r) }) : null, m);
+        var body = h("button", { class: "body", type: "button", onclick: function () { openEditor(name, r, reload, items.indexOf(r)); } }, h("div", { class: "rt", text: E.title(r) || "(sin título)" }), E.sub(r) ? h("div", { class: "rs", text: E.sub(r) }) : null, m);
         return h("div", { class: "row" + (r.publicado ? "" : " draft") }, lead, body, acts(r, E.order));
       }
       function tile(r) {
@@ -490,7 +561,8 @@
   function modeNote(name) {
     var m = modeOf(name), n = meta && meta.tablas[name] ? meta.tablas[name].total : 0;
     if (m === "repo") return h("div", { class: "alert" }, ic("tune"), h("div", {}, "Esta lista está en modo ", h("b", { text: "solo archivo" }), ": lo que crees aquí no se verá en el sitio hasta cambiarla a \"Archivo + panel\" o \"Solo el panel\" en el Resumen."));
-    if (m === "mezcla" && name !== "ruta") return h("div", { class: "alert ok" }, ic("check"), h("div", { text: "Modo mezcla: el sitio muestra lo del archivo y lo que crees aquí. Si quieres editar también lo antiguo, impórtalo desde el Resumen." }));
+    if (m === "mezcla" && name === "proyectos" && n) return h("div", { class: "alert ok" }, ic("check"), h("div", { text: "Modo mezcla: se muestran los proyectos del archivo y los de este panel (si comparten identificador, manda el del panel)." }));
+    if (m === "mezcla" && name !== "ruta" && name !== "redes" && name !== "versiones" && name !== "proyectos") return h("div", { class: "alert ok" }, ic("check"), h("div", { text: "Modo mezcla: el sitio muestra lo del archivo y lo que crees aquí. Si quieres editar también lo antiguo, impórtalo desde el Resumen." }));
     return null;
   }
   function dropZone(done) {
@@ -517,6 +589,7 @@
     return z;
   }
   VIEWS.novedades = listView("novedades"); VIEWS.avances = listView("avances"); VIEWS.galeria = listView("galeria"); VIEWS.libros = listView("libros");
+  VIEWS.proyectos = listView("proyectos"); VIEWS.versiones = listView("versiones");
 
   /* ---------- Ruta (tablero) ---------- */
   VIEWS.ruta = function (V) {
@@ -547,36 +620,45 @@
     reload();
   };
 
-  /* ---------- Ajustes ---------- */
-  VIEWS.ajustes = function (V) {
-    Promise.all([api("/api/admin/data?t=ajustes"), loadSite()]).then(function (r) {
-      var d = r[0]; V.innerHTML = "";
-      if (!d.ok) { V.appendChild(h("div", { class: "alert err" }, errText(d))); return; }
-      var v = d.values, S = SITE || {}, ins = {};
-      function F(k, label, o) {
-        o = o || {}; var inp = o.area ? h("textarea", { id: "a-" + k, rows: 7, maxlength: o.max || 200 }) : o.sel ? h("select", { id: "a-" + k }, o.sel.map(function (x) { return h("option", { value: x, text: x }); })) : h("input", { type: o.type || "text", id: "a-" + k, maxlength: o.max || 200, placeholder: o.ph || "" });
-        inp.value = v[k] != null ? v[k] : (o.sel ? (o.def || o.sel[0]) : ""); ins[k] = inp;
-        return h("div", { class: "field" + (o.full ? " full" : "") }, h("label", { for: "a-" + k, text: label }), inp, o.hint ? h("p", { class: "hint", text: o.hint }) : null);
-      }
-      var st = S.status || {};
-      var form = h("form", { class: "stack", onsubmit: function (e) { e.preventDefault(); save(); } },
-        h("div", { class: "card" }, h("h2", { text: "Estado del sitio" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "La línea de estado del inicio (modo \"Panel\" en Resumen > estado)." }),
-          h("div", { class: "grid2" }, F("estado_texto", "Texto", { ph: st.text || "Preparando algo nuevo", max: 140, full: 1 }), F("estado_icono", "Icono", { sel: ICONS, def: st.icon || "code" }))),
-        h("div", { class: "card" }, h("h2", { text: "Portada" }), h("div", { class: "grid2" }, F("tagline", "Frase bajo el título", { ph: S.tagline || "", max: 240, full: 1 }))),
-        h("div", { class: "card" }, h("h2", { text: "Acerca de mí" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "Si escribes aquí, reemplaza la biografía y las habilidades del repositorio. Separa los párrafos con una línea en blanco; una habilidad por línea. Vacío = se usa lo del repositorio." }),
-          h("div", { class: "grid2" }, F("acerca_texto", "Biografía", { area: 1, max: 4000, full: 1 }), F("acerca_habilidades", "Habilidades", { area: 1, max: 1200, full: 1 }))),
-        h("div", { class: "card" }, h("h2", { text: "Aviso temporal" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "Un banner cerrable arriba del sitio (por ejemplo \"Mantenimiento el sábado\"). Vacía el texto para quitarlo." }),
-          h("div", { class: "grid2" }, F("aviso_texto", "Texto del aviso", { max: 200, full: 1 }), F("aviso_url", "Enlace (opcional)", { ph: "https://... o #buzon", max: 300 }), F("aviso_hasta", "Se oculta solo después de", { type: "date", max: 10, hint: "Vacío = sin fecha de fin." }))),
-        h("div", { class: "card" }, h("h2", { text: "Contacto" }), h("p", { class: "muted small", style: "margin-bottom:12px", text: "Si pones un correo, el buzón ofrece también la opción de escribirte por email." }),
-          h("div", { class: "grid2" }, F("contact_email", "Correo", { type: "email", max: 120, ph: "tu@correo.com" }), F("contact_subject", "Asunto predeterminado", { max: 120, ph: (S.contact && S.contact.subject) || "Mensaje desde Zoren's Place" }))),
-        h("div", {}, btn("Guardar ajustes", { cls: "filled", on: save })));
-      function save() {
-        var vals = {}; Object.keys(ins).forEach(function (k) { vals[k] = ins[k].value.trim(); });
-        api("/api/admin/data", { method: "POST", json: { t: "ajustes", op: "settings", values: vals } }).then(function (x) { if (x.ok) { toast("Ajustes guardados"); loadMeta(); } else toast(errText(x), "err"); });
-      }
-      V.appendChild(form);
-    });
-  };
+  /* ---------- Ajustes sueltos: Inicio, Conóceme y Contacto ---------- */
+  function settingsView(which) {
+    return function (V) {
+      Promise.all([api("/api/admin/data?t=ajustes"), loadSite()]).then(function (r) {
+        var d = r[0]; V.innerHTML = "";
+        if (!d.ok) { V.appendChild(h("div", { class: "alert err" }, errText(d))); return; }
+        var v = d.values, S = SITE || {}, ins = {}, st = S.status || {};
+        function F(k, label, o) {
+          o = o || {}; var inp = o.area ? h("textarea", { id: "a-" + k, rows: o.rows || 7, maxlength: o.max || 200, placeholder: o.ph || "" }) : o.sel ? h("select", { id: "a-" + k }, o.sel.map(function (x) { return h("option", { value: x, text: x }); })) : h("input", { type: o.type || "text", id: "a-" + k, maxlength: o.max || 200, placeholder: o.ph || "" });
+          inp.value = v[k] != null ? v[k] : (o.sel ? (o.def || o.sel[0]) : ""); ins[k] = inp;
+          return h("div", { class: "field" + (o.full ? " full" : "") }, h("label", { for: "a-" + k, text: label }), inp, o.hint ? h("p", { class: "hint", text: o.hint }) : null);
+        }
+        function card(title, help, fields) { return h("div", { class: "card" }, h("h2", { text: title }), h("p", { class: "muted small", style: "margin-bottom:12px", text: help }), h("div", { class: "grid2" }, fields)); }
+        var cards = [];
+        if (which === "inicio") {
+          cards.push(card("Portada", "Lo primero que se ve al abrir la página. El título es el nombre del sitio y no se cambia desde aquí.", [F("tagline", "Frase bajo el título", { ph: S.tagline || "", max: 240, full: 1, hint: "Vacío = se usa la frase del archivo. Ahora mismo: " + (S.tagline || "(ninguna)") })]));
+          cards.push(card("Estado del sitio", "La línea corta con un icono en el inicio, por ejemplo lo que estás haciendo ahora. Para que se vea, en Resumen pon la fuente de \"Estado\" en \"Panel\".", [F("estado_texto", "Texto", { ph: st.text || "Preparando algo nuevo", max: 140, full: 1 }), F("estado_icono", "Icono", { sel: ICONS, def: st.icon || "code" })]));
+          cards.push(card("Aviso temporal", "Un banner cerrable arriba del sitio (por ejemplo \"Mantenimiento el sábado\"). Vacía el texto para quitarlo.", [F("aviso_texto", "Texto del aviso", { max: 200, full: 1 }), F("aviso_url", "Enlace (opcional)", { ph: "https://... o #buzon", max: 300 }), F("aviso_hasta", "Se oculta solo después de", { type: "date", max: 10, hint: "Vacío = sin fecha de fin." })]));
+        } else if (which === "conoceme") {
+          cards.push(card("Quién eres", "El puesto o descripción corta que sale bajo tu nombre. Si lo dejas vacío se usa el del archivo del sitio.", [F("rol", "Rol", { max: 200, full: 1, ph: S.role || "", hint: "Ejemplo: Creador de contenido · Desarrollador · Escritor." })]));
+          cards.push(card("Acerca de mí", "Si escribes aquí, reemplaza la biografía y las habilidades del repositorio. Separa los párrafos con una línea en blanco; una habilidad por línea. Vacío = se usa lo del repositorio.", [F("acerca_texto", "Biografía", { area: 1, max: 4000, full: 1, ph: (S.bio || []).join("\n\n") }), F("acerca_habilidades", "Habilidades", { area: 1, max: 1200, full: 1, ph: (S.skills || []).join("\n") })]));
+        } else {
+          cards.push(card("Contacto", "Si pones un correo, el buzón ofrece también la opción de escribirte por email.", [F("contact_email", "Correo", { type: "email", max: 120, ph: "tu@correo.com" }), F("contact_subject", "Asunto predeterminado", { max: 120, ph: (S.contact && S.contact.subject) || "Mensaje desde Zoren's Place" })]));
+        }
+        function save() {
+          var vals = {}; Object.keys(ins).forEach(function (k) { vals[k] = ins[k].value.trim(); });
+          api("/api/admin/data", { method: "POST", json: { t: "ajustes", op: "settings", values: vals } }).then(function (x) { if (x.ok) { toast("Guardado. En unos segundos se ve en el sitio."); loadMeta(); } else toast(errText(x), "err"); });
+        }
+        var form = h("form", { class: "stack", onsubmit: function (e) { e.preventDefault(); save(); } }, cards, h("div", {}, btn("Guardar cambios", { cls: "filled", on: save })));
+        V.appendChild(form);
+        if (which === "conoceme") {
+          V.appendChild(h("div", { class: "sect-title" }, ic("share"), "Mis redes"));
+          var box = h("div", { class: "embed" }); V.appendChild(box);
+          listView("redes", true)(box);
+        }
+      });
+    };
+  }
+  VIEWS.inicio = settingsView("inicio"); VIEWS.conoceme = settingsView("conoceme"); VIEWS.ajustes = settingsView("ajustes");
 
   /* ---------- Buzón ---------- */
   VIEWS.buzon = function (V) {

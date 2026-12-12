@@ -1,5 +1,13 @@
 # Historial de cambios — Zoren's Place
 
+## v4.3.0
+- **Panel reorganizado en el orden de la página:** Inicio, Conóceme y redes, Novedades, Proyectos, Libros, Galería, Avances y Buzón; aparte, Versiones, Ruta, Contacto y avisos y Archivos.
+- **Proyectos, Redes y Versiones** ya se editan desde el panel (agregar, editar, ocultar, borrar y ordenar con flechas). El color de cada proyecto lo decide su posición, y la lista lo muestra.
+- **Ayuda en cada sección** (desplegable "Cómo funciona"), pistas bajo los campos y **vista previa** al editar novedades, proyectos, libros, redes y versiones.
+- **Inicio** reúne la frase de portada, el estado y el aviso temporal. **Conóceme** reúne el rol, la biografía, las habilidades y las redes.
+- Listas vacías con botón "Traer lo del archivo" para copiar lo que aún vive en `content.js`.
+- Textos con género correcto ("Nuevo proyecto", "Nueva red") y menú móvil sin títulos de grupo.
+
 ## v4.2.0
 - **Contenido en Cloudflare (fase 2):** tablas nuevas `proyectos`, `redes` y `versiones` y ajuste `rol`; el sitio las lee desde D1 y, si están vacías, usa `data/content.js`.
 - **API del panel:** `/api/admin/data` ya sabe guardar, ordenar, ocultar y borrar proyectos, redes y versiones. El identificador de un proyecto nuevo se genera solo; las URL se validan.
