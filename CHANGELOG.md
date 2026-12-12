@@ -1,5 +1,12 @@
 # Historial de cambios — Zoren's Place
 
+## v4.2.0
+- **Contenido en Cloudflare (fase 2):** tablas nuevas `proyectos`, `redes` y `versiones` y ajuste `rol`; el sitio las lee desde D1 y, si están vacías, usa `data/content.js`.
+- **API del panel:** `/api/admin/data` ya sabe guardar, ordenar, ocultar y borrar proyectos, redes y versiones. El identificador de un proyecto nuevo se genera solo; las URL se validan.
+- **Altas más seguras:** un registro nuevo sin la marca de publicado queda publicado, y un orden vacío usa el valor por defecto.
+- **Esquema:** `schema.sql` ahora incluye todas las tablas (galería, libros y archivos también) y se puede repetir sin borrar nada.
+- **`datos-iniciales.sql`:** redes, el proyecto de la página y la versión V4, solo en tablas vacías.
+
 ## v4.1.1
 - **Nombre:** el sitio pasa a llamarse Zoren's Place (Zoren en violeta o naranja y Place en el color contrario). El nombre de usuario es Zoren y ZorenKatt queda como marca completa y en los usuarios de las redes.
 - **Mascota:** la mascota se llama Zoren; se presenta la primera vez.

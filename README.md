@@ -87,6 +87,18 @@ UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
 - Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
 - `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
 
+### Proyectos, redes y versiones (v4.2)
+Tres tablas nuevas guardan lo que antes vivía en `data/content.js`: `proyectos`, `redes` y `versiones`
+(más el ajuste `rol`). Si una tabla tiene filas, **manda D1** y se ignora la lista del archivo; si está vacía,
+el sitio usa `data/content.js`. Las fuentes `fuente_proyectos`, `fuente_redes` y `fuente_versiones` pueden valer
+`repo` (solo el archivo), `d1` (solo la base) o, solo en proyectos, `mezcla` (por identificador).
+- **Proyectos:** el color de la tarjeta lo pone la página (paleta fija por posición). Los enlaces se escriben una línea
+  por enlace: `Texto | URL | icono`. El identificador se genera solo a partir del título.
+- **Redes:** nombre, URL, icono y una nota opcional. Solo se aceptan enlaces `https://`, `/`, `#` o `mailto:`.
+- **Versiones:** `detalle` lleva una línea por punto (`V4 | Descripción`).
+- `datos-iniciales.sql` (opcional) rellena redes, el proyecto de la página y la versión V4 si esas tablas están vacías.
+  Aplícalo después de `schema.sql`; se puede repetir sin duplicar nada.
+
 ### Fuentes del contenido
 
 En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"` (el propio archivo) o `"d1"` (la base de datos de Cloudflare, por defecto). Durante la 3.7 las novedades, la ruta y el estado están en `"repo"`; cuando salga la versión completa se cambia a `"d1"` para editarlos desde el panel de Cloudflare. El correo para mensajes importantes se activa con `contact.email`.

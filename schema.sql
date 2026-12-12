@@ -31,9 +31,11 @@ CREATE TABLE IF NOT EXISTS counters (
 );
 
 -- ---------------------------------------------------------------------------
--- Contenido que se edita desde el dashboard de Cloudflare (D1 > zorenkatt-db).
--- La función /data/content.js lee estas tablas y las mezcla con data/content.js.
+-- Contenido del sitio. Se edita desde el panel /admin (o, si prefieres, desde la consola de D1).
+-- La función /api/contenido lee estas tablas y las mezcla con data/content.js.
 -- Si una tabla está vacía, el sitio usa lo que haya escrito en data/content.js.
+-- El panel también crea las tablas que falten solo (CREATE TABLE IF NOT EXISTS): este archivo se puede
+-- volver a aplicar cuando quieras, no borra nada.
 -- ---------------------------------------------------------------------------
 
 -- Novedades del slider y de la página /novedades. Lo más nuevo se ordena por fecha.
@@ -79,4 +81,87 @@ CREATE INDEX IF NOT EXISTS idx_ruta_tipo ON ruta (publicado, tipo, orden);
 CREATE TABLE IF NOT EXISTS ajustes (
   clave  TEXT PRIMARY KEY,
   valor  TEXT NOT NULL
+);
+
+-- Galería de dibujos. 'src' es la ruta de la imagen (por ejemplo /media/12/dibujo.webp).
+CREATE TABLE IF NOT EXISTS galeria (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  src        TEXT    NOT NULL,
+  alt        TEXT    NOT NULL DEFAULT '',            -- descripción para lectores de pantalla
+  leyenda    TEXT    NOT NULL DEFAULT '',
+  orden      INTEGER NOT NULL DEFAULT 0,
+  publicado  INTEGER NOT NULL DEFAULT 1
+);
+
+-- Libros. 'archivo' es el PDF y 'portada' la imagen; 'etiquetas' va separado por comas.
+CREATE TABLE IF NOT EXISTS libros (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug         TEXT    NOT NULL DEFAULT '',
+  titulo       TEXT    NOT NULL,
+  subtitulo    TEXT    NOT NULL DEFAULT '',
+  descripcion  TEXT    NOT NULL DEFAULT '',
+  estado       TEXT    NOT NULL DEFAULT '',
+  anio         INTEGER,
+  etiquetas    TEXT    NOT NULL DEFAULT '',
+  portada      TEXT    NOT NULL DEFAULT '',
+  archivo      TEXT    NOT NULL DEFAULT '',
+  paginas      INTEGER,
+  orden        INTEGER NOT NULL DEFAULT 0,
+  publicado    INTEGER NOT NULL DEFAULT 1
+);
+
+-- Archivos subidos desde el panel (con R2 solo se guarda aquí la referencia).
+CREATE TABLE IF NOT EXISTS archivos (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre   TEXT    NOT NULL,
+  tipo     TEXT    NOT NULL,
+  tam      INTEGER NOT NULL DEFAULT 0,
+  creado   INTEGER NOT NULL,
+  almacen  TEXT    NOT NULL DEFAULT 'd1',            -- 'r2' o 'd1'
+  clave    TEXT,                                     -- clave del objeto en R2
+  datos    TEXT                                      -- base64, solo sin R2
+);
+
+-- Proyectos. El color de cada tarjeta lo pone la página (paleta fija, por posición).
+-- 'enlaces': una línea por enlace con el formato   Texto | URL | icono (opcional)
+-- 'etiquetas': separadas por comas.
+CREATE TABLE IF NOT EXISTS proyectos (
+  id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug               TEXT    NOT NULL DEFAULT '',    -- identificador corto; se genera solo si lo dejas vacío
+  titulo             TEXT    NOT NULL,
+  icono              TEXT    NOT NULL DEFAULT 'pets',
+  categoria          TEXT    NOT NULL DEFAULT '',    -- Código, Escritura, Audio, Videojuegos...
+  descripcion        TEXT    NOT NULL DEFAULT '',    -- la frase corta de la tarjeta
+  descripcion_larga  TEXT    NOT NULL DEFAULT '',    -- el texto del detalle
+  etiquetas          TEXT    NOT NULL DEFAULT '',
+  estado             TEXT    NOT NULL DEFAULT '',    -- Activo, En pausa, Archivado...
+  actualizado        TEXT    NOT NULL DEFAULT '',    -- texto libre, por ejemplo "Diciembre 2026"
+  progreso           INTEGER,                        -- 0 a 100 (opcional)
+  enlaces            TEXT    NOT NULL DEFAULT '',
+  orden              INTEGER NOT NULL DEFAULT 0,
+  publicado          INTEGER NOT NULL DEFAULT 1
+);
+
+-- Redes sociales (aparecen en Conóceme, en el pie de página, en /links y en el panel lateral).
+CREATE TABLE IF NOT EXISTS redes (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  nombre     TEXT    NOT NULL,
+  url        TEXT    NOT NULL,
+  icono      TEXT    NOT NULL DEFAULT 'link',
+  nota       TEXT    NOT NULL DEFAULT '',
+  orden      INTEGER NOT NULL DEFAULT 0,
+  publicado  INTEGER NOT NULL DEFAULT 1
+);
+
+-- Versiones de la página (el menú desplegable de Avances).
+-- 'detalle': una línea por punto, con el formato   V4 | Descripción   (o solo la descripción).
+CREATE TABLE IF NOT EXISTS versiones (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  version    TEXT    NOT NULL,                       -- V4
+  nombre     TEXT    NOT NULL,
+  cuando     TEXT    NOT NULL DEFAULT '',
+  actual     INTEGER NOT NULL DEFAULT 0,             -- 1 = la versión en uso
+  detalle    TEXT    NOT NULL DEFAULT '',
+  orden      INTEGER NOT NULL DEFAULT 0,             -- menor = primero (las más nuevas arriba)
+  publicado  INTEGER NOT NULL DEFAULT 1
 );

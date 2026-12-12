@@ -39,11 +39,24 @@ export async function onRequestGet({ request, env }) {
   return json({ ok: true, items: results });
 }
 
+function slugify(t) {
+  const s = String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  return s || "proyecto";
+}
+/* Identificador legible y único para un proyecto nuevo (se usa en los enlaces ?p=...). */
+async function uniqueSlug(env, titulo) {
+  const base = slugify(titulo);
+  let slug = base, n = 1;
+  while (n < 50 && (await env.DB.prepare("SELECT 1 FROM proyectos WHERE slug = ?").bind(slug).first())) slug = base + "-" + (++n);
+  return slug;
+}
+
 function build(def, row, partial) {
   const cols = [], vals = [];
   for (const [k, d] of Object.entries(def.f)) {
-    if (!(k in row)) { if (partial) continue; }
+    if (!(k in row)) { if (partial || d.t === "bool") continue; }   // sin 'publicado' en un alta: queda publicado (valor por defecto)
     const v = coerce(d, row[k]);
+    if (v === null && (k === "orden" || !partial)) continue;   // vacío: que mande el valor por defecto de la tabla
     if (v === undefined) { if (d.req || (k in row && row[k] !== "" && row[k] != null)) return { error: "bad-" + k }; continue; }
     cols.push(k); vals.push(v);
   }
@@ -81,6 +94,11 @@ export async function onRequestPost({ request, env }) {
     const r = build(def, row, id != null);
     if (r.error) return json({ ok: false, error: r.error }, 400);
     if (id == null) {
+      if (t === "proyectos") {
+        const ti = r.cols.indexOf("titulo"), si = r.cols.indexOf("slug");
+        const slug = await uniqueSlug(env, ti >= 0 ? r.vals[ti] : "");
+        if (si >= 0) { if (!r.vals[si]) r.vals[si] = slug; } else { r.cols.push("slug"); r.vals.push(slug); }
+      }
       const q = `INSERT INTO ${t} (${r.cols.join(",")}) VALUES (${r.cols.map(() => "?").join(",")})`;
       const res = await env.DB.prepare(q).bind(...r.vals).run();
       await purge(request);

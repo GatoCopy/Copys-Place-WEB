@@ -17,7 +17,10 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS galeria (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', leyenda TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS libros (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL DEFAULT '', titulo TEXT NOT NULL, subtitulo TEXT NOT NULL DEFAULT '', descripcion TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', anio INTEGER, etiquetas TEXT NOT NULL DEFAULT '', portada TEXT NOT NULL DEFAULT '', archivo TEXT NOT NULL DEFAULT '', paginas INTEGER, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
-  `CREATE TABLE IF NOT EXISTS archivos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, tipo TEXT NOT NULL, tam INTEGER NOT NULL DEFAULT 0, creado INTEGER NOT NULL, almacen TEXT NOT NULL DEFAULT 'd1', clave TEXT, datos TEXT)`
+  `CREATE TABLE IF NOT EXISTS archivos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, tipo TEXT NOT NULL, tam INTEGER NOT NULL DEFAULT 0, creado INTEGER NOT NULL, almacen TEXT NOT NULL DEFAULT 'd1', clave TEXT, datos TEXT)`,
+  `CREATE TABLE IF NOT EXISTS proyectos (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL DEFAULT '', titulo TEXT NOT NULL, icono TEXT NOT NULL DEFAULT 'pets', categoria TEXT NOT NULL DEFAULT '', descripcion TEXT NOT NULL DEFAULT '', descripcion_larga TEXT NOT NULL DEFAULT '', etiquetas TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', actualizado TEXT NOT NULL DEFAULT '', progreso INTEGER, enlaces TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS redes (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, url TEXT NOT NULL, icono TEXT NOT NULL DEFAULT 'link', nota TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
+  `CREATE TABLE IF NOT EXISTS versiones (id INTEGER PRIMARY KEY AUTOINCREMENT, version TEXT NOT NULL, nombre TEXT NOT NULL, cuando TEXT NOT NULL DEFAULT '', actual INTEGER NOT NULL DEFAULT 0, detalle TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`
 ];
 let ready = false;
 export async function ensureSchema(env) {
@@ -30,6 +33,7 @@ export async function ensureSchema(env) {
 const txt = (max, req) => ({ t: "text", max, req });
 const num = (min, max) => ({ t: "int", min, max });
 const bool = { t: "bool" };
+const url = (max, req) => ({ t: "url", max, req });
 export const TABLES = {
   novedades: {
     order: "fecha DESC, id DESC",
@@ -50,7 +54,20 @@ export const TABLES = {
   libros: {
     order: "orden ASC, id ASC",
     f: { slug: txt(60), titulo: txt(140, 1), subtitulo: txt(100), descripcion: txt(1200), estado: txt(40), anio: num(1900, 2200), etiquetas: txt(200), portada: txt(400), archivo: txt(400), paginas: num(0, 99999), orden: num(-9999, 9999), publicado: bool }
+  }  ,
+  proyectos: {
+    order: "orden ASC, id ASC",
+    f: { slug: txt(60), titulo: txt(100, 1), icono: txt(40), categoria: txt(40), descripcion: txt(300), descripcion_larga: txt(2000), etiquetas: txt(200), estado: txt(40), actualizado: txt(40), progreso: num(0, 100), enlaces: txt(800), orden: num(-9999, 9999), publicado: bool }
+  },
+  redes: {
+    order: "orden ASC, id ASC",
+    f: { nombre: txt(40, 1), url: url(400, 1), icono: txt(40), nota: txt(200), orden: num(-9999, 9999), publicado: bool }
+  },
+  versiones: {
+    order: "orden ASC, id DESC",
+    f: { version: txt(12, 1), nombre: txt(100, 1), cuando: txt(40), actual: bool, detalle: txt(1200), orden: num(-9999, 9999), publicado: bool }
   }
+
 };
 
 /* Convierte lo que llega del navegador al valor que se guarda; devuelve undefined si no es válido. */
@@ -63,6 +80,7 @@ export function coerce(def, v) {
     return Math.max(def.min, Math.min(def.max, n));
   }
   if (def.t === "date") { const s = clean(v, 10); return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : undefined; }
+  if (def.t === "url") { const s = clean(v, def.max); if (!s) return def.req ? undefined : ""; return /^(https?:\/\/[^\s]+|\/[^\s]*|#[^\s]*|mailto:[^\s]+)$/i.test(s) ? s : undefined; }
   if (def.t === "enum") { const s = clean(v, 20); return def.opts.includes(s) ? s : undefined; }
   const s = clean(v, def.max);
   if (def.req && !s) return undefined;
@@ -73,7 +91,8 @@ export function coerce(def, v) {
 export const SETTINGS = {
   estado_texto: 140, estado_icono: 40, tagline: 240, contact_email: 120, contact_subject: 120, aviso_texto: 200, aviso_url: 400, aviso_hasta: 10,
   fuente_novedades: 8, fuente_avances: 8, fuente_galeria: 8, fuente_libros: 8, fuente_ruta: 8, fuente_estado: 8,
-  acerca_texto: 4000, acerca_habilidades: 1200
+  acerca_texto: 4000, acerca_habilidades: 1200, rol: 200,
+  fuente_proyectos: 8, fuente_redes: 8, fuente_versiones: 8
 };
 
 /* Borra la copia en caché del contenido para que los cambios se vean al instante. */
